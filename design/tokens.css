@@ -1,0 +1,145 @@
+/* Registro chiaro: variabili CSS generate da tokens.json. Non modificare a mano. */
+:root {
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: Inter, system-ui, sans-serif;
+  --display-size: 56px;
+  --display-line: 1.05;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+  --display-family: var(--font-display);
+  --heading-lg-size: 36px;
+  --heading-lg-line: 1.15;
+  --heading-lg-weight: 700;
+  --heading-lg-tracking: -0.01em;
+  --heading-lg-family: var(--font-display);
+  --heading-md-size: 22px;
+  --heading-md-line: 1.25;
+  --heading-md-weight: 600;
+  --heading-md-family: var(--font-display);
+  --figure-size: 26px;
+  --figure-line: 1.2;
+  --figure-weight: 600;
+  --figure-family: var(--font-display);
+  --price-size: 40px;
+  --price-line: 1.1;
+  --price-weight: 700;
+  --price-family: var(--font-display);
+  --body-lg-size: 18px;
+  --body-lg-line: 1.55;
+  --body-lg-weight: 400;
+  --body-lg-family: var(--font-sans);
+  --body-size: 16px;
+  --body-line: 1.5;
+  --body-weight: 400;
+  --body-family: var(--font-sans);
+  --title-sm-size: 19px;
+  --title-sm-line: 1.3;
+  --title-sm-weight: 600;
+  --title-sm-family: var(--font-sans);
+  --label-size: 14px;
+  --label-line: 1.4;
+  --label-weight: 600;
+  --label-family: var(--font-sans);
+  --caption-size: 13px;
+  --caption-line: 1.35;
+  --caption-weight: 400;
+  --caption-family: var(--font-sans);
+  --chip-size: 12px;
+  --chip-line: 1.3;
+  --chip-weight: 600;
+  --chip-family: var(--font-sans);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-18: 72px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+  --touch-min: 44px;
+  --content-max: 1120px;
+}
+
+/* Tema chiaro (predefinito) */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-2: #F3F5F7;
+  --border: #DDE2E8;
+  --outline: #7F8A96;
+  --text: #12161C;
+  --text-2: #3D4652;
+  --text-3: #4A5563;
+  --accent: #3E5A78;
+  --on-accent: #FFFFFF;
+  --accent-text: #3E5A78;
+  --accent-container: #E7ECF1;
+  --on-accent-container: #2B4259;
+  --negative-container: #FBEDEA;
+  --on-negative: #7A2E21;
+  --positive-container: #E3F2E8;
+  --on-positive: #1E5B33;
+  --track: #E6EAEE;
+  --focus: var(--accent-text);
+  --shadow-raised: 0 1px 2px rgba(18,22,28,0.06), 0 12px 32px rgba(18,22,28,0.07);
+}
+
+/* Tema scuro: segue il sistema se l'utente non ha scelto */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0F1417;
+    --surface: #161C20;
+    --surface-2: #1D252A;
+    --border: #2A3439;
+    --outline: #6B7780;
+    --text: #E6EBEE;
+    --text-2: #B4BEC5;
+    --text-3: #9AA6AE;
+    --accent: #A9C1DC;
+    --on-accent: #0F2236;
+    --accent-text: #BCD0E6;
+    --accent-container: #263849;
+    --on-accent-container: #DCE7F2;
+    --negative-container: #3A1F1A;
+    --on-negative: #FFB4A6;
+    --positive-container: #16331F;
+    --on-positive: #A6E3B8;
+    --track: #2A3439;
+    --focus: var(--accent-text);
+    --shadow-raised: 0 1px 2px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.35);
+  }
+}
+
+/* Tema scuro scelto con il pulsante */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0F1417;
+  --surface: #161C20;
+  --surface-2: #1D252A;
+  --border: #2A3439;
+  --outline: #6B7780;
+  --text: #E6EBEE;
+  --text-2: #B4BEC5;
+  --text-3: #9AA6AE;
+  --accent: #A9C1DC;
+  --on-accent: #0F2236;
+  --accent-text: #BCD0E6;
+  --accent-container: #263849;
+  --on-accent-container: #DCE7F2;
+  --negative-container: #3A1F1A;
+  --on-negative: #FFB4A6;
+  --positive-container: #16331F;
+  --on-positive: #A6E3B8;
+  --track: #2A3439;
+  --focus: var(--accent-text);
+  --shadow-raised: 0 1px 2px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.35);
+}

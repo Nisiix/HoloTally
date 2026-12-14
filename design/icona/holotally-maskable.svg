@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t">
+  <title id="t">HoloTally</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4E6D8F"/>
+      <stop offset="0.55" stop-color="#3E5A78"/>
+      <stop offset="1" stop-color="#2E445C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.22" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="case" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9EEF1"/>
+    </linearGradient>
+    <linearGradient id="win" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F3F5F7"/>
+      <stop offset="1" stop-color="#E7ECF1"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-20%" width="160%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0F2236" flood-opacity="0.35"/>
+    </filter>
+    <clipPath id="caseClip"><rect x="140" y="76" width="232" height="360" rx="30"/></clipPath>
+  </defs>
+
+  <!-- Fondo -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+
+  <g transform="translate(256 256) scale(0.8) translate(-256 -256)">
+  <!-- Custodia dello slab -->
+  <g filter="url(#shadow)">
+    <rect x="140" y="76" width="232" height="360" rx="30" fill="url(#case)"/>
+  </g>
+  <rect x="140" y="76" width="232" height="360" rx="30" fill="none" stroke="#B9C3CA" stroke-width="2"/>
+  <rect x="150" y="86" width="212" height="340" rx="22" fill="none" stroke="#D3DAE0" stroke-width="2"/>
+
+  <!-- Etichetta del grading -->
+  <rect x="162" y="100" width="188" height="66" rx="14" fill="#3E5A78"/>
+  <rect x="176" y="116" width="84" height="9" rx="4.5" fill="#E7ECF1"/>
+  <rect x="176" y="133" width="58" height="7" rx="3.5" fill="#E7ECF1" fill-opacity="0.6"/>
+  <rect x="176" y="147" width="70" height="7" rx="3.5" fill="#E7ECF1" fill-opacity="0.6"/>
+  <rect x="284" y="110" width="52" height="46" rx="10" fill="#E7ECF1"/>
+  <rect x="295" y="122" width="30" height="7" rx="3.5" fill="#3E5A78" fill-opacity="0.45"/>
+  <rect x="295" y="136" width="30" height="10" rx="5" fill="#3E5A78"/>
+
+  <!-- Finestra della carta con il registro -->
+  <rect x="162" y="182" width="188" height="226" rx="16" fill="url(#win)" stroke="#C9D2DC" stroke-width="2"/>
+
+  <!-- Righe del registro: punto, voce, importo -->
+  <g stroke-linecap="round">
+    <circle cx="186" cy="214" r="6" fill="#3E5A78"/>
+    <line x1="202" y1="214" x2="268" y2="214" stroke="#3D4652" stroke-width="7"/>
+    <line x1="298" y1="214" x2="326" y2="214" stroke="#3D4652" stroke-width="7"/>
+
+    <circle cx="186" cy="248" r="6" fill="#3E5A78"/>
+    <line x1="202" y1="248" x2="252" y2="248" stroke="#3D4652" stroke-width="7"/>
+    <line x1="290" y1="248" x2="326" y2="248" stroke="#3D4652" stroke-width="7"/>
+
+    <circle cx="186" cy="282" r="6" fill="#3E5A78"/>
+    <line x1="202" y1="282" x2="276" y2="282" stroke="#3D4652" stroke-width="7"/>
+    <line x1="306" y1="282" x2="326" y2="282" stroke="#3D4652" stroke-width="7"/>
+
+    <line x1="180" y1="312" x2="332" y2="312" stroke="#7F8A96" stroke-width="3" stroke-dasharray="2 9"/>
+
+    <!-- Totale -->
+    <line x1="180" y1="342" x2="236" y2="342" stroke="#12161C" stroke-width="9"/>
+    <line x1="280" y1="342" x2="326" y2="342" stroke="#12161C" stroke-width="9"/>
+
+    <!-- Barra del limite -->
+    <line x1="180" y1="380" x2="332" y2="380" stroke="#C9D2DC" stroke-width="10"/>
+    <line x1="180" y1="380" x2="268" y2="380" stroke="#3E5A78" stroke-width="10"/>
+  </g>
+
+  <!-- Riflesso della plastica -->
+  <g clip-path="url(#caseClip)">
+    <rect x="196" y="40" width="34" height="460" fill="url(#gloss)" opacity="0.7" transform="rotate(24 256 256)"/>
+    <rect x="240" y="40" width="10" height="460" fill="url(#gloss)" opacity="0.6" transform="rotate(24 256 256)"/>
+  </g>
+  </g>
+</svg>

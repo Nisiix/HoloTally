@@ -1,0 +1,28 @@
+# Segreti: mai nel repository
+.env
+.env.*
+!.env.example
+
+# Dipendenze e build
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Supabase locale
+supabase/.branches/
+supabase/.temp/
+
+# Test end-to-end
+test-results/
+playwright-report/
+
+# Capacitor (piattaforme native generate)
+app/android/
+app/ios/
+
+# Sistema
+.DS_Store
+*.log
