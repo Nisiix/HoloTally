@@ -3,14 +3,19 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import { percorsoBase } from './src/percorso-base.ts';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const cartellaApp = fileURLToPath(new URL('.', import.meta.url));
 const radiceMonorepo = resolve(cartellaApp, '..');
 
+// `/` su un dominio proprio, `/HoloTally/` su GitHub Pages (BASE_PATH al build).
+const base = percorsoBase(process.env.BASE_PATH);
+
 /**
- * Copia la pagina vuota dell'app in 200.html prima che il prerender sovrascriva index.html
- * con la landing: l'hosting la usa come ripiego per le rotte dell'app (vedi README).
+ * Copia la pagina vuota dell'app in 200.html e 404.html prima che il prerender sovrascriva
+ * index.html con la landing: l'hosting la usa come ripiego per le rotte dell'app
+ * (200.html per Cloudflare Pages e simili, 404.html per GitHub Pages; vedi docs/DEPLOY.md).
  */
 function copiaGuscio(): Plugin {
   return {
@@ -19,11 +24,13 @@ function copiaGuscio(): Plugin {
     async writeBundle(opzioni) {
       const dir = opzioni.dir ?? resolve(cartellaApp, 'dist');
       await copyFile(resolve(dir, 'index.html'), resolve(dir, '200.html'));
+      await copyFile(resolve(dir, 'index.html'), resolve(dir, '404.html'));
     },
   };
 }
 
 export default defineConfig(({ isSsrBuild }) => ({
+  base,
   // Un solo file .env nella radice del monorepo, come in .env.example.
   envDir: radiceMonorepo,
   plugins: [
@@ -46,16 +53,16 @@ export default defineConfig(({ isSsrBuild }) => ({
               short_name: 'HoloTally',
               description: 'Spese, carte e prezzi dei tuoi pack digitali, dai dati pubblici della blockchain.',
               lang: 'it',
-              start_url: '/app',
-              scope: '/',
+              start_url: `${base}app`,
+              scope: base,
               display: 'standalone',
               background_color: '#F7F8FA',
               theme_color: '#3E5A78',
               icons: [
-                { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-                { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-                { src: '/icons/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-                { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+                { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+                { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+                { src: 'icons/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+                { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
               ],
             },
           }),

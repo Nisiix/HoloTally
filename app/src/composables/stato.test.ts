@@ -56,6 +56,10 @@ describe('configurazione', () => {
     expect(c.urlSito).toMatch(/^http/);
   });
 
+  it('senza VITE_SITE_URL usa la sottocartella di pubblicazione', () => {
+    expect(leggiConfigurazione({ BASE_URL: '/HoloTally/' }).urlSito).toMatch(/^http.*\/HoloTally$/);
+  });
+
   it('toglie la barra finale dall\'URL del sito', () => {
     expect(leggiConfigurazione({ VITE_SITE_URL: 'https://holotally.app/' }).urlSito).toBe('https://holotally.app');
   });

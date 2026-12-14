@@ -2,6 +2,8 @@
 
 Piattaforma web e mobile che mostra, a partire dai dati pubblici della blockchain, quanto un utente ha speso nei pack digitali e quanto gli è tornato, le carte che possiede, la loro storia e i prezzi sulle varie piattaforme (Collector Crypt, Courtyard, Phygitals, Beezie). Sola lettura: non apre pack, non custodisce fondi.
 
+**Sito:** https://nisiix.github.io/HoloTally/ (GitHub Pages, pubblicato a ogni push su `main`; vedi [DEPLOY](docs/DEPLOY.md)).
+
 ## Stato
 
 Codice completo per le funzionalità F1–F8, con test. Prima dell'apertura al pubblico restano le due verifiche del [piano](docs/PIANO.md):

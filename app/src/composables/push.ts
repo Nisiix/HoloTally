@@ -23,7 +23,7 @@ async function registrazione(): Promise<ServiceWorkerRegistration> {
   const esistente = await navigator.serviceWorker.getRegistration();
   if (esistente) return esistente;
   try {
-    await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL });
   } catch {
     throw new ErroreServizio('push_non_supportate');
   }

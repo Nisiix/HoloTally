@@ -19,7 +19,7 @@ Versioni installate all'inizializzazione (14/12/2026): Node.js 22.18+, TypeScrip
 | Firme dei wallet | @noble/curves (ed25519, secp256k1), @noble/hashes (keccak), @scure/base (base58) | Librerie piccole, verificate e senza dipendenze; funzionano in browser, Node e Deno |
 | Cambi | Frankfurter (dati BCE) | API pubblica senza chiave |
 | Email | Resend | Avvisi e SMTP dei codici di accesso |
-| Hosting | Cloudflare Pages per l'app, GitHub Actions per l'indicizzatore | Piani gratuiti |
+| Hosting | GitHub Pages per l'app (Cloudflare Pages come alternativa con dominio proprio), GitHub Actions per l'indicizzatore | Gratuiti, nessun account in più |
 | Test | Vitest (logica, componenti, Edge Functions), PGlite (migrazioni e RLS), Playwright (flussi) | Test prima del codice, intera suite a ogni modifica |
 
 ## Escluse

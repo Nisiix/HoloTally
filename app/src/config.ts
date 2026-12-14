@@ -16,7 +16,8 @@ function pulisci(valore: string | undefined): string | null {
 }
 
 export function leggiConfigurazione(env: Partial<ImportMetaEnv> = import.meta.env): ConfigurazioneApp {
-  const origine = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
+  // Senza VITE_SITE_URL: origine della pagina più la sottocartella di pubblicazione (BASE_URL).
+  const origine = (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173') + (env.BASE_URL ?? '/');
   return {
     supabaseUrl: pulisci(env.VITE_SUPABASE_URL),
     supabaseChiave: pulisci(env.VITE_SUPABASE_PUBLISHABLE_KEY),

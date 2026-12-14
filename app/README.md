@@ -71,11 +71,11 @@ Regole del codice:
 
 Queste pagine non usano componenti Ionic. Nel browser l'app si monta sopra l'HTML e lo sostituisce (nessuna idratazione da allineare).
 
-**Hosting:** configura `200.html` come ripiego per le rotte non trovate (Netlify, Surge e Cloudflare Pages lo leggono da sé; altrove una regola di rewrite verso `/200.html`).
+**Hosting:** la stessa pagina è copiata in `200.html` (ripiego letto da Netlify, Surge e Cloudflare Pages) e in `404.html` (ripiego di GitHub Pages). Per pubblicare in una sottocartella imposta `BASE_PATH` al build (es. `BASE_PATH=/HoloTally/`): router, service worker, manifest e link si adattano. Dettagli: `docs/DEPLOY.md`.
 
 ## PWA
 
-`vite-plugin-pwa` in modalità `injectManifest` compila `src/sw.ts` in `dist/sw.js` e genera `manifest.webmanifest` (italiano, `theme_color` #3E5A78, icone in `public/icons/` copiate da `design/icona/png/`). Il service worker si registra solo in produzione: navigazione prima dalla rete con ripiego su `200.html`, file dell'app dalla cache, notifiche push (`{ titolo, testo, url }`).
+`vite-plugin-pwa` in modalità `injectManifest` compila `src/sw.ts` in `dist/sw.js` e genera `manifest.webmanifest` (italiano, `theme_color` #3E5A78, icone in `public/icons/` copiate da `design/icona/png/`). Il service worker si registra solo in produzione: ambito uguale alla cartella di pubblicazione, navigazione prima dalla rete con ripiego su `200.html`, file dell'app dalla cache, notifiche push (`{ titolo, testo, url }`).
 
 ## Capacitor
 

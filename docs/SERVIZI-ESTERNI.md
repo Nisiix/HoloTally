@@ -14,7 +14,7 @@ Ordine consigliato: Supabase → provider RPC → GitHub Actions → hosting →
    1. Project Settings → Database → **Reset database password**: scegli una password e conservala (serve a GitHub Actions come `SUPABASE_DB_PASSWORD`).
    2. Authentication → Sign In / Providers → **Email**: attivo, "Confirm email" attivo, lunghezza OTP 6.
    3. Authentication → Emails → Templates → **Magic Link** e **Confirm signup**: il testo deve contenere `{{ .Token }}` (l'app chiede il codice a 6 cifre, non il link). Esempio: "Il tuo codice HoloTally è {{ .Token }}. Scade tra un'ora."
-   4. Authentication → URL Configuration: **Site URL** = dominio dell'app (es. `https://holotally.app`); **Redirect URLs**: `https://holotally.app/app**` e `http://localhost:5173/app**`.
+   4. Authentication → URL Configuration: **Site URL** = indirizzo dell'app (oggi `https://nisiix.github.io/HoloTally`; con un dominio proprio `https://holotally.app`); **Redirect URLs**: `https://nisiix.github.io/HoloTally/app**` (o `https://holotally.app/app**`) e `http://localhost:5173/app**`.
    5. Authentication → SMTP Settings: collega Resend (sezione sotto), altrimenti Supabase invia poche email all'ora.
    6. Account (in alto a destra) → Access Tokens → **Generate new token** "GitHub Actions HoloTally": serve come `SUPABASE_ACCESS_TOKEN` per pubblicare le Edge Functions.
    7. Edge Functions → Secrets: aggiungi i segreti delle funzioni (tabella in [CONFIGURAZIONE.md](CONFIGURAZIONE.md#edge-functions)). `SUPABASE_URL` e le chiavi Supabase ci sono già.
@@ -44,9 +44,17 @@ Ordine consigliato: Supabase → provider RPC → GitHub Actions → hosting →
 4. **Verifica:** Actions → **Supabase** → Run workflow (`tutto`): le funzioni compaiono in Supabase → Edge Functions. Actions → **Indicizzatore** → Run workflow (`cambi`): la tabella `cambi_eur` si riempie.
 5. **Problemi comuni:** l'indicizzatore non parte (variabile `INDICIZZATORE_ATTIVO` assente); GitHub sospende i cron dei repository senza attività per 60 giorni (basta un commit o riattivarli da Actions).
 
-## Hosting dell'app (Cloudflare Pages)
+## Hosting dell'app (GitHub Pages)
 
-1. **A cosa serve:** pubblica il sito, la PWA e le pagine pre-generate.
+1. **A cosa serve:** pubblica il sito, la PWA e le pagine pre-generate su https://nisiix.github.io/HoloTally/.
+2. **Account e piano:** quello di GitHub, gratuito per i repository pubblici.
+3. **Passaggi:** repository → Settings → Pages → Build and deployment → Source: **GitHub Actions**. Facoltativo: Settings → Secrets and variables → Actions → Variables, `VITE_VAPID_PUBLIC_KEY` (quando crei le chiavi VAPID) e, se cambi progetto Supabase, `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
+4. **Verifica:** Actions → **GitHub Pages** termina in verde; https://nisiix.github.io/HoloTally/ e https://nisiix.github.io/HoloTally/guida si aprono; https://nisiix.github.io/HoloTally/app porta alla pagina di accesso.
+5. **Problemi comuni:** pagina 404 di GitHub (Source non impostata su GitHub Actions o workflow non ancora concluso); pagina bianca (build fatta senza `BASE_PATH=/HoloTally/`); accesso con email che riporta alla pagina sbagliata (Site URL di Supabase Auth non aggiornato, vedi Supabase).
+
+## Hosting alternativo con dominio proprio (Cloudflare Pages)
+
+1. **A cosa serve:** come sopra, con un dominio proprio e gli header di sicurezza di `app/public/_headers` (che GitHub Pages ignora).
 2. **Account e piano:** [Cloudflare](https://dash.cloudflare.com) piano Free (banda illimitata). Alternativa equivalente: Netlify (stessi file `_redirects` e `_headers`).
 3. **Passaggi:** Workers & Pages → Create → Pages → Connect to Git → repository HoloTally, branch `main`. Build command `npm run build`, build output `app/dist`, root directory vuota. Variabili d'ambiente: `NODE_VERSION` = `22`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VITE_SITE_URL` (es. `https://holotally.app`). Poi Custom domains → aggiungi il dominio.
 4. **Verifica:** `/`, `/guida` e `/app` rispondono; dopo l'accesso `/app/wallet` si apre senza errori.
@@ -58,7 +66,7 @@ Ordine consigliato: Supabase → provider RPC → GitHub Actions → hosting →
 2. **Account:** [Google Cloud Console](https://console.cloud.google.com), gratuito.
 3. **Passaggi:**
    1. Crea un progetto "HoloTally", poi Google Auth Platform → Branding: nome app, email di supporto, dominio, link a privacy e termini; Audience: External; Data access: solo `email`, `profile`, `openid`.
-   2. Clients → Create client → Web application. Authorized JavaScript origins: `https://holotally.app` e `http://localhost:5173`. Authorized redirect URIs: `https://mbkumhnrkfhezxmpydfu.supabase.co/auth/v1/callback`.
+   2. Clients → Create client → Web application. Authorized JavaScript origins: `https://nisiix.github.io` (o il dominio proprio) e `http://localhost:5173`. Authorized redirect URIs: `https://mbkumhnrkfhezxmpydfu.supabase.co/auth/v1/callback`.
    3. Pubblica l'app (Audience → Publish) quando sei pronto per il pubblico.
 4. **Chiavi:** Client ID e Client Secret.
 5. **Dove inserirle:** Supabase → Authentication → Sign In / Providers → Google. In locale con la CLI: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.

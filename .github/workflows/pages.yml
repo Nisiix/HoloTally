@@ -1,0 +1,56 @@
+# Pubblica l'app su GitHub Pages (https://nisiix.github.io/HoloTally/) a ogni push su main.
+# Solo valori pubblici: URL di Supabase, chiave publishable e chiave VAPID pubblica.
+# Le variabili del repository (Settings → Secrets and variables → Actions → Variables)
+# sostituiscono i valori predefiniti; vedi docs/DEPLOY.md.
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una sola pubblicazione alla volta; quella in corso finisce, quelle in coda si sostituiscono.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Intera suite di test
+        run: npm test
+      - name: Build per la sottocartella del repository
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL || 'https://nisiix.github.io/HoloTally' }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://mbkumhnrkfhezxmpydfu.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_fSAcW9XMsjSPRFgs6oqf3A_5H4zaa4_' }}
+          VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
+        run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+  pubblica:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblicazione.outputs.page_url }}
+    steps:
+      - id: pubblicazione
+        uses: actions/deploy-pages@v4

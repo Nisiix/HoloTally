@@ -20,7 +20,7 @@ export interface PaginaResa {
 
 export async function rendi(url: string, lingua: Lingua = 'it'): Promise<PaginaResa> {
   const i18n = creaI18n(lingua);
-  const router = creaRouter(createMemoryHistory());
+  const router = creaRouter(createMemoryHistory(import.meta.env.BASE_URL));
   const app = createSSRApp(App).use(i18n).use(router);
   await router.push(url);
   await router.isReady();

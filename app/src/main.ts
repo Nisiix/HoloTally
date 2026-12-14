@@ -20,7 +20,7 @@ function linguaSalvata(): string | null {
 const lingua = linguaIniziale(linguaSalvata(), navigator.languages ?? [navigator.language]);
 applicaLingua(lingua);
 const i18n = creaI18n(lingua);
-const router = creaRouter(createWebHistory());
+const router = creaRouter(createWebHistory(import.meta.env.BASE_URL));
 router.afterEach((to) => {
   document.title = titoloDocumento(to, (k) => i18n.global.t(k));
 });
@@ -35,7 +35,7 @@ void router.isReady().then(() => {
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL }).catch(() => {
       // Senza service worker l'app funziona lo stesso: niente modalità offline né notifiche push.
     });
   });

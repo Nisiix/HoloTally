@@ -11,7 +11,8 @@ Le variabili che iniziano con `VITE_` finiscono nel codice del browser: solo val
 | `VITE_SUPABASE_URL` | URL del progetto Supabase (`https://mbkumhnrkfhezxmpydfu.supabase.co`) |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Chiave pubblicabile di Supabase; i dati sono protetti dalla RLS |
 | `VITE_VAPID_PUBLIC_KEY` | Chiave pubblica delle notifiche push (uguale a `VAPID_PUBLIC_KEY`) |
-| `VITE_SITE_URL` | URL pubblico dell'app: ritorno da Google, link canonici, `sitemap.xml` |
+| `VITE_SITE_URL` | URL pubblico dell'app, sottocartella compresa (`https://nisiix.github.io/HoloTally`): ritorno da Google, link canonici, `sitemap.xml` |
+| `BASE_PATH` | Solo al build: sottocartella di pubblicazione (`/HoloTally/` su GitHub Pages). Vuota o assente = radice del dominio |
 
 Senza le variabili Supabase l'app parte lo stesso e mostra "servizio non configurato" nelle aree che usano il database.
 
@@ -31,7 +32,7 @@ Segreti del progetto Supabase (Edge Functions → Secrets). `SUPABASE_URL`, `SUP
 
 | Variabile | Funzioni | Significato |
 | --- | --- | --- |
-| `APP_URL` | tutte | URL dell'app: CORS, dominio nel messaggio da firmare, ritorni da Stripe, link nelle email |
+| `APP_URL` | tutte | URL dell'app, sottocartella compresa (`https://nisiix.github.io/HoloTally`): CORS, dominio nel messaggio da firmare, ritorni da Stripe, link nelle email |
 | `LIMITI_RICHIESTE_SALE` | anteprima, certificato | Sale segreto per l'hash dell'IP nei limiti delle richieste anonime (`openssl rand -hex 32`) |
 | `SOLANA_RPC_URL`, `POLYGON_RPC_URL`, `BASE_RPC_URL` | anteprima | Come per l'indicizzatore |
 | `PSA_API_TOKEN` | certificato | Token della PSA Public API |
