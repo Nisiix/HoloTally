@@ -1,0 +1,52 @@
+# Lavori schedulati dell'indicizzatore (docs/INDICIZZATORE.md).
+# Orari in UTC. GitHub può ritardare le esecuzioni schedulate di qualche minuto.
+name: Indicizzatore
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # indicizza
+    - cron: '15 16 * * *'   # cambi (dopo la pubblicazione BCE, circa 16:00 CET)
+    - cron: '0 6 * * *'     # controllo (giorno UTC precedente)
+    - cron: '0 3 * * *'     # carte
+    - cron: '0 4 * * *'     # regole
+  workflow_dispatch:
+    inputs:
+      lavoro:
+        description: Lavoro da eseguire
+        required: true
+        default: indicizza
+        type: choice
+        options: [indicizza, cambi, controllo, carte, regole]
+
+permissions:
+  contents: read
+
+jobs:
+  esegui:
+    runs-on: ubuntu-latest
+    # Un'esecuzione per lavoro alla volta: un indicizza lento non si sovrappone al successivo.
+    concurrency:
+      group: indicizzatore-${{ github.event.inputs.lavoro || (github.event.schedule == '*/5 * * * *' && 'indicizza') || (github.event.schedule == '15 16 * * *' && 'cambi') || (github.event.schedule == '0 6 * * *' && 'controllo') || (github.event.schedule == '0 3 * * *' && 'carte') || (github.event.schedule == '0 4 * * *' && 'regole') || 'sconosciuto' }}
+      cancel-in-progress: false
+    # indicizza si ferma da solo dopo circa 4 minuti; gli altri lavori possono durare di più.
+    timeout-minutes: ${{ (github.event.schedule == '*/5 * * * *' || github.event.inputs.lavoro == 'indicizza') && 10 || 30 }}
+    env:
+      LAVORO: ${{ github.event.inputs.lavoro || (github.event.schedule == '*/5 * * * *' && 'indicizza') || (github.event.schedule == '15 16 * * *' && 'cambi') || (github.event.schedule == '0 6 * * *' && 'controllo') || (github.event.schedule == '0 3 * * *' && 'carte') || (github.event.schedule == '0 4 * * *' && 'regole') || 'sconosciuto' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Esegue il lavoro
+        run: node indexer/src/main.ts "$LAVORO"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          POLYGON_RPC_URL: ${{ secrets.POLYGON_RPC_URL }}
+          BASE_RPC_URL: ${{ secrets.BASE_RPC_URL }}

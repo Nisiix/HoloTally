@@ -1,0 +1,236 @@
+[
+  {
+    "piattaforma": "collector_crypt",
+    "chain": "solana",
+    "indirizzo": "9Nk2VWyuXGLSs5mNBYhgVpUATEYovXP2GLWBStSwH4UQ",
+    "ruolo": "token_pagamento",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "phygitals",
+    "chain": "solana",
+    "indirizzo": "9Nk2VWyuXGLSs5mNBYhgVpUATEYovXP2GLWBStSwH4UQ",
+    "ruolo": "token_pagamento",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "beezie",
+    "chain": "solana",
+    "indirizzo": "9Nk2VWyuXGLSs5mNBYhgVpUATEYovXP2GLWBStSwH4UQ",
+    "ruolo": "token_pagamento",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "collector_crypt",
+    "chain": "solana",
+    "indirizzo": "64Agscv2dfFxFSVW8cdUyx92ijuAnEFZjts8bwMC6tZD",
+    "ruolo": "raccolta",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "collector_crypt",
+    "chain": "solana",
+    "indirizzo": "64Agscv2dfFxFSVW8cdUyx92ijuAnEFZjts8bwMC6tZD",
+    "ruolo": "team",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "collector_crypt",
+    "chain": "solana",
+    "indirizzo": "8EBBDcYEFUFxEjuMQo7Qb74UB7SVSVixT7c3Pr5yMbnB",
+    "ruolo": "raccolta",
+    "validoDa": null,
+    "validoA": "2025-11-30",
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "collector_crypt",
+    "chain": "solana",
+    "indirizzo": "5mbVdoqcqrQrvQHb97ztbcmzzPVGiddWrBamQNawRAbr",
+    "ruolo": "team",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "phygitals",
+    "chain": "solana",
+    "indirizzo": "EyTqMVVvaCRujsiNEaqhhphwW1U8eTomDZuJgtbYhoQ6",
+    "ruolo": "raccolta",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "phygitals",
+    "chain": "solana",
+    "indirizzo": "EyTqMVVvaCRujsiNEaqhhphwW1U8eTomDZuJgtbYhoQ6",
+    "ruolo": "buyback",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "phygitals",
+    "chain": "solana",
+    "indirizzo": "9XouzkyvSo3s34Q43afXghkvvnFbB3Q9R8qFxHRyXCFK",
+    "ruolo": "interno",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "phygitals",
+    "chain": "solana",
+    "indirizzo": "4GtKm4GiRv4oubmxqG4MK3b8vpgLVBYsBqMxSUWpXWwY",
+    "ruolo": "commissioni",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "beezie",
+    "chain": "solana",
+    "indirizzo": "61zp3S8CeZYyS8SnTcyByHtoN9PbZnsjG8WhU8GtDieX",
+    "ruolo": "programma",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "collector_crypt",
+    "chain": "base",
+    "indirizzo": "0x50f8592e43113f89a0eb648b1d49302b8250b796",
+    "ruolo": "raccolta",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "collector_crypt",
+    "chain": "base",
+    "indirizzo": "0x0e443ee16da6482380a75d3cb8059cc704634016",
+    "ruolo": "token_pagamento",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "courtyard",
+    "chain": "polygon",
+    "indirizzo": "0xb51499f5462fa82a4f3e16e8dbb595adb768ea39",
+    "ruolo": "token_pagamento",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "courtyard",
+    "chain": "polygon",
+    "indirizzo": "0xd7605321b37f47c3ff009ea4a6b0bdbb7ec79849",
+    "ruolo": "registro",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "courtyard",
+    "chain": "polygon",
+    "indirizzo": "0x8f0ab9a014d2c25a7c31df6cdc6b5d34c0eb6cbd",
+    "ruolo": "minter",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "courtyard",
+    "chain": "polygon",
+    "indirizzo": "0x57fee03965dff961c86d060c35629cdb43836242",
+    "ruolo": "canale_carta",
+    "validoDa": "2026-05-26",
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "courtyard",
+    "chain": "polygon",
+    "indirizzo": "0x00d1a0d7ce85c36672ba0f79541e96e286c3dda4",
+    "ruolo": "operatore",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "courtyard",
+    "chain": "polygon",
+    "indirizzo": "0xf901ad163232dc3f69e4095713771b16b4c6bc6b",
+    "ruolo": "buyback",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "courtyard",
+    "chain": "polygon",
+    "indirizzo": "0x9b1ab07f2b30d340afc0f829071bce916cdc02da",
+    "ruolo": "raccolta",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "beezie",
+    "chain": "base",
+    "indirizzo": "0x1983f42e5a0f111774c153723392f79e1a48bf99",
+    "ruolo": "factory",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "beezie",
+    "chain": "base",
+    "indirizzo": "0x8240b3ef286913b26dd8457837d947b397287930",
+    "ruolo": "distributore",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "beezie",
+    "chain": "base",
+    "indirizzo": "0xc38df3cc1e3933143625a385e10b77eb5ebbbcfd",
+    "ruolo": "operatore",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "beezie",
+    "chain": "base",
+    "indirizzo": "0x46abd65a20a0e2fec7e0eb80c7e9227e5dc3835f",
+    "ruolo": "interno",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  },
+  {
+    "piattaforma": "beezie",
+    "chain": "base",
+    "indirizzo": "0x0e443ee16da6482380a75d3cb8059cc704634016",
+    "ruolo": "token_pagamento",
+    "validoDa": null,
+    "validoA": null,
+    "fonte": "fixture sintetica"
+  }
+]
