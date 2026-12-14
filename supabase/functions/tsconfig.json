@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["**/*.ts"],
+  "exclude": ["**/index.ts", "_shared/ambiente.ts", "_shared/supabase.ts", "_shared/servizi.ts", "_shared/webpush.ts"]
+}
