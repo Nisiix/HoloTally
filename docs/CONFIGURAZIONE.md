@@ -42,6 +42,31 @@ Segreti del progetto Supabase (Edge Functions → Secrets). `SUPABASE_URL`, `SUP
 | `RESEND_API_KEY`, `EMAIL_MITTENTE` | avvisi | Invio delle email di avviso |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | avvisi, push-prova | Notifiche push web |
 
+## Worker Cloudflare (`worker/wrangler.jsonc`)
+
+Variabili non segrete in `vars` di `worker/wrangler.jsonc` (vuote = servizio non configurato); segreti con
+`npx wrangler secret put <NOME> --config worker/wrangler.jsonc`, mai nel repository. In locale: `worker/.dev.vars`
+(ignorato da git) oppure `--var NOME:valore` su `wrangler dev`. Guida: [worker/README.md](../worker/README.md).
+
+| Nome | Tipo | Significato |
+| --- | --- | --- |
+| `APP_URL` | variabile | URL pubblico del Worker (`https://holotally.<account>.workers.dev`), noto dopo il primo deploy: origine fidata di Better Auth, dominio nel messaggio da firmare, ritorni da Stripe, link nelle email. Senza, l'accesso risponde `servizio_non_configurato` |
+| `EMAIL_MITTENTE` | variabile | Mittente Resend dei codici di accesso e degli avvisi (`HoloTally <avvisi@dominio>`) |
+| `STRIPE_PRICE_MENSILE`, `STRIPE_PRICE_ANNUALE` | variabile | ID dei prezzi Pro (`price_…`) |
+| `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` | variabile | Chiave pubblica e contatto (`mailto:…`) delle notifiche push |
+| `BETTER_AUTH_SECRET` | segreto | Firma dei cookie di sessione (`openssl rand -base64 32`). Cambiarlo chiude tutte le sessioni |
+| `LIMITI_RICHIESTE_SALE` | segreto | Sale dell'HMAC di IP ed email nei limiti delle richieste (accesso, anteprima, certificato) |
+| `INDICIZZATORE_TOKEN` | segreto | Token dell'API interna `/api/interno/indicizzatore` (`openssl rand -hex 32`); lo stesso valore va nei segreti di GitHub Actions |
+| `RESEND_API_KEY` | segreto | Invio dei codici di accesso e degli avvisi |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | segreto | Accesso con Google (facoltativo); redirect URI `<APP_URL>/api/auth/callback/google` |
+| `VAPID_PRIVATE_KEY` | segreto | Chiave privata delle notifiche push (base64url, formato di web-push) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | segreto | Stripe; webhook su `<APP_URL>/api/stripe-webhook` |
+| `PSA_API_TOKEN` | segreto | PSA Public API (certificati) |
+| `SOLANA_RPC_URL`, `POLYGON_RPC_URL`, `BASE_RPC_URL` | segreto | RPC per l'anteprima senza accesso (gli URL contengono la chiave del provider) |
+
+Binding: `DB` (D1 `holotally`), `ASSETS` (sito statico `app/dist`). Cron Trigger: avvisi ogni 15 minuti, pulizia dei
+nonce alle 03:17 UTC.
+
 ## Sviluppo locale con la Supabase CLI
 
 `supabase/config.toml` usa anche `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` per il provider Google locale.

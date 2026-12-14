@@ -11,6 +11,7 @@ L'indicizzatore è l'unica parte che interroga la blockchain; l'app legge solo i
 | `packages/core` | Dominio condiviso | Tipi, regole di calcolo, periodi dei limiti (fuso Europe/Rome), piani, firme, costo atteso, ritiro, CSV. Usato da tutte le altre parti |
 | `worker/migrations` | Database D1 (nuovo) | Schema SQLite, trigger dei piani, registro degli indirizzi, tabelle di Better Auth |
 | `worker/src/dati` | Accesso ai dati (nuovo) | Ogni funzione riceve l'utente autenticato e filtra per `utente`: sostituisce la RLS. Test di isolamento in `worker/test` |
+| `worker/src` | Worker HTTP (nuovo) | Sito statico e API `/api` sullo stesso dominio: accesso Better Auth (`auth/`), rotte (`rotte/`: dati, funzioni con i gestori di `supabase/functions`, API interna dell'indicizzatore), push, avvisi a lotti (Cron Trigger). Guida in [worker/README.md](../worker/README.md), rotte in [API.md](API.md) |
 | `supabase/migrations` | Database | Schema, trigger dei piani, RLS e permessi per colonna, registro degli indirizzi |
 | `supabase/functions` | API e avvisi | `<nome>/index.ts` (Deno) + `<nome>/gestore.ts` (logica pura testata), `_shared/` comune. Dettagli in [API.md](API.md) |
 | `indexer` | Indicizzatore e lavori schedulati | Decodificatori per piattaforma, repository, lavori. Dettagli in [INDICIZZATORE.md](INDICIZZATORE.md) |

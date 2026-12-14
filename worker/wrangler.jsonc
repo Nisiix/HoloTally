@@ -1,0 +1,49 @@
+// Worker "holotally" (piano Workers gratuito): sito statico di app/dist e API sotto /api.
+// Guida: worker/README.md · variabili e segreti: docs/CONFIGURAZIONE.md
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "holotally",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Better Auth usa AsyncLocalStorage (node:async_hooks).
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+
+  "assets": {
+    "directory": "../app/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Solo l'API passa dal Worker: le pagine statiche usano _headers e _redirects di app/dist.
+    "run_worker_first": ["/api/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "holotally",
+      "database_id": "713bbabc-f79a-495d-8dd2-45a42df5a5da",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Avvisi dei limiti ogni 15 minuti (a lotti piccoli) e pulizia dei nonce una volta al giorno.
+  "triggers": { "crons": ["*/15 * * * *", "17 3 * * *"] },
+
+  // Configurazione non segreta. Vuoto = servizio non configurato.
+  // APP_URL si conosce dopo il primo deploy (https://holotally.<account>.workers.dev):
+  // compilarlo qui oppure passarlo con `wrangler deploy --var APP_URL:<url>`.
+  "vars": {
+    "APP_URL": "",
+    "EMAIL_MITTENTE": "",
+    "STRIPE_PRICE_MENSILE": "",
+    "STRIPE_PRICE_ANNUALE": "",
+    "VAPID_PUBLIC_KEY": "",
+    "VAPID_SUBJECT": ""
+  }
+
+  // Segreti (mai qui): `npx wrangler secret put <NOME> --config worker/wrangler.jsonc`
+  // BETTER_AUTH_SECRET, LIMITI_RICHIESTE_SALE, INDICIZZATORE_TOKEN, RESEND_API_KEY,
+  // GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, VAPID_PRIVATE_KEY, STRIPE_SECRET_KEY,
+  // STRIPE_WEBHOOK_SECRET, PSA_API_TOKEN, SOLANA_RPC_URL, POLYGON_RPC_URL, BASE_RPC_URL
+}

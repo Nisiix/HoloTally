@@ -60,6 +60,14 @@ Ordine consigliato: Supabase → provider RPC → GitHub Actions → hosting →
 4. **Verifica:** `/`, `/guida` e `/app` rispondono; dopo l'accesso `/app/wallet` si apre senza errori.
 5. **Problemi comuni:** pagina bianca su `/app/...` (manca `_redirects` nella build); font bloccati (la CSP in `app/public/_headers` va aggiornata se cambi provider di font).
 
+## Cloudflare Workers e D1 (nuova versione, in migrazione)
+
+1. **A cosa serve:** un solo Worker `holotally` con sito statico, API `/api`, accesso (Better Auth) e database D1. Sostituirà Supabase e GitHub Pages.
+2. **Account e piano:** [Cloudflare](https://dash.cloudflare.com), piano Workers Free (100.000 richieste al giorno, 10 ms di CPU per richiesta, 50 richieste esterne per invocazione; D1 5 GB). Database D1 `holotally` già creato (id in `worker/wrangler.jsonc`).
+3. **Passaggi:** `npx wrangler login`, migrazioni con `wrangler d1 migrations apply --remote`, segreti con `wrangler secret put`, `wrangler deploy`: dettagli in [worker/README.md](../worker/README.md). Dopo il primo deploy compila `APP_URL` con l'URL `https://holotally.<account>.workers.dev`.
+4. **Valori da copiare:** URL del Worker → `APP_URL` (in `wrangler.jsonc`); genera `BETTER_AUTH_SECRET`, `LIMITI_RICHIESTE_SALE` e `INDICIZZATORE_TOKEN` (`openssl rand -hex 32`); lo stesso `INDICIZZATORE_TOKEN` e l'URL del Worker vanno nei segreti di GitHub Actions dell'indicizzatore.
+5. **Altri servizi da aggiornare al passaggio:** Google → URI di reindirizzamento `<APP_URL>/api/auth/callback/google`; Stripe → endpoint del webhook `<APP_URL>/api/stripe-webhook` (nuovo segreto `whsec_…`); Resend → stesso mittente, ora usato anche per i codici di accesso.
+
 ## Google (accesso con Google)
 
 1. **A cosa serve:** pulsante "Accedi con Google". Senza, resta l'accesso con email.

@@ -1,9 +1,151 @@
-# API (Supabase Edge Functions)
+# API
 
-Le API di HoloTally sono Edge Functions di Supabase in `supabase/functions/`. L'app le chiama con
-`supabase.functions.invoke(nome, { body })`, che aggiunge da sola le intestazioni `Authorization` e `apikey`.
+> **Migrazione a Cloudflare (14/12/2026):** la nuova API è il Worker `holotally` (`worker/`), descritto nella prima parte.
+> La seconda parte descrive le Edge Functions di Supabase, in uso finché la migrazione non è pubblicata: i loro gestori
+> (`supabase/functions/<nome>/gestore.ts`) sono riusati senza modifiche dal Worker, quindi formati, limiti ed errori
+> delle funzioni restano quelli descritti lì.
+
+# Parte 1 · Worker Cloudflare
+
+Un solo Worker serve il sito statico (`app/dist`) e l'API sotto `/api` sullo **stesso dominio**
+(`https://holotally.<account>.workers.dev`): niente CORS, niente token nel browser. Il browser non accede mai a D1.
+
+## Regole comuni (Worker)
+
+- **Formato:** JSON (`Content-Type: application/json`). Corpo massimo 4 kB per `/api/dati`, 10 kB per le funzioni
+  (2 kB anteprima, 512 kB webhook), 256 kB o 1 MB per l'API interna.
+- **Errori:** `{ "errore": { "codice": "…", "messaggio"?: "…" } }`, codici di `app/src/servizi/errori.ts`.
+  Oltre alla tabella della parte 2: `numero_limiti` 409, `limite_solo_pro` 403, `prova_gia_usata` 409,
+  `wallet_duplicato` 409; `limite_wallet` 409 aggiunge `massimo` (numero di wallet del piano). Percorso sconosciuto
+  `404 non_trovato`, metodo non previsto `405 input_non_valido` con `Allow`.
+- **Sessione:** cookie `__Secure-holotally.session_token` (httpOnly, Secure, SameSite=Lax, 30 giorni, rinnovato ogni
+  giorno da `get-session`). Senza sessione valida le rotte dell'utente rispondono `401 non_autenticato`.
+- **CSRF:** oltre a SameSite=Lax, le scritture su `/api/dati` e `/api/funzioni` con un'intestazione `Origin` diversa
+  da `APP_URL` rispondono `403`. Un `Content-Length` oltre 1,1 MB risponde `400` senza leggere il corpo.
+- **Intestazioni di sicurezza** su ogni risposta dell'API: HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, `Cross-Origin-Resource-Policy: same-origin`,
+  `Cache-Control: no-store`.
+- **Log:** una riga JSON per richiesta (metodo, area `api/dati`, stato, durata): mai il percorso completo, email, indirizzi, IP o token.
+
+## Accesso (`/api/auth/*`, Better Auth 1.7)
+
+Gestito da Better Auth su D1 (tabelle `user`, `session`, `account`, `verification`; id uuid). Client nell'app:
+
+```ts
+import { createAuthClient } from 'better-auth/vue';
+import { emailOTPClient } from 'better-auth/client/plugins';
+export const auth = createAuthClient({ basePath: '/api/auth', plugins: [emailOTPClient()] }); // stessa origine: baseURL facoltativo
+
+await auth.emailOtp.sendVerificationOtp({ email, type: 'sign-in' }); // POST /api/auth/email-otp/send-verification-otp
+await auth.signIn.emailOtp({ email, otp });                          // POST /api/auth/sign-in/email-otp (crea l'utente se nuovo)
+await auth.signIn.social({ provider: 'google', callbackURL: '/app' }); // POST /api/auth/sign-in/social → redirect a Google
+const sessione = auth.useSession();  // o await auth.getSession()    // GET  /api/auth/get-session
+await auth.signOut();                                                // POST /api/auth/sign-out
+```
+
+- **Codice:** 6 cifre, valido 10 minuti, 5 tentativi, salvato come hash. Email con Resend in italiano o inglese
+  (da `Accept-Language`). Senza `RESEND_API_KEY`/`EMAIL_MITTENTE` l'invio risponde `503 servizio_non_configurato`.
+- **Limiti** (tabella `limiti_richieste`, chiavi HMAC con `LIMITI_RICHIESTE_SALE`): invio 10 codici all'ora per IP e 5 per
+  email, verifica 30 tentativi all'ora per IP → `429 troppe_richieste`. In più il limite in memoria di Better Auth.
+- **Google:** attivo solo con `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`; URI di reindirizzamento da registrare su Google
+  Cloud: `<APP_URL>/api/auth/callback/google`. Gli account con la stessa email verificata vengono collegati.
+- Origine controllata (`trustedOrigins` = origine di `APP_URL`); le risposte d'errore di Better Auth hanno il suo formato
+  (`{ code, message }`), gestito dal client.
+
+## Dati (`/api/dati`)
+
+Le risposte sono le righe del livello dati (`worker/src/dati/tipi.ts`): nomi delle colonne in snake_case, booleani veri,
+JSON già letto; `utente` e id Stripe non compaiono. Date ISO 8601; `null` quando la riga non esiste.
+
+| Metodo e percorso | Sessione | Corpo / query | Risposta |
+| --- | --- | --- | --- |
+| `GET /pro-attivo` | no | | `{ proAttivo }` |
+| `GET /cambi?dal=` | no | `dal` data facoltativa | `RigaCambio[]` (con l'ultimo giorno precedente) |
+| `GET /carte/:id` | no | id intero | `RigaCarta \| null` |
+| `GET /carte/:id/passaggi` | no | | `RigaPassaggio[]` dal più recente |
+| `GET /certificati/:numero/carte` | no | 1-40 caratteri `[A-Za-z0-9-]` | `RigaCarta[]` |
+| `GET /regole?limite=&offset=` | no | limite 1-1000 (predefinito 1000) | `RigaRegola[]` dalla più recente |
+| `GET /regole/:piattaforma/:pack` | no | | `RigaRegola \| null` (versione attuale) |
+| `GET /tariffe-ritiro?paese=IT` | no | 2 lettere maiuscole | `RigaTariffa[]` (una per piattaforma) |
+| `GET /piano` | sì | | `{ piano: 'free' \| 'pro' }` |
+| `GET /abbonamento` | sì | | `RigaAbbonamento \| null` |
+| `POST /prova` | sì | | `{ provaFino }`; `pro_non_attivo`, `prova_gia_usata` |
+| `GET /esportazione` | sì | | tutti i dati dell'utente (GDPR art. 20), come allegato |
+| `GET /wallet` | sì | | `RigaWallet[]` |
+| `POST /wallet` | sì | `{ indirizzo, famiglia?, etichetta? }` | `201 RigaWallet` (sola lettura); `limite_wallet`, `wallet_duplicato` |
+| `PATCH /wallet/:id` | sì | `{ etichetta }` (max 40, vuota = null) | `204`; `404` se non è dell'utente |
+| `DELETE /wallet/:id` | sì | | `204` (anche se non esiste) |
+| `GET /movimenti?dal=&al=` | sì | istanti ISO (dal incluso, al escluso) | `RigaMovimento[]` (Free: ultimi 12 mesi) |
+| `GET /carte` | sì | | `RigaCarta[]` possedute dai wallet dell'utente |
+| `GET /limiti` | sì | | `RigaLimite[]` |
+| `POST /limiti` | sì | `{ periodo, piattaforma, importoEur, canale, attivo }` | `201 RigaLimite`; `numero_limiti`, `limite_solo_pro` |
+| `PUT /limiti/:id` | sì | come sopra | `204`; `404` se non è dell'utente |
+| `DELETE /limiti/:id` | sì | | `204` |
+| `GET /preferenze` | sì | | `RigaPreferenze \| null` |
+| `PUT /preferenze` | sì | `{ lingua: 'it'\|'en', consensoEmail, consensoPush }` | `RigaPreferenze` salvata |
+| `PUT /iscrizioni-push` | sì | `{ endpoint (https), p256dh, auth }` | `204`; endpoint di un altro utente `401` |
+| `DELETE /iscrizioni-push` | sì | `{ endpoint }` nel corpo (mai nell'URL, che finisce nei log) | `204` |
+
+## Funzioni (`POST /api/funzioni/<nome>`) e webhook
+
+Stessi corpi, risposte, limiti ed errori della parte 2; l'utente viene dal cookie invece che da `Authorization`.
+`anteprima`, `certificato` (solo POST), `wallet-nonce`, `wallet-verifica`, `push-prova`, `stripe-checkout`,
+`stripe-portale`, `account-elimina`. Webhook Stripe: `POST /api/stripe-webhook` (URL da registrare su Stripe).
+
+Differenze dal Worker:
+
+- **anteprima** è sempre parziale per stare nei limiti del piano gratuito (10 ms di CPU, 50 richieste esterne): Solana
+  legge le ultime 20 firme di ogni conto, EVM gli ultimi 3 giorni. La risposta aggiunge
+  `{ "parziale": true, "limiteTransazioni": 20, "transazioni": <tx distinte con movimenti> }`.
+- **account-elimina** cancella anche i cookie di sessione (`Set-Cookie` con `Max-Age=0`); le sessioni nel database
+  spariscono a cascata con l'utente.
+- **push** web con Web Crypto (`aes128gcm`, RFC 8291; VAPID RFC 8292) in `worker/src/servizi/webpush.ts`.
+
+## Avvisi
+
+Cron Trigger ogni 15 minuti (`*/15 * * * *`) e `POST /api/interno/indicizzatore/avvisi` a fine indicizzazione. Ogni giro
+valuta al massimo 20 limiti non ancora avvisati nel periodo, a rotazione (`worker/src/servizi/avvisi.ts`); logica e
+testi del gestore `avvisi`. Ogni giorno alle 03:17 UTC un secondo Cron Trigger elimina i nonce scaduti.
+
+## API interna dell'indicizzatore (`/api/interno/indicizzatore`)
+
+Per l'indicizzatore su GitHub Actions, che implementerà `RepositoryIndicizzatore` (`indexer/src/repository/tipi.ts`)
+con chiamate HTTP. `Authorization: Bearer <INDICIZZATORE_TOKEN>` confrontato a tempo costante: assente o sbagliato
+`403 non_autenticato`; token non configurato sul Worker `503`. Corpi JSON con i nomi camelCase dei tipi di `tipi.ts`;
+ogni campo è validato (`400 input_non_valido` e nulla viene scritto). Lotti al massimo di 500 voci (cambi 1000,
+controlli e carte 100); corpo massimo 1 MB per movimenti e carte, 256 kB per il resto. Ogni scrittura è idempotente.
+
+| Metodo e percorso | Metodo del repository | Corpo | Risposta |
+| --- | --- | --- | --- |
+| `GET /registro` | `caricaRegistro` | | `{ indirizzi: IndirizzoPiattaforma[] }` |
+| `POST /indirizzi` | `salvaIndirizzi` | `{ voci: IndirizzoPiattaforma[] }` | `{ ok }` (duplicati ignorati) |
+| `POST /movimenti` | `salvaMovimenti` | `{ movimenti: Movimento[] }` (con `cartaRif`, `controparte`) | `{ salvati }`; carte e passaggi nello stesso batch |
+| `POST /acquisti-pack` | `haAcquistiPack` | `{ wallet, piattaforma }` | `{ presenti }` |
+| `POST /stati/da-leggere` | `statiDaLeggere` | `{ ora, limite (1-500), chain: Chain[] }` | `{ stati: StatoIndirizzo[] }` |
+| `POST /stati` | `aggiornaStato` (a lotti) | `{ stati: StatoIndirizzo[] }` | `{ aggiornati }` (solo righe esistenti) |
+| `POST /piani` | `pianoMigliore` (a lotti) | `{ indirizzi: { chain, indirizzo }[] }` | `{ piani: ('pro' \| 'free' \| null)[] }` nello stesso ordine |
+| `GET /impostazioni/:chiave` | `leggiImpostazione` | chiavi `indicizzatore_*` e `pro_attivo` | `{ valore }` (`null` se assente) |
+| `PUT /impostazioni/:chiave` | `scriviImpostazione` | `{ valore }`, solo chiavi `indicizzatore_*` | `{ ok }` |
+| `GET /cambi/ultimo` | `ultimoGiornoCambio` | | `{ giorno \| null }` |
+| `POST /cambi` | `salvaCambi` | `{ cambi: CambioGiorno[] }` | `{ ok }` |
+| `POST /controlli/totale-giorno` | `totaleAcquistiGiorno` | `{ giorno, piattaforma }` | `{ totaleMicro }` |
+| `POST /controlli` | `salvaControlli` | `{ controlli: ControlloTotale[] }` | `{ ok }` |
+| `GET /regole/sorgenti` | `sorgentiAttive` | | `{ sorgenti: SorgenteRegole[] }` |
+| `POST /regole/ultimo-hash` | `ultimoHash` | `{ piattaforma, packSlug }` | `{ hash \| null }` |
+| `POST /regole` | `inserisciRegola` | `{ regola: NuovaRegola }` | `{ ok }` |
+| `POST /regole/lettura` | `segnaLettura` | `{ url, ora }` | `{ ok }` |
+| `POST /carte/da-aggiornare` | `carteDaAggiornare` | `{ limite (1-500), primaDi }` | `{ carte: CartaDaAggiornare[] }` |
+| `POST /carte` | `aggiornaCarta` (a lotti) | `{ carte: { id, dati: DatiCarta, ora }[] }` | `{ aggiornate }` |
+| `POST /avvisi` | (`chiamaAvvisi`) | `{}` | `{ limiti, avvisati, senzaConsenso, errori }` |
+
+Note per il client HTTP: rimandare in lotti da 500 (D1 accetta al massimo 100 parametri per istruzione, qui ogni lotto
+è un solo parametro JSON); su `5xx` o errore di rete ritentare (le scritture sono idempotenti), mai su `4xx`;
+`POST /avvisi` una sola volta.
+
+# Parte 2 · Edge Functions di Supabase (in dismissione)
 
 URL di base: `https://<progetto>.supabase.co/functions/v1/<nome>` (in locale `http://127.0.0.1:54321/functions/v1/<nome>`).
+L'app le chiama con `supabase.functions.invoke(nome, { body })`, che aggiunge da sola le intestazioni `Authorization` e `apikey`.
 
 ## Regole comuni
 

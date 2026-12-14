@@ -11,6 +11,10 @@ coverage/
 *.tsbuildinfo
 .vite/
 
+# Cloudflare Worker locale (segreti di sviluppo e stato di wrangler dev)
+.dev.vars*
+.wrangler/
+
 # Supabase locale
 supabase/.branches/
 supabase/.temp/

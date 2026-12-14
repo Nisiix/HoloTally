@@ -1,0 +1,182 @@
+/**
+ * API dei dati sotto /api/dati: una rotta per ogni lettura o scrittura che l'app faceva con
+ * supabase-js. Ogni input è validato qui; le righe sono restituite come le dà il livello dati
+ * (worker/src/dati). Le rotte dell'utente richiedono la sessione e passano sempre il suo id.
+ */
+import {
+  CANALI_AVVISO,
+  famigliaIndirizzo,
+  FAMIGLIE,
+  PERIODI_LIMITE,
+  PIATTAFORME,
+  type FamigliaIndirizzo,
+} from '@holotally/core';
+import { ErroreApi } from '../../../supabase/functions/_shared/http.ts';
+import * as dati from '../dati/index.ts';
+import type { Ctx } from '../contesto.ts';
+import { json, vuota, type Router } from '../http.ts';
+import {
+  booleano,
+  dataIsoFacoltativa,
+  leggiCorpoJson,
+  nonValido,
+  numeroDecimale,
+  numeroIntero,
+  scelta,
+  sceltaFacoltativa,
+  testoFacoltativo,
+  testoObbligatorio,
+  uuid,
+  type Corpo,
+} from '../validazione.ts';
+
+const BASE = '/api/dati';
+const MAX_CORPO = 4_000;
+export const MAX_REGOLE_PAGINA = 1000;
+
+function idCarta(valore: string | undefined): number {
+  return numeroIntero(valore, 'id', 1, Number.MAX_SAFE_INTEGER);
+}
+
+function nonTrovato(): never {
+  throw new ErroreApi('non_trovato');
+}
+
+function datiLimite(corpo: Corpo): dati.DatiLimite {
+  return {
+    periodo: scelta(corpo.periodo, 'periodo', PERIODI_LIMITE),
+    piattaforma: sceltaFacoltativa(corpo.piattaforma, 'piattaforma', PIATTAFORME),
+    importoEur: numeroDecimale(corpo.importoEur, 'importoEur', 0, 1_000_000),
+    canale: scelta(corpo.canale, 'canale', CANALI_AVVISO),
+    attivo: booleano(corpo, 'attivo'),
+  };
+}
+
+function datiIscrizione(corpo: Corpo): dati.DatiIscrizionePush {
+  const endpoint = testoObbligatorio(corpo, 'endpoint', { max: 1000, formato: /^https:\/\/[^\s]+$/ });
+  try {
+    new URL(endpoint);
+  } catch {
+    nonValido('endpoint');
+  }
+  return {
+    endpoint,
+    p256dh: testoObbligatorio(corpo, 'p256dh', { max: 200, formato: /^[A-Za-z0-9_-]+=*$/ }),
+    auth: testoObbligatorio(corpo, 'auth', { max: 100, formato: /^[A-Za-z0-9_-]+=*$/ }),
+  };
+}
+
+export function rotteDati(r: Router<Ctx>): Router<Ctx> {
+  return (
+    r
+      // ── Dati pubblici (nessuna sessione) ──
+      .get(`${BASE}/pro-attivo`, async ({ c }) => json({ proAttivo: await dati.leggiProAttivo(c.env.DB) }))
+      .get(`${BASE}/cambi`, async ({ c, url }) => json(await dati.leggiCambi(c.env.DB, dataIsoFacoltativa(url.searchParams.get('dal'), 'dal'))))
+      .get(`${BASE}/carte/:id`, async ({ c, parametri }) => json(await dati.leggiCarta(c.env.DB, idCarta(parametri.id))))
+      .get(`${BASE}/carte/:id/passaggi`, async ({ c, parametri }) => json(await dati.passaggiCarta(c.env.DB, idCarta(parametri.id))))
+      .get(`${BASE}/certificati/:numero/carte`, async ({ c, parametri }) => {
+        const numero = parametri.numero ?? '';
+        if (!/^[A-Za-z0-9-]{1,40}$/.test(numero)) nonValido('numero');
+        return json(await dati.carteConCertificato(c.env.DB, numero));
+      })
+      .get(`${BASE}/regole`, async ({ c, url }) => {
+        const limite = numeroIntero(url.searchParams.get('limite') ?? MAX_REGOLE_PAGINA, 'limite', 1, MAX_REGOLE_PAGINA);
+        const offset = numeroIntero(url.searchParams.get('offset') ?? 0, 'offset', 0, 1_000_000);
+        return json(await dati.leggiRegole(c.env.DB, { limite, offset }));
+      })
+      .get(`${BASE}/regole/:piattaforma/:pack`, async ({ c, parametri }) => {
+        const piattaforma = scelta(parametri.piattaforma, 'piattaforma', PIATTAFORME);
+        const pack = parametri.pack ?? '';
+        if (!/^[A-Za-z0-9._-]{1,100}$/.test(pack)) nonValido('pack');
+        return json(await dati.regolaAttuale(c.env.DB, piattaforma, pack));
+      })
+      .get(`${BASE}/tariffe-ritiro`, async ({ c, url }) => {
+        const paese = url.searchParams.get('paese') ?? 'IT';
+        if (!/^[A-Z]{2}$/.test(paese)) nonValido('paese');
+        return json(await dati.leggiTariffe(c.env.DB, paese));
+      })
+
+      // ── Piano e abbonamento ──
+      .get(`${BASE}/piano`, async ({ c }) => json({ piano: await dati.leggiPiano(c.env.DB, (await c.utente()).id) }))
+      .get(`${BASE}/abbonamento`, async ({ c }) => json(await dati.leggiAbbonamento(c.env.DB, (await c.utente()).id)))
+      .post(`${BASE}/prova`, async ({ c }) => json({ provaFino: await dati.avviaProva(c.env.DB, (await c.utente()).id, c.d.ora()) }))
+      .get(`${BASE}/esportazione`, async ({ c }) => {
+        const esportati = await dati.esportaDati(c.env.DB, (await c.utente()).id, c.d.ora());
+        return json(esportati, 200, { 'Content-Disposition': 'attachment; filename="holotally-dati.json"' });
+      })
+
+      // ── Wallet ──
+      .get(`${BASE}/wallet`, async ({ c }) => json(await dati.elencaWallet(c.env.DB, (await c.utente()).id)))
+      .post(`${BASE}/wallet`, async ({ c, req }) => {
+        const { id } = await c.utente();
+        const corpo = await leggiCorpoJson(req, MAX_CORPO);
+        const indirizzo = testoObbligatorio(corpo, 'indirizzo', { max: 64 });
+        const famiglia = famigliaIndirizzo(indirizzo);
+        if (!famiglia) nonValido('indirizzo');
+        const dichiarata = sceltaFacoltativa<FamigliaIndirizzo>(corpo.famiglia, 'famiglia', FAMIGLIE);
+        if (dichiarata && dichiarata !== famiglia) nonValido('famiglia');
+        const etichetta = testoFacoltativo(corpo, 'etichetta', { max: 40 });
+        return json(await dati.aggiungiWalletSolaLettura(c.env.DB, id, famiglia, indirizzo, etichetta), 201);
+      })
+      .patch(`${BASE}/wallet/:id`, async ({ c, req, parametri }) => {
+        const utente = await c.utente();
+        const id = uuid(parametri.id);
+        const etichetta = testoFacoltativo(await leggiCorpoJson(req, MAX_CORPO), 'etichetta', { max: 40 });
+        if (!(await dati.rinominaWallet(c.env.DB, utente.id, id, etichetta))) nonTrovato();
+        return vuota();
+      })
+      .delete(`${BASE}/wallet/:id`, async ({ c, parametri }) => {
+        const utente = await c.utente();
+        await dati.rimuoviWallet(c.env.DB, utente.id, uuid(parametri.id));
+        return vuota();
+      })
+
+      // ── Movimenti e carte dell'utente ──
+      .get(`${BASE}/movimenti`, async ({ c, url }) => {
+        const { id } = await c.utente();
+        const dal = dataIsoFacoltativa(url.searchParams.get('dal'), 'dal');
+        const al = dataIsoFacoltativa(url.searchParams.get('al'), 'al');
+        return json(await dati.leggiMovimenti(c.env.DB, id, { dal, al }));
+      })
+      .get(`${BASE}/carte`, async ({ c }) => json(await dati.carteDellUtente(c.env.DB, (await c.utente()).id)))
+
+      // ── Limiti di spesa ──
+      .get(`${BASE}/limiti`, async ({ c }) => json(await dati.elencaLimiti(c.env.DB, (await c.utente()).id)))
+      .post(`${BASE}/limiti`, async ({ c, req }) => {
+        const { id } = await c.utente();
+        return json(await dati.creaLimite(c.env.DB, id, datiLimite(await leggiCorpoJson(req, MAX_CORPO))), 201);
+      })
+      .put(`${BASE}/limiti/:id`, async ({ c, req, parametri }) => {
+        const utente = await c.utente();
+        const id = uuid(parametri.id);
+        if (!(await dati.aggiornaLimite(c.env.DB, utente.id, id, datiLimite(await leggiCorpoJson(req, MAX_CORPO))))) nonTrovato();
+        return vuota();
+      })
+      .delete(`${BASE}/limiti/:id`, async ({ c, parametri }) => {
+        const utente = await c.utente();
+        await dati.eliminaLimite(c.env.DB, utente.id, uuid(parametri.id));
+        return vuota();
+      })
+
+      // ── Preferenze e notifiche push ──
+      .get(`${BASE}/preferenze`, async ({ c }) => json(await dati.leggiPreferenze(c.env.DB, (await c.utente()).id)))
+      .put(`${BASE}/preferenze`, async ({ c, req }) => {
+        const { id } = await c.utente();
+        const corpo = await leggiCorpoJson(req, MAX_CORPO);
+        const p = { lingua: scelta(corpo.lingua, 'lingua', ['it', 'en'] as const), consensoEmail: booleano(corpo, 'consensoEmail'), consensoPush: booleano(corpo, 'consensoPush') };
+        await dati.salvaPreferenze(c.env.DB, id, p, c.d.ora());
+        return json(await dati.leggiPreferenze(c.env.DB, id));
+      })
+      .put(`${BASE}/iscrizioni-push`, async ({ c, req }) => {
+        const { id } = await c.utente();
+        await dati.salvaIscrizionePush(c.env.DB, id, datiIscrizione(await leggiCorpoJson(req, MAX_CORPO)));
+        return vuota();
+      })
+      .delete(`${BASE}/iscrizioni-push`, async ({ c, req }) => {
+        const { id } = await c.utente();
+        const endpoint = testoObbligatorio(await leggiCorpoJson(req, MAX_CORPO), 'endpoint', { max: 1000 });
+        await dati.rimuoviIscrizionePush(c.env.DB, id, endpoint);
+        return vuota();
+      })
+  );
+}
