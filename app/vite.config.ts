@@ -24,6 +24,8 @@ function copiaGuscio(): Plugin {
 }
 
 export default defineConfig(({ isSsrBuild }) => ({
+  // Un solo file .env nella radice del monorepo, come in .env.example.
+  envDir: radiceMonorepo,
   plugins: [
     // Gli elementi ion-* sono i web component di @ionic/core, definiti in src/servizi/ionic.ts.
     vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('ion-') } } }),

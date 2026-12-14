@@ -248,7 +248,6 @@ grant select, insert, update, delete on public.limiti, public.preferenze, public
 revoke update on public.limiti from authenticated;
 grant update (periodo, piattaforma, importo_eur, canale, attivo) on public.limiti to authenticated;
 
-revoke execute on all functions in schema public from public, anon;
+revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.piano_utente(), public.pro_attivo() to authenticated;
 grant execute on function public.avvia_prova(), public.esporta_dati() to authenticated;
-revoke execute on function public.consuma_richiesta(text, integer, integer) from authenticated;

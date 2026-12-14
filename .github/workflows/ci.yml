@@ -1,0 +1,31 @@
+# Test, controlli di tipo e build a ogni push e pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Intera suite di test
+        run: npm test
+      - name: Controlli di tipo
+        run: |
+          npm run typecheck
+          npx tsc -p packages/core/tsconfig.json
+          npx tsc -p supabase/functions/tsconfig.json
+      - name: Build dell'app
+        run: npm run build

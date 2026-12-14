@@ -197,3 +197,11 @@ describe('proprietario delle carte', () => {
     expect(r.rows[0]!.proprietario).toBe('0xbbbb000000000000000000000000000000000000');
   });
 });
+
+describe('funzioni esposte', () => {
+  it('gli utenti non chiamano le funzioni interne', async () => {
+    for (const sql of [`select public.piano_di('${B}')`, `select public.consuma_richiesta('x', 1, 60)`]) {
+      await expect(come(db, 'authenticated', A, () => db.query(sql))).rejects.toThrow(/permission denied/);
+    }
+  });
+});

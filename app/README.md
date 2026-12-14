@@ -8,7 +8,7 @@ Dalla radice del monorepo:
 
 ```bash
 npm install
-cp .env.example .env      # compila le variabili VITE_* (vedi sotto)
+cp ../.env.example ../.env   # nella radice: compila le variabili VITE_* (vedi sotto)
 npm run dev -w app        # http://localhost:5173
 ```
 

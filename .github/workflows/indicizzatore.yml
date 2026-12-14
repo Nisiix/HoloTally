@@ -23,6 +23,9 @@ permissions:
 
 jobs:
   esegui:
+    # Spento finché la variabile del repository INDICIZZATORE_ATTIVO non vale "true"
+    # (Settings → Secrets and variables → Actions → Variables): senza segreti fallirebbe ogni 5 minuti.
+    if: ${{ vars.INDICIZZATORE_ATTIVO == 'true' }}
     runs-on: ubuntu-latest
     # Un'esecuzione per lavoro alla volta: un indicizza lento non si sovrappone al successivo.
     concurrency:
