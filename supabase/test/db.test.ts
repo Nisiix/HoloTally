@@ -179,3 +179,21 @@ describe('limitazione delle richieste anonime', () => {
     expect(esiti).toEqual([true, true, true, false]);
   });
 });
+
+describe('proprietario delle carte', () => {
+  it('segue il passaggio più recente e salva gli EVM in minuscolo', async () => {
+    const carta = await db.query<{ id: number }>(
+      `insert into public.carte (piattaforma, chain, contratto, token_id) values ('courtyard', 'polygon', '0xc', '1') returning id`,
+    );
+    const id = carta.rows[0]!.id;
+    const passaggio = (tx: string, data: string, a: string) =>
+      db.query(
+        `insert into public.passaggi_carta (carta_id, chain, tx, indice_evento, data, a, tipo) values ($1, 'polygon', $2, 0, $3, $4, 'trasferimento_in')`,
+        [id, tx, data, a],
+      );
+    await passaggio('t2', '2026-12-02T00:00:00Z', '0xBBBB000000000000000000000000000000000000');
+    await passaggio('t1', '2026-12-01T00:00:00Z', '0xAAAA000000000000000000000000000000000000');
+    const r = await db.query<{ proprietario: string }>('select proprietario from public.carte where id = $1', [id]);
+    expect(r.rows[0]!.proprietario).toBe('0xbbbb000000000000000000000000000000000000');
+  });
+});
