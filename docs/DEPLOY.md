@@ -2,7 +2,7 @@
 
 Tutto gira su Cloudflare, piano Workers gratuito: un solo Worker `holotally` serve il sito statico (`app/dist`) e
 l'API `/api`, con il database D1 `holotally`. L'indicizzatore resta su GitHub Actions e scrive attraverso
-`/api/interno/indicizzatore`. Indirizzo: `https://holotally.<sottodominio>.workers.dev`, dove `<sottodominio>` è
+`/api/interno/indicizzatore`. Indirizzo: https://holotally.nisiix.workers.dev (predefinito di `APP_URL` nel workflow). In generale `https://holotally.<sottodominio>.workers.dev`, dove `<sottodominio>` è
 quello dell'account Cloudflare (si legge in Workers & Pages → panoramica, o nel log del primo deploy).
 
 ## Workflow `.github/workflows/cloudflare.yml`
@@ -24,7 +24,7 @@ lavoro resta verde. Il workflow `ci.yml` esegue test, tipi e build anche sulle p
 1. **Cloudflare:** token API e Account ID ([SERVIZI-ESTERNI.md](SERVIZI-ESTERNI.md#cloudflare)). Il database D1
    `holotally` esiste già (id in `worker/wrangler.jsonc`).
 2. **GitHub** → Settings → Secrets and variables → Actions: segreti `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
-3. **Segreti del Worker** (almeno `BETTER_AUTH_SECRET`, `LIMITI_RICHIESTE_SALE`, `INDICIZZATORE_TOKEN`, poi
+3. **Segreti del Worker**: `BETTER_AUTH_SECRET` e `LIMITI_RICHIESTE_SALE` li genera il workflow se mancano (passo «Segreti interni del Worker», mai sostituiti). Gli altri a mano (almeno `INDICIZZATORE_TOKEN`, poi
    `RESEND_API_KEY` e gli altri di [CONFIGURAZIONE.md](CONFIGURAZIONE.md#worker-cloudflare)):
 
    ```bash

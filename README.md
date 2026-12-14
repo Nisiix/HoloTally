@@ -2,7 +2,7 @@
 
 Piattaforma web e mobile che mostra, a partire dai dati pubblici della blockchain, quanto un utente ha speso nei pack digitali e quanto gli è tornato, le carte che possiede, la loro storia e i prezzi sulle varie piattaforme (Collector Crypt, Courtyard, Phygitals, Beezie). Sola lettura: non apre pack, non custodisce fondi.
 
-**Sito:** `https://holotally.<sottodominio>.workers.dev`, Worker Cloudflare pubblicato a ogni push su `main` (vedi
+**Sito:** https://holotally.nisiix.workers.dev, Worker Cloudflare pubblicato a ogni push su `main` (vedi
 [DEPLOY](docs/DEPLOY.md)). Il sottodominio è quello dell'account Cloudflare e non è ancora noto: si legge nella
 dashboard o nel log del primo deploy.
 

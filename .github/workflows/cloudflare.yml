@@ -45,7 +45,7 @@ jobs:
 
       - name: Build dell'app (radice del dominio, API sulla stessa origine)
         env:
-          VITE_SITE_URL: ${{ vars.VITE_SITE_URL || vars.APP_URL }}
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL || vars.APP_URL || 'https://holotally.nisiix.workers.dev' }}
           VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY || vars.VAPID_PUBLIC_KEY }}
         run: npm run build
 
@@ -69,7 +69,7 @@ jobs:
       - name: Deploy del Worker
         if: steps.credenziali.outputs.pubblica == 'true'
         env:
-          APP_URL: ${{ vars.APP_URL }}
+          APP_URL: ${{ vars.APP_URL || 'https://holotally.nisiix.workers.dev' }}
           EMAIL_MITTENTE: ${{ vars.EMAIL_MITTENTE }}
           VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY || vars.VITE_VAPID_PUBLIC_KEY }}
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
@@ -83,3 +83,19 @@ jobs:
             if [ -n "$valore" ]; then argomenti+=(--var "$nome:$valore"); else echo "Variabile $nome vuota"; fi
           done
           npx wrangler deploy --config worker/wrangler.jsonc "${argomenti[@]}"
+
+      # Segreti interni senza valore da conoscere: se mancano li genera il workflow e li
+      # salva solo nel Worker (mai nei log). Non vengono mai sostituiti se esistono già,
+      # così sessioni e chiavi di limitazione restano valide tra un deploy e l'altro.
+      - name: Segreti interni del Worker
+        if: steps.credenziali.outputs.pubblica == 'true'
+        run: |
+          esistenti=$(npx wrangler secret list --config worker/wrangler.jsonc --format json)
+          for nome in BETTER_AUTH_SECRET LIMITI_RICHIESTE_SALE; do
+            if echo "$esistenti" | grep -q "\"$nome\""; then
+              echo "$nome già presente"
+            else
+              openssl rand -base64 32 | npx wrangler secret put "$nome" --config worker/wrangler.jsonc >/dev/null
+              echo "$nome generato"
+            fi
+          done
