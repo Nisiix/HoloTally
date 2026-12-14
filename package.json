@@ -1,0 +1,28 @@
+{
+  "name": "holotally",
+  "private": true,
+  "type": "module",
+  "description": "HoloTally: trasparenza in sola lettura sul mercato dei pack digitali",
+  "workspaces": [
+    "packages/*",
+    "app",
+    "indexer"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run dev -w app",
+    "build": "npm run build -w app",
+    "indicizza": "npm run start -w indexer"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^22.19.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
