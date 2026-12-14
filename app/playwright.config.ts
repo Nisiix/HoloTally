@@ -19,10 +19,8 @@ export default defineConfig({
     command: `npx vite --port ${PORTA} --strictPort`,
     url: URL_BASE,
     reuseExistingServer: !process.env.CI,
-    // Supabase finto: le chiamate a supabase.test sono intercettate nei test (nessuna rete).
+    // Nessun Worker in esecuzione: le chiamate a /api (stessa origine) sono intercettate nei test.
     env: {
-      VITE_SUPABASE_URL: 'http://supabase.test',
-      VITE_SUPABASE_PUBLISHABLE_KEY: 'chiave-pubblica-di-test',
       VITE_SITE_URL: URL_BASE,
     },
   },

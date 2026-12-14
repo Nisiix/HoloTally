@@ -7,11 +7,11 @@ import StatoRisorsa from '../../componenti/StatoRisorsa.vue';
 import StatoVuoto from '../../componenti/StatoVuoto.vue';
 import { useFormato } from '../../composables/useFormato.ts';
 import { useRisorsa } from '../../composables/useRisorsa.ts';
-import { carteDiProprietari, elencaWallet } from '../../servizi/dati.ts';
+import { carteDellUtente } from '../../servizi/dati.ts';
 
 const { t } = useI18n();
 const formato = useFormato();
-const risorsa = useRisorsa(async () => carteDiProprietari((await elencaWallet()).map((w) => w.indirizzo)), {
+const risorsa = useRisorsa(carteDellUtente, {
   vuoto: (c) => c.length === 0,
 });
 const carte = computed(() => risorsa.dati.value ?? []);

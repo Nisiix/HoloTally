@@ -1,19 +1,25 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { collegaConEthereum, collegaConPhantom, testoInHex, trovaEthereum, trovaPhantom } from './firmaWallet.ts';
 import { codificaBase58 } from '../servizi/base58.ts';
 import { base64UrlAByte } from './push.ts';
-import { impostaClientPerTest } from '../servizi/supabase.ts';
 
+/** Simula le funzioni del Worker; `invoke(nome, { body })` registra ogni chiamata per le verifiche. */
 function clientFunzioni() {
-  const invoke = vi.fn(async (nome: string, opzioni: { body: Record<string, unknown> }) => {
-    if (nome === 'wallet-nonce') return { data: { nonceId: 'n1', famiglia: opzioni.body.famiglia, messaggio: 'HoloTally vuole verificare che questo wallet è tuo.' }, error: null };
-    if (nome === 'wallet-verifica') {
-      return { data: { wallet: { id: 'w1', famiglia: 'evm', indirizzo: '0x3c499c542cef5e3811e1192ce70d8cc03d5c3359', stato: 'verificato' } }, error: null };
-    }
-    return { data: null, error: { name: 'FunctionsHttpError' } };
-  });
-  impostaClientPerTest({ functions: { invoke } } as unknown as SupabaseClient);
+  const invoke = vi.fn((_nome: string, _opzioni: { body: Record<string, unknown> }) => undefined);
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const nome = url.replace('/api/funzioni/', '');
+      const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      invoke(nome, { body });
+      const json = (stato: number, corpo: unknown) => new Response(JSON.stringify(corpo), { status: stato });
+      if (nome === 'wallet-nonce') return json(200, { nonceId: 'n1', famiglia: body.famiglia, messaggio: 'HoloTally vuole verificare che questo wallet è tuo.' });
+      if (nome === 'wallet-verifica') {
+        return json(200, { wallet: { id: 'w1', famiglia: 'evm', indirizzo: '0x3c499c542cef5e3811e1192ce70d8cc03d5c3359', stato: 'verificato' } });
+      }
+      return json(404, { errore: { codice: 'non_trovato' } });
+    }),
+  );
   return invoke;
 }
 

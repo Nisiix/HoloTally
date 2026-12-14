@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { simulaApi } from './api.ts';
 
 test('dalla landing si apre la Guida', async ({ page }) => {
   await page.goto('/');
@@ -22,6 +23,7 @@ test('nessun contenuto esce dallo schermo', async ({ page }) => {
 });
 
 test('le aree riservate chiedono l\'accesso', async ({ page }) => {
+  await simulaApi(page, { 'GET /api/auth/get-session': null });
   await page.goto('/app/wallet');
   await expect(page).toHaveURL(/\/accedi\?dopo=/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Accedi');

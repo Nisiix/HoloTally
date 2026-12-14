@@ -1,7 +1,7 @@
 /**
- * Errori tipizzati dei servizi. Le Edge Functions rispondono con `{ errore: { codice } }`;
- * il database solleva eccezioni con il codice come messaggio (P0001). Tutto diventa un
- * `CodiceErrore`, che l'interfaccia traduce con la chiave `errori.<codice>`.
+ * Errori tipizzati dei servizi. L'API del Worker risponde con `{ errore: { codice } }` (o
+ * `{ errore, messaggio }` per 429 e 503) e uno stato HTTP; Better Auth con `{ code, message }`.
+ * Tutto diventa un `CodiceErrore`, che l'interfaccia traduce con la chiave `errori.<codice>`.
  */
 export const CODICI_ERRORE = [
   'non_autenticato',
@@ -18,6 +18,7 @@ export const CODICI_ERRORE = [
   'limite_solo_pro',
   'prova_gia_usata',
   'wallet_duplicato',
+  'codice_non_valido',
   'wallet_assente',
   'firma_rifiutata',
   'cambi_mancanti',
@@ -42,30 +43,45 @@ export function eCodiceErrore(valore: unknown): valore is CodiceErrore {
   return typeof valore === 'string' && (CODICI_ERRORE as readonly string[]).includes(valore);
 }
 
-interface ErroreDatabase {
-  code?: unknown;
-  message?: unknown;
+/** Codici di Better Auth (plugin email OTP) per un codice d'accesso sbagliato, scaduto o esaurito. */
+const CODICI_OTP = new Set(['INVALID_OTP', 'OTP_EXPIRED', 'TOO_MANY_ATTEMPTS']);
+const CODICI_INPUT = new Set(['INVALID_EMAIL', 'VALIDATION_ERROR', 'BODY_MUST_BE_AN_OBJECT']);
+
+/** Codice esplicito nel corpo: `{ errore: { codice } }`, `{ errore: 'codice' }` o `{ code }` di Better Auth. */
+function codiceDalCorpo(corpo: unknown): CodiceErrore | null {
+  if (!corpo || typeof corpo !== 'object') return null;
+  const c = corpo as { errore?: unknown; code?: unknown };
+  const errore = c.errore && typeof c.errore === 'object' ? (c.errore as { codice?: unknown }).codice : c.errore;
+  if (eCodiceErrore(errore)) return errore;
+  if (typeof c.code === 'string') {
+    if (CODICI_OTP.has(c.code)) return 'codice_non_valido';
+    if (CODICI_INPUT.has(c.code)) return 'input_non_valido';
+  }
+  return null;
 }
 
-/** Converte qualsiasi errore (servizio, database, rete) in un codice noto. */
+/** Codice di una risposta HTTP non riuscita: dal corpo se c'è, altrimenti dallo stato. */
+export function codiceDaRisposta(stato: number, corpo: unknown): CodiceErrore {
+  const daCorpo = codiceDalCorpo(corpo);
+  if (daCorpo) return daCorpo;
+  if (stato === 401) return 'non_autenticato';
+  if (stato === 404) return 'non_trovato';
+  if (stato === 429) return 'troppe_richieste';
+  if (stato === 503) return 'servizio_non_configurato';
+  if (stato === 400 || stato === 422) return 'input_non_valido';
+  return 'errore_interno';
+}
+
+/** Converte qualsiasi errore (servizio, API, Better Auth, rete) in un codice noto. */
 export function codiceDa(errore: unknown): CodiceErrore {
   if (errore instanceof ErroreServizio) return errore.codice;
   if (errore instanceof TypeError && /fetch|network|load failed/i.test(errore.message)) return 'rete';
   if (errore && typeof errore === 'object') {
-    const e = errore as ErroreDatabase & { errore?: { codice?: unknown } };
-    if (e.errore && eCodiceErrore(e.errore.codice)) return e.errore.codice;
-    const messaggio = typeof e.message === 'string' ? e.message.trim() : '';
-    if (eCodiceErrore(messaggio)) return messaggio;
-    if (e.code === '23505') return 'wallet_duplicato';
-    if (e.code === '23514' || e.code === '22P02' || e.code === '22023') return 'input_non_valido';
-    if (e.code === 'PGRST116') return 'non_trovato';
-    if (e.code === '42501' || e.code === 'PGRST301') return 'non_autenticato';
+    // Errore del client di Better Auth: corpo della risposta più `status`.
+    const stato = (errore as { status?: unknown }).status;
+    if (typeof stato === 'number') return stato === 0 ? 'rete' : codiceDaRisposta(stato, errore);
+    const daCorpo = codiceDalCorpo(errore);
+    if (daCorpo) return daCorpo;
   }
   return 'errore_interno';
-}
-
-/** Rilancia come `ErroreServizio` un errore restituito da supabase-js. */
-export function controlla<T>(risposta: { data: T; error: unknown }): T {
-  if (risposta.error) throw new ErroreServizio(codiceDa(risposta.error));
-  return risposta.data;
 }

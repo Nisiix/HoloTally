@@ -13,8 +13,8 @@ export function destinazioneSicura(dopo: unknown): string {
 
 /**
  * Regola della guardia: le pagine con `richiedeAccesso` portano ad Accedi se manca la sessione
- * (anche se Supabase non è configurato: Accedi lo spiega); Accedi porta all'area riservata se
- * l'utente è già dentro.
+ * (anche quando l'API non risponde: la sessione risulta assente); Accedi porta all'area
+ * riservata se l'utente è già dentro.
  */
 export function decidiAccesso(
   rotta: Pick<RouteLocationNormalized, 'fullPath' | 'meta' | 'query'>,

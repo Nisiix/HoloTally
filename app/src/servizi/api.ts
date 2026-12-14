@@ -1,6 +1,6 @@
 /**
- * Contratti delle Edge Functions usati dall'app. Le risposte passano dagli adattatori di
- * `modelli.ts`, che accettano nomi dei campi in snake_case o camelCase.
+ * Contratti delle funzioni del Worker (`/api/funzioni/<nome>`) usati dall'app. Le risposte
+ * passano dagli adattatori di `modelli.ts`, che accettano nomi dei campi in snake_case o camelCase.
  */
 import type { FamigliaIndirizzo, Movimento } from '@holotally/core';
 import { invoca } from './funzioni.ts';
@@ -12,8 +12,16 @@ export interface RispostaAnteprima {
   /** Somma dei valori dichiarati delle carte tenute, in micro-USDC. */
   valoreCarteMicro: number;
   numeroCarte: number;
-  /** true se la lettura si è fermata prima di tutto lo storico. */
+  /** true se la lettura si è fermata prima di tutto lo storico (sul Worker sempre). */
   parziale: boolean;
+  /** Firme lette al massimo per ogni conto Solana; null se la risposta non lo dice. */
+  limiteTransazioni: number | null;
+  /** Transazioni distinte con movimenti trovate; null se la risposta non lo dice. */
+  transazioni: number | null;
+}
+
+function interoONull(v: unknown): number | null {
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : null;
 }
 
 export async function anteprima(indirizzo: string): Promise<RispostaAnteprima> {
@@ -27,6 +35,8 @@ export async function anteprima(indirizzo: string): Promise<RispostaAnteprima> {
     valoreCarteMicro: Number.isFinite(valoreDiretto) ? valoreDiretto : valoreDaCarte,
     numeroCarte: carte.length || Number(r.numero_carte ?? r.numeroCarte ?? 0) || 0,
     parziale: r.parziale === true,
+    limiteTransazioni: interoONull(r.limiteTransazioni),
+    transazioni: interoONull(r.transazioni),
   };
 }
 

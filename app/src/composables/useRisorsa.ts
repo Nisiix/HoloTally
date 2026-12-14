@@ -1,8 +1,7 @@
 import { ref, shallowRef, type Ref, type ShallowRef } from 'vue';
 import { codiceDa, type CodiceErrore } from '../servizi/errori.ts';
-import { serviziConfigurati } from '../servizi/supabase.ts';
 
-export type StatoRisorsa = 'caricamento' | 'vuoto' | 'errore' | 'pronto' | 'non_configurato';
+export type StatoRisorsa = 'caricamento' | 'vuoto' | 'errore' | 'pronto';
 
 export interface Risorsa<T> {
   stato: Ref<StatoRisorsa>;
@@ -14,8 +13,6 @@ export interface Risorsa<T> {
 export interface OpzioniRisorsa<T> {
   /** Quando i dati vanno mostrati come stato vuoto. */
   vuoto?: (dati: T) => boolean;
-  /** false per le risorse che non dipendono da Supabase. */
-  richiedeServizi?: boolean;
   /** false per non partire subito (es. dopo l'invio di un modulo). */
   immediata?: boolean;
 }
@@ -28,10 +25,6 @@ export function useRisorsa<T>(carica: () => Promise<T>, opzioni: OpzioniRisorsa<
   let richiesta = 0;
 
   async function ricarica(): Promise<void> {
-    if (opzioni.richiedeServizi !== false && !serviziConfigurati()) {
-      stato.value = 'non_configurato';
-      return;
-    }
     const questa = ++richiesta;
     stato.value = 'caricamento';
     errore.value = null;
@@ -43,7 +36,7 @@ export function useRisorsa<T>(carica: () => Promise<T>, opzioni: OpzioniRisorsa<
     } catch (e) {
       if (questa !== richiesta) return;
       errore.value = codiceDa(e);
-      stato.value = errore.value === 'servizio_non_configurato' ? 'non_configurato' : 'errore';
+      stato.value = 'errore';
     }
   }
 

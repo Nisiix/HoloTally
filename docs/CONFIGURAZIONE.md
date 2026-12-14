@@ -8,23 +8,21 @@ Le variabili che iniziano con `VITE_` finiscono nel codice del browser: solo val
 
 | Variabile | Significato |
 | --- | --- |
-| `VITE_SUPABASE_URL` | URL del progetto Supabase (`https://mbkumhnrkfhezxmpydfu.supabase.co`) |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chiave pubblicabile di Supabase; i dati sono protetti dalla RLS |
 | `VITE_VAPID_PUBLIC_KEY` | Chiave pubblica delle notifiche push (uguale a `VAPID_PUBLIC_KEY`) |
-| `VITE_SITE_URL` | URL pubblico dell'app, sottocartella compresa (`https://nisiix.github.io/HoloTally`): ritorno da Google, link canonici, `sitemap.xml` |
-| `BASE_PATH` | Solo al build: sottocartella di pubblicazione (`/HoloTally/` su GitHub Pages). Vuota o assente = radice del dominio |
+| `VITE_SITE_URL` | URL pubblico dell'app (`https://holotally.<account>.workers.dev`): link canonici e `sitemap.xml`. Vuota = origine della pagina |
+| `BASE_PATH` | Solo al build: sottocartella di pubblicazione. Vuota o assente = radice del dominio, come sul Worker (che serve l'API alla radice) |
 
-Senza le variabili Supabase l'app parte lo stesso e mostra "servizio non configurato" nelle aree che usano il database.
+L'app non ha variabili per l'API né per l'accesso: le chiama sulla stessa origine (`/api/dati`, `/api/funzioni`, `/api/auth` di Better Auth) con il cookie di sessione httpOnly, senza chiavi nel browser. Se un servizio manca sul Worker (per esempio Resend per i codici d'accesso), l'API risponde `503 servizio_non_configurato` e l'app lo mostra come errore con «Riprova». Senza `VITE_VAPID_PUBLIC_KEY` mancano solo le notifiche push. Il ritorno dall'accesso con Google è un percorso relativo (`/app/...`): l'URI da registrare su Google è quello del Worker (`<APP_URL>/api/auth/callback/google`).
 
 ## Indicizzatore (`.env` in locale, segreti di GitHub Actions)
 
 | Variabile | Significato |
 | --- | --- |
-| `SUPABASE_URL` | URL del progetto Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | Chiave con accesso completo al database. Solo server |
+| `HOLOTALLY_API_URL` | URL del Worker (`https://holotally.<account>.workers.dev`), senza percorso. Solo `https` (o `http://localhost:8787` con `wrangler dev`). Non segreto: in GitHub Actions è una variabile del repository |
+| `INDICIZZATORE_TOKEN` | Token dell'API interna `/api/interno/indicizzatore`: lo stesso valore del segreto del Worker. Segreto |
 | `SOLANA_RPC_URL`, `POLYGON_RPC_URL`, `BASE_RPC_URL` | Endpoint RPC con la chiave del provider; una chain senza URL viene saltata |
 
-GitHub Actions usa anche `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` (segreti) e `SUPABASE_PROJECT_REF`, `INDICIZZATORE_ATTIVO` (variabili): vedi [DEPLOY.md](DEPLOY.md).
+L'indicizzatore non usa più `SUPABASE_URL` né `SUPABASE_SERVICE_ROLE_KEY`: scrive su D1 attraverso il Worker. GitHub Actions usa anche `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` (segreti) e `SUPABASE_PROJECT_REF` (variabile) per pubblicare su Supabase finché la migrazione non è conclusa, e `INDICIZZATORE_ATTIVO` (variabile) per accendere l'indicizzatore: vedi [DEPLOY.md](DEPLOY.md).
 
 ## Edge Functions
 

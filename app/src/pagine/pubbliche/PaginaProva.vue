@@ -17,6 +17,8 @@ interface DatiAnteprima {
   cambi: Map<string, number>;
   valoreCarteMicro: number;
   parziale: boolean;
+  limiteTransazioni: number | null;
+  transazioni: number | null;
 }
 
 const { t } = useI18n();
@@ -24,6 +26,7 @@ const testo = ref('');
 const errore = ref<string | null>(null);
 const inviato = ref(false);
 let indirizzo = '';
+let famigliaInviata: string | null = null;
 
 const esito = computed(() => validaIndirizzo(testo.value));
 const famigliaRiconosciuta = computed(() => (esito.value.ok ? t(`famiglie.${esito.value.famiglia}`) : null));
@@ -34,10 +37,27 @@ const risorsa = useRisorsa<DatiAnteprima>(
     const vuota = r.movimenti.length === 0 && r.valoreCarteMicro === 0;
     const primaData = r.movimenti.map((m) => m.data).sort()[0];
     const cambi = vuota ? new Map<string, number>() : await leggiCambi(primaData);
-    return { movimenti: r.movimenti, cambi, valoreCarteMicro: r.valoreCarteMicro, parziale: r.parziale };
+    return {
+      movimenti: r.movimenti,
+      cambi,
+      valoreCarteMicro: r.valoreCarteMicro,
+      parziale: r.parziale,
+      limiteTransazioni: r.limiteTransazioni,
+      transazioni: r.transazioni,
+    };
   },
   { immediata: false, vuoto: (d) => d.movimenti.length === 0 && d.valoreCarteMicro === 0 },
 );
+
+/** Nota sulla lettura parziale: solo le transazioni più recenti, lo storico completo dopo l'accesso. */
+const notaParziale = computed(() => {
+  const d = risorsa.dati.value;
+  if (!d?.parziale) return null;
+  const parti = [t('prova.parziale')];
+  if (famigliaInviata === 'solana' && d.limiteTransazioni) parti.push(t('prova.limiteSolana', { limite: d.limiteTransazioni }));
+  if (d.transazioni !== null) parti.push(t('prova.transazioniLette', { numero: d.transazioni }));
+  return parti.join(' ');
+});
 
 function invia(): void {
   const e = esito.value;
@@ -47,6 +67,7 @@ function invia(): void {
   }
   errore.value = null;
   indirizzo = e.indirizzo;
+  famigliaInviata = e.famiglia;
   inviato.value = true;
   void risorsa.ricarica();
 }
@@ -79,11 +100,18 @@ function invia(): void {
     <section v-if="inviato" aria-live="polite" data-test="risultato-anteprima">
       <StatoRisorsa :stato="risorsa.stato.value" :errore="risorsa.errore.value" :righe="4" @riprova="risorsa.ricarica">
         <template #vuoto>
-          <StatoVuoto icona="wallet" :titolo="t('prova.vuoto.titolo')" :testo="t('prova.vuoto.testo')" />
+          <div class="ht-pila">
+            <StatoVuoto icona="wallet" :titolo="t('prova.vuoto.titolo')" :testo="t('prova.vuoto.testo')">
+              <RouterLink to="/accedi" class="rc-btn rc-btn--secondary">{{ t('prova.salva') }}</RouterLink>
+            </StatoVuoto>
+            <p v-if="notaParziale" class="ht-avviso ht-avviso--neutro" role="note" data-test="avviso-parziale">
+              <Icona nome="info" />{{ notaParziale }}
+            </p>
+          </div>
         </template>
         <div v-if="risorsa.dati.value" class="ht-pila">
-          <p v-if="risorsa.dati.value.parziale" class="ht-avviso ht-avviso--neutro" data-test="avviso-parziale">
-            <Icona nome="avviso" />{{ t('prova.parziale') }}
+          <p v-if="notaParziale" class="ht-avviso ht-avviso--neutro" role="note" data-test="avviso-parziale">
+            <Icona nome="info" />{{ notaParziale }}
           </p>
           <VistaRiepilogo
             :movimenti="risorsa.dati.value.movimenti"

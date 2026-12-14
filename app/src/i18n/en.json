@@ -93,11 +93,7 @@
   },
   "stati": {
     "caricamento": "Loading",
-    "riprova": "Try again",
-    "nonConfigurato": {
-      "titolo": "Service not configured yet",
-      "testo": "This section needs the database, which is not connected in this installation. Information pages and the Guide still work."
-    }
+    "riprova": "Try again"
   },
   "errori": {
     "titolo": "Something went wrong",
@@ -115,6 +111,7 @@
     "limite_solo_pro": "Daily, weekly and per-platform limits are included in Pro.",
     "prova_gia_usata": "You have already used the free trial.",
     "wallet_duplicato": "This wallet is already connected to your account.",
+    "codice_non_valido": "Wrong or expired code. Check the digits or request a new one.",
     "wallet_assente": "We cannot find a wallet in this browser. Install the extension or open the page from the wallet app.",
     "firma_rifiutata": "You cancelled the signature. No wallet was connected.",
     "cambi_mancanti": "Euro/dollar exchange rates are missing, so amounts cannot be calculated. Try again later.",
@@ -381,16 +378,18 @@
   "prova": {
     "titolo": "Try without signing in",
     "intro": "Paste a Solana or Ethereum (Polygon, Base) wallet address and see the summary.",
-    "avviso": "We do not save the address. The summary may be partial: the preview reads only part of the history.",
+    "avviso": "We do not save the address. The preview reads only the most recent transactions, so the summary may be partial.",
     "campo": "Wallet address",
     "aiuto": "Starts with 0x for Polygon and Base; for Solana it is a string of 32-44 letters and numbers.",
     "dove": "Where do I find the address?",
     "azione": "Show the summary",
     "riconosciuto": "{famiglia} address",
-    "parziale": "Partial summary: the full history arrives when you connect the wallet to your account.",
+    "parziale": "Partial preview: it covers only the most recent transactions, not the whole history. Sign in and connect the wallet to build the full history.",
+    "limiteSolana": "On Solana we read the latest {limite} transactions of each account.",
+    "transazioniLette": "Transactions with movements read: {numero}.",
     "vuoto": {
       "titolo": "No pack purchases found",
-      "testo": "This address has no purchases on the platforms we follow. Check that you pasted the right wallet."
+      "testo": "Among the most recent transactions of this address there are no purchases on the platforms we follow. Check that you pasted the right wallet: sign in and connect it to read the full history."
     },
     "salva": "Sign in to save it and get the full history"
   },
@@ -578,6 +577,7 @@
         "titolo": "Your data",
         "testo": [
           "We only keep your account email, wallet addresses and preferences. We never write addresses, emails or amounts to technical logs.",
+          "Account data is stored in Cloudflare's D1 database; the site and the API run on Cloudflare Workers. Sign-in uses a technical session cookie that page scripts cannot read.",
           "In Settings you can download all your data as a file or delete your account permanently."
         ]
       },
@@ -660,13 +660,13 @@
       {
         "titolo": "Providers",
         "testo": [
-          "Supabase (database and sign-in), Stripe (payments), the alert email provider and Google for Google sign-in. [To be completed with locations and safeguards for transfers outside the EU.]"
+          "Cloudflare (Workers for the site and the API, D1 database for accounts and data, sign-in), Stripe (payments), the sign-in and alert email provider and Google for Google sign-in. [To be completed with locations and safeguards for transfers outside the EU.]"
         ]
       },
       {
         "titolo": "Cookies",
         "testo": [
-          "We only use technical storage, needed for sign-in and to remember theme and language. No profiling or analytics cookies."
+          "We use a single technical session cookie, needed for sign-in, and browser storage to remember theme and language. No profiling or analytics cookies."
         ]
       },
       {

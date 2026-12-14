@@ -11,7 +11,7 @@ const stato = reactive({
 });
 let inCorso: Promise<void> | null = null;
 
-/** Piano dell'utente (rpc `piano_utente`), interruttore `pro_attivo` e abbonamento, con cache. */
+/** Piano dell'utente, interruttore `pro_attivo` e abbonamento (`/api/dati`), con cache. */
 export function usePiano() {
   async function carica(forza = false): Promise<void> {
     if (stato.caricato && !forza) return;

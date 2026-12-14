@@ -10,7 +10,7 @@ import BarraLimite from '../../componenti/BarraLimite.vue';
 import { usePiano } from '../../composables/usePiano.ts';
 import { useRisorsa } from '../../composables/useRisorsa.ts';
 import { valutaLimiti } from '../../composables/limiti.ts';
-import { carteDiProprietari, elencaLimiti, elencaWallet, leggiCambi, leggiMovimenti } from '../../servizi/dati.ts';
+import { carteDellUtente, elencaLimiti, elencaWallet, leggiCambi, leggiMovimenti } from '../../servizi/dati.ts';
 import type { Carta, WalletUtente } from '../../servizi/modelli.ts';
 
 interface DatiRiepilogo {
@@ -30,7 +30,7 @@ const risorsa = useRisorsa<DatiRiepilogo>(
     if (wallet.length === 0) return { wallet, movimenti: [], carte: [], limiti: [], cambi: new Map() };
     const [movimenti, carte, limiti] = await Promise.all([
       leggiMovimenti(),
-      carteDiProprietari(wallet.map((w) => w.indirizzo)),
+      carteDellUtente(),
       elencaLimiti(),
     ]);
     const prima = movimenti[0]?.data ?? new Date().toISOString();

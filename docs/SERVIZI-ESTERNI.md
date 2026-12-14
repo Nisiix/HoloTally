@@ -36,13 +36,13 @@ Ordine consigliato: Supabase → provider RPC → GitHub Actions → hosting →
 
 ## GitHub Actions (indicizzatore e pubblicazione)
 
-1. **A cosa serve:** esegue l'indicizzatore ogni 5 minuti e i lavori giornalieri; pubblica migrazioni ed Edge Functions; esegue i test a ogni push.
-2. **Account e piano:** gratuito; per i repository pubblici i minuti sono illimitati. Con un repository privato i 2.000 minuti gratuiti al mese non bastano per un cron ogni 5 minuti.
+1. **A cosa serve:** esegue l'indicizzatore ogni 5 minuti e i lavori giornalieri, che scrivono su D1 attraverso l'API interna del Worker; pubblica migrazioni ed Edge Functions; esegue i test a ogni push.
+2. **Account e piano:** gratuito; per i repository pubblici i minuti sono illimitati. Con un repository privato i 2.000 minuti gratuiti al mese non bastano per un cron ogni 5 minuti. Ogni chiamata dell'indicizzatore conta tra le 100.000 richieste al giorno del piano Workers Free: stima in [INDICIZZATORE.md](INDICIZZATORE.md#richieste-al-giorno-piano-workers-free-100000).
 3. **Passaggi:** repository → Settings → Secrets and variables → Actions.
-   - **Secrets:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SOLANA_RPC_URL`, `POLYGON_RPC_URL`, `BASE_RPC_URL`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`.
-   - **Variables:** `SUPABASE_PROJECT_REF` = `mbkumhnrkfhezxmpydfu`; `INDICIZZATORE_ATTIVO` = `true` quando vuoi accendere l'indicizzatore.
-4. **Verifica:** Actions → **Supabase** → Run workflow (`tutto`): le funzioni compaiono in Supabase → Edge Functions. Actions → **Indicizzatore** → Run workflow (`cambi`): la tabella `cambi_eur` si riempie.
-5. **Problemi comuni:** l'indicizzatore non parte (variabile `INDICIZZATORE_ATTIVO` assente); GitHub sospende i cron dei repository senza attività per 60 giorni (basta un commit o riattivarli da Actions).
+   - **Secrets:** `INDICIZZATORE_TOKEN` (lo stesso valore impostato sul Worker con `npx wrangler secret put INDICIZZATORE_TOKEN`), `SOLANA_RPC_URL`, `POLYGON_RPC_URL`, `BASE_RPC_URL`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`. `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` non servono più all'indicizzatore: eliminali quando nessun altro workflow li usa.
+   - **Variables:** `HOLOTALLY_API_URL` = URL del Worker (`https://holotally.<account>.workers.dev`, senza barra finale; non è segreto); `SUPABASE_PROJECT_REF` = `mbkumhnrkfhezxmpydfu`; `INDICIZZATORE_ATTIVO` = `true` quando vuoi accendere l'indicizzatore (dopo il deploy del Worker e le sue migrazioni D1).
+4. **Verifica:** Actions → **Supabase** → Run workflow (`tutto`): le funzioni compaiono in Supabase → Edge Functions. Actions → **Indicizzatore** → Run workflow (`cambi`): il log termina con `lavoro_completato` e `npx wrangler d1 execute holotally --remote --command "select count(*) from cambi_eur"` restituisce un numero maggiore di zero.
+5. **Problemi comuni:** l'indicizzatore non parte (variabile `INDICIZZATORE_ATTIVO` assente); `Variabili d'ambiente mancanti: HOLOTALLY_API_URL` (variabile creata tra i Secrets invece che tra le Variables); `HTTP 403 non_autenticato … controlla INDICIZZATORE_TOKEN` (token diverso da quello del Worker); `HTTP 503 servizio_non_configurato` (token non impostato sul Worker); `HTTP 404` (URL sbagliato o Worker non aggiornato); GitHub sospende i cron dei repository senza attività per 60 giorni (basta un commit o riattivarli da Actions).
 
 ## Hosting dell'app (GitHub Pages)
 

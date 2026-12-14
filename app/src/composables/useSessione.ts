@@ -1,6 +1,5 @@
 import { computed, reactive } from 'vue';
-import type { Session } from '@supabase/supabase-js';
-import { serviziConfigurati, supabase } from '../servizi/supabase.ts';
+import { esci as esciDaAuth, leggiSessione, type UtenteSessione } from '../servizi/auth.ts';
 
 interface StatoSessione {
   pronta: boolean;
@@ -11,25 +10,15 @@ interface StatoSessione {
 const stato = reactive<StatoSessione>({ pronta: false, idUtente: null, email: null });
 let avvio: Promise<void> | null = null;
 
-function aggiorna(sessione: Session | null): void {
-  stato.idUtente = sessione?.user.id ?? null;
-  stato.email = sessione?.user.email ?? null;
+function aggiorna(utente: UtenteSessione | null): void {
+  stato.idUtente = utente?.id ?? null;
+  stato.email = utente?.email ?? null;
 }
 
-/** Legge la sessione salvata e ascolta i cambi (accesso, uscita, rinnovo del token). */
-export function avviaSessione(): Promise<void> {
-  if (avvio) return avvio;
-  if (!serviziConfigurati()) {
-    stato.pronta = true;
-    avvio = Promise.resolve();
-    return avvio;
-  }
-  avvio = supabase()
-    .then(async (client) => {
-      client.auth.onAuthStateChange((_evento, sessione) => aggiorna(sessione));
-      const { data } = await client.auth.getSession();
-      aggiorna(data.session);
-    })
+/** Rilegge la sessione dal Worker (cookie httpOnly); senza risposta l'utente risulta fuori. */
+export function ricaricaSessione(): Promise<void> {
+  avvio = leggiSessione()
+    .then(aggiorna)
     .catch(() => aggiorna(null))
     .finally(() => {
       stato.pronta = true;
@@ -37,14 +26,25 @@ export function avviaSessione(): Promise<void> {
   return avvio;
 }
 
+/** Legge la sessione una volta all'avvio (o la prima volta che serve alla guardia del router). */
+export function avviaSessione(): Promise<void> {
+  return avvio ?? ricaricaSessione();
+}
+
 export function useSessione() {
   return {
     pronta: computed(() => stato.pronta),
     autenticato: computed(() => stato.idUtente !== null),
     email: computed(() => stato.email),
-    configurato: computed(() => serviziConfigurati()),
     async esci(): Promise<void> {
-      if (serviziConfigurati()) await (await supabase()).auth.signOut();
+      try {
+        await esciDaAuth();
+      } finally {
+        aggiorna(null);
+      }
+    },
+    /** Dopo l'eliminazione dell'account: il Worker ha già cancellato cookie e sessioni. */
+    dimentica(): void {
       aggiorna(null);
     },
   };

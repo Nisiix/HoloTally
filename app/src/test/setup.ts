@@ -1,5 +1,5 @@
 import { afterEach, vi } from 'vitest';
-import { impostaClientPerTest } from '../servizi/supabase.ts';
+import { impostaClientAuthPerTest } from '../servizi/auth.ts';
 
 // jsdom non implementa matchMedia: per i test il sistema è in tema chiaro e senza riduzione delle animazioni.
 if (!window.matchMedia) {
@@ -18,10 +18,14 @@ if (!window.matchMedia) {
   });
 }
 
-// Nessun test parla con un Supabase vero: senza un client finto i servizi risultano non configurati.
-impostaClientPerTest(null);
+// Nessun test parla con l'API vera: ogni fetch non simulata fallisce come una rete assente.
+function senzaRete(): Promise<Response> {
+  return Promise.reject(new TypeError('Failed to fetch: rete disattivata nei test'));
+}
+vi.stubGlobal('fetch', vi.fn(senzaRete));
 
 afterEach(() => {
-  impostaClientPerTest(null);
+  impostaClientAuthPerTest(null);
   vi.restoreAllMocks();
+  vi.stubGlobal('fetch', vi.fn(senzaRete));
 });

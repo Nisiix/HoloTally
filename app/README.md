@@ -14,13 +14,19 @@ npm run dev -w app        # http://localhost:5173
 
 | Variabile | Serve a |
 | --- | --- |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Accesso, dati dell'utente, Edge Functions. Senza, l'app parte lo stesso: landing, Guida, piani e pagine legali funzionano; le aree che usano il database mostrano «Servizio non ancora configurato» |
 | `VITE_VAPID_PUBLIC_KEY` | Iscrizione alle notifiche push (Impostazioni) |
-| `VITE_SITE_URL` | URL pubblico: ritorno dall'accesso con Google, link canonici e `sitemap.xml` delle pagine pre-generate |
+| `VITE_SITE_URL` | URL pubblico: link canonici e `sitemap.xml` delle pagine pre-generate |
 
-Configurazione dei servizi: `../docs/SERVIZI-ESTERNI.md`. In Supabase Auth:
-- il modello dell'email «Magic Link» deve contenere `{{ .Token }}`: l'app chiede il **codice di 6 cifre** (`signInWithOtp` + `verifyOtp` con `type: 'email'`);
-- `VITE_SITE_URL/app` (e le sue sottopagine) va tra gli URL di reindirizzamento consentiti per Google.
+L'app e l'API sono servite dallo **stesso Worker** (`../worker/`), sulla stessa origine e alla radice del dominio: l'app chiama `/api/...` senza variabili né chiavi, con il cookie di sessione httpOnly (`credentials: 'same-origin'`). Contratto delle rotte: `../docs/API.md` (parte 1).
+
+| Servizio dell'app | Rotte |
+| --- | --- |
+| `servizi/auth.ts` (Better Auth, client caricato a richiesta) | `/api/auth/*`: codice di 6 cifre per email (`emailOtp.sendVerificationOtp` + `signIn.emailOtp`), Google (`signIn.social`), `getSession`, `signOut` |
+| `servizi/dati.ts` (repository) | `/api/dati/*`: righe in snake_case convertite da `modelli.ts` |
+| `servizi/funzioni.ts`, `servizi/api.ts` | `POST /api/funzioni/<nome>`: anteprima, certificato, wallet-nonce, wallet-verifica, push-prova, stripe-checkout, stripe-portale, account-elimina |
+| `servizi/http.ts` | `fetch` comune: timeout, JSON, errori in `CodiceErrore` |
+
+In sviluppo (`npm run dev -w app`) Vite non ha l'API: per provarla in locale avvia il Worker (`../worker/README.md`), che serve anche `app/dist` dopo `npm run build -w app`. Configurazione dei servizi: `../docs/SERVIZI-ESTERNI.md`.
 
 ## Comandi
 
@@ -32,7 +38,7 @@ Configurazione dei servizi: `../docs/SERVIZI-ESTERNI.md`. In Supabase Auth:
 | `npm run build -w app` | Typecheck, build, service worker e pagine pre-generate in `app/dist` |
 | `npm run e2e -w app` | Test end-to-end con Playwright (avvia Vite da solo) |
 
-Per Playwright serve un browser: `npx playwright install chromium`, oppure un Chrome già installato con `CHROME_PATH=/usr/bin/google-chrome npm run e2e -w app`. Le chiamate a Supabase nei test e2e sono simulate (`http://supabase.test`), nessuna rete.
+Per Playwright serve un browser: `npx playwright install chromium`, oppure un Chrome già installato con `CHROME_PATH=/usr/bin/google-chrome npm run e2e -w app`. Le chiamate all'API nei test e2e sono simulate (`e2e/api.ts` intercetta `/api/**` sulla stessa origine), nessuna rete. Nei test unitari `fetch` è disattivato (`src/test/setup.ts`): ogni test simula le risposte che gli servono.
 
 ## Struttura
 
@@ -45,7 +51,7 @@ src/
   i18n/              it.json, en.json (tutti i testi), lingua iniziale dal browser
   stile/app.css      importa ../design/tokens.css e registro-chiaro.css, mappa le variabili Ionic sui token
   router/            rotte e guardia di autenticazione (/app/* richiede l'accesso)
-  servizi/           Supabase (caricato a richiesta), Edge Functions, repository dei dati, errori tipizzati
+  servizi/           client HTTP dell'API, accesso con Better Auth (caricato a richiesta), funzioni, repository dei dati, errori tipizzati
   composables/       sessione, piano, tema, lingua, formati, stati delle risorse, firma dei wallet, push
   componenti/        componenti rc- (StatTile, LimitBar, Card, FeatureCard, PriceCard, stati, Importo…) e layout
   pagine/pubbliche/  landing, prova, accedi, guida, piani, privacy, termini, certificato, carta, regole, ritiro, prezzi
@@ -57,7 +63,7 @@ scripts/prerender.ts pre-genera le pagine indicizzabili
 Regole del codice:
 - Calcoli (riepilogo, limiti, costo atteso, ritiro, export) solo con `@holotally/core`.
 - Ogni pagina che carica dati usa `useRisorsa` + `StatoRisorsa`: caricamento, vuoto, errore con «Riprova», successo con toast (`useAvvisi`).
-- Errori: le Edge Functions rispondono `{ errore: { codice } }`, il database solleva il codice come messaggio; `servizi/errori.ts` li porta a un `CodiceErrore` tradotto in `errori.<codice>`.
+- Errori: l'API risponde `{ errore: { codice } }` (o `{ errore, messaggio }` per 429 e 503) con lo stato HTTP, Better Auth con `{ code, message }`; `servizi/errori.ts` li porta a un `CodiceErrore` tradotto in `errori.<codice>` (stato HTTP come ripiego: 401 `non_autenticato`, 429 `troppe_richieste`, 503 `servizio_non_configurato`).
 - Prezzo per comprare una carta: solo tramite `CostoAccantoPrezzo.vue`, che mostra sempre accanto il costo atteso (docs/VINCOLI-LEGALI.md).
 - Nessun testo nel codice: tutto in `src/i18n/*.json`. Un test controlla chiavi uguali nelle due lingue, chiavi usate esistenti e assenza di linguaggio promozionale.
 
@@ -71,11 +77,11 @@ Regole del codice:
 
 Queste pagine non usano componenti Ionic. Nel browser l'app si monta sopra l'HTML e lo sostituisce (nessuna idratazione da allineare).
 
-**Hosting:** la stessa pagina è copiata in `200.html` (ripiego letto da Netlify, Surge e Cloudflare Pages) e in `404.html` (ripiego di GitHub Pages). Per pubblicare in una sottocartella imposta `BASE_PATH` al build (es. `BASE_PATH=/HoloTally/`): router, service worker, manifest e link si adattano. Dettagli: `docs/DEPLOY.md`.
+**Hosting:** la stessa pagina è copiata in `200.html` e in `404.html` (ripiego di GitHub Pages). Sul Worker (`not_found_handling: "single-page-application"`) un percorso senza file riceverebbe `index.html`, cioè la landing pre-generata: per questo `public/_redirects` riscrive con stato 200 ogni rotta non pre-generata (`/app`, `/app/*`, `/accedi`, `/prova`, `/certificato`, `/carta/*`, `/regole`, `/ritiro`, `/prezzi`) su `/200` (non `/200.html`, a cui i Workers static assets rispondono con un 307 verso `/200`), prima i percorsi fissi e poi quelli con `*`. `src/router/redirects.test.ts` controlla che ogni rotta del router sia coperta: una nuova pagina non pre-generata va aggiunta lì. Gli URL sconosciuti mostrano la landing finché l'app non monta la pagina «non trovata». `public/_headers` limita `connect-src` a `'self'`. `BASE_PATH` (sottocartella, es. `/HoloTally/`) resta supportato al build, ma il Worker serve app e API alla radice. Dettagli: `docs/DEPLOY.md`.
 
 ## PWA
 
-`vite-plugin-pwa` in modalità `injectManifest` compila `src/sw.ts` in `dist/sw.js` e genera `manifest.webmanifest` (italiano, `theme_color` #3E5A78, icone in `public/icons/` copiate da `design/icona/png/`). Il service worker si registra solo in produzione: ambito uguale alla cartella di pubblicazione, navigazione prima dalla rete con ripiego su `200.html`, file dell'app dalla cache, notifiche push (`{ titolo, testo, url }`).
+`vite-plugin-pwa` in modalità `injectManifest` compila `src/sw.ts` in `dist/sw.js` e genera `manifest.webmanifest` (italiano, `theme_color` #3E5A78, icone in `public/icons/` copiate da `design/icona/png/`). Il service worker si registra solo in produzione: ambito uguale alla cartella di pubblicazione, navigazione prima dalla rete con ripiego su `200.html` (la copia salvata viene ricostruita, perché sul Worker `/200.html` arriva tramite reindirizzamento), file dell'app dalla cache, notifiche push (`{ titolo, testo, url }`).
 
 ## Capacitor
 

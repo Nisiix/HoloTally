@@ -1,11 +1,9 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { useTema, azzeraTemaPerTest, CHIAVE_TEMA } from './useTema.ts';
 import { useRisorsa } from './useRisorsa.ts';
 import { linguaIniziale } from '../i18n/index.ts';
 import { ErroreServizio } from '../servizi/errori.ts';
-import { impostaClientPerTest } from '../servizi/supabase.ts';
 import { leggiConfigurazione } from '../config.ts';
 
 describe('tema', () => {
@@ -51,8 +49,7 @@ describe('lingua iniziale', () => {
 describe('configurazione', () => {
   it('senza variabili l\'app parte comunque', () => {
     const c = leggiConfigurazione({});
-    expect(c.supabaseUrl).toBeNull();
-    expect(c.supabaseChiave).toBeNull();
+    expect(c.vapidPubblica).toBeNull();
     expect(c.urlSito).toMatch(/^http/);
   });
 
@@ -66,17 +63,7 @@ describe('configurazione', () => {
 });
 
 describe('useRisorsa: i quattro stati', () => {
-  const finto = {} as SupabaseClient;
-
-  it('servizi non configurati', async () => {
-    impostaClientPerTest(null);
-    const r = useRisorsa(async () => 1);
-    await flushPromises();
-    expect(r.stato.value).toBe('non_configurato');
-  });
-
   it('caricamento, poi pronto o vuoto', async () => {
-    impostaClientPerTest(finto);
     const r = useRisorsa(async () => [] as number[], { vuoto: (d) => d.length === 0 });
     expect(r.stato.value).toBe('caricamento');
     await flushPromises();
@@ -88,7 +75,6 @@ describe('useRisorsa: i quattro stati', () => {
   });
 
   it('errore con codice e Riprova', async () => {
-    impostaClientPerTest(finto);
     let tentativi = 0;
     const r = useRisorsa(async () => {
       tentativi += 1;
@@ -102,10 +88,12 @@ describe('useRisorsa: i quattro stati', () => {
     expect(r.stato.value).toBe('pronto');
   });
 
-  it('le risorse pubbliche senza Supabase funzionano', async () => {
-    impostaClientPerTest(null);
-    const r = useRisorsa(async () => 'calcolo locale', { richiedeServizi: false });
+  it('il servizio non configurato sul Worker (503) è un errore con Riprova', async () => {
+    const r = useRisorsa(async () => {
+      throw new ErroreServizio('servizio_non_configurato');
+    });
     await flushPromises();
-    expect(r.stato.value).toBe('pronto');
+    expect(r.stato.value).toBe('errore');
+    expect(r.errore.value).toBe('servizio_non_configurato');
   });
 });

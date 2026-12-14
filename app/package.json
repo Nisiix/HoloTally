@@ -17,7 +17,7 @@
     "@holotally/core": "*",
     "@ionic/vue": "^9.1.0",
     "@ionic/vue-router": "^9.1.0",
-    "@supabase/supabase-js": "^2.120.0",
+    "better-auth": "~1.7.30",
     "ionicons": "^8.1.1",
     "vue": "^3.5.47",
     "vue-i18n": "^11.5.0",

@@ -25,7 +25,7 @@ router.afterEach((to) => {
   document.title = titoloDocumento(to, (k) => i18n.global.t(k));
 });
 
-// Ionic e Supabase si caricano a richiesta (servizi/ionic.ts, servizi/supabase.ts): la landing resta leggera.
+// Ionic e il client di accesso si caricano a richiesta (servizi/ionic.ts, servizi/auth.ts): la landing resta leggera.
 const app = createApp(App).use(i18n).use(router);
 
 void router.isReady().then(() => {

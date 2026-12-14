@@ -139,7 +139,7 @@ const esci = () =>
 const elimina = () =>
   esegui('elimina', async () => {
     await eliminaAccount();
-    await sessione.esci();
+    sessione.dimentica();
     azzeraPiano();
     await router.replace('/');
     await avvisi.successo(t('impostazioni.eliminato'));

@@ -1,12 +1,16 @@
-# Pagine dell'app senza HTML pre-generato: servono la shell 200.html con stato 200.
-# Formato compatibile con Cloudflare Pages e Netlify. Le pagine pre-generate (/, /guida,
-# /privacy, /termini, /piani) e i file statici sono serviti così come sono.
-/app /200.html 200
-/app/* /200.html 200
-/prova /200.html 200
-/accedi /200.html 200
-/certificato /200.html 200
-/carta/* /200.html 200
-/regole /200.html 200
-/ritiro /200.html 200
-/prezzi /200.html 200
+# Pagine dell'app senza HTML pre-generato: servono la shell /200 (dist/200.html) con stato 200.
+# Destinazione /200 e non /200.html: i Workers static assets rispondono a /200.html con un
+# reindirizzamento 307 verso /200. Senza queste regole, con not_found_handling
+# "single-page-application", il Worker servirebbe index.html, cioè la landing pre-generata.
+# Le pagine pre-generate (/, /guida, /privacy, /termini, /piani) e i file statici sono serviti
+# così come sono. Prima i percorsi fissi, poi quelli con il carattere jolly.
+# Controllato da src/router/redirects.test.ts: ogni rotta non pre-generata deve comparire qui.
+/app /200 200
+/prova /200 200
+/accedi /200 200
+/certificato /200 200
+/regole /200 200
+/ritiro /200 200
+/prezzi /200 200
+/app/* /200 200
+/carta/* /200 200

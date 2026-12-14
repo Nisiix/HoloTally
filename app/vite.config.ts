@@ -9,13 +9,14 @@ import { VitePWA } from 'vite-plugin-pwa';
 const cartellaApp = fileURLToPath(new URL('.', import.meta.url));
 const radiceMonorepo = resolve(cartellaApp, '..');
 
-// `/` su un dominio proprio, `/HoloTally/` su GitHub Pages (BASE_PATH al build).
+// `/` su un dominio proprio e sul Worker (che serve anche l'API alla radice), `/HoloTally/` su GitHub Pages (BASE_PATH al build).
 const base = percorsoBase(process.env.BASE_PATH);
 
 /**
  * Copia la pagina vuota dell'app in 200.html e 404.html prima che il prerender sovrascriva
  * index.html con la landing: l'hosting la usa come ripiego per le rotte dell'app
- * (200.html per Cloudflare Pages e simili, 404.html per GitHub Pages; vedi docs/DEPLOY.md).
+ * (200.html per il Worker, tramite public/_redirects, e per Cloudflare Pages; 404.html per GitHub Pages;
+ * vedi docs/DEPLOY.md).
  */
 function copiaGuscio(): Plugin {
   return {

@@ -4,13 +4,12 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import Card from '../../componenti/Card.vue';
 import CampoTesto from '../../componenti/CampoTesto.vue';
-import StatoVuoto from '../../componenti/StatoVuoto.vue';
 import { useAvvisi } from '../../composables/useAvvisi.ts';
 import { validaCodice, validaEmail } from '../../composables/validazione.ts';
 import { destinazioneSicura } from '../../router/guardia.ts';
-import { configurazione } from '../../config.ts';
+import { ricaricaSessione, statoSessione } from '../../composables/useSessione.ts';
+import { accediConGoogle, inviaCodice as inviaCodiceEmail, verificaCodice } from '../../servizi/auth.ts';
 import { codiceDa } from '../../servizi/errori.ts';
-import { serviziConfigurati, supabase } from '../../servizi/supabase.ts';
 
 const ATTESA_REINVIO_S = 60;
 
@@ -18,7 +17,6 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const avvisi = useAvvisi();
-const configurato = serviziConfigurati();
 
 const passo = ref<'email' | 'codice'>('email');
 const email = ref('');
@@ -49,13 +47,12 @@ async function inviaCodice(): Promise<void> {
   erroreEmail.value = null;
   inCorso.value = true;
   try {
-    const { error } = await (await supabase()).auth.signInWithOtp({ email: email.value.trim(), options: { shouldCreateUser: true } });
-    if (error) throw error;
+    await inviaCodiceEmail(email.value.trim());
     passo.value = 'codice';
     avviaAttesa();
     await avvisi.successo(t('accedi.inviato'));
   } catch (e) {
-    erroreEmail.value = t(`errori.${codiceDa(e) === 'errore_interno' ? 'troppe_richieste' : codiceDa(e)}`);
+    erroreEmail.value = t(`errori.${codiceDa(e)}`);
   } finally {
     inCorso.value = false;
   }
@@ -69,29 +66,37 @@ async function verifica(): Promise<void> {
   erroreCodice.value = null;
   inCorso.value = true;
   try {
-    const { error } = await (await supabase()).auth.verifyOtp({ email: email.value.trim(), token: codice.value.trim(), type: 'email' });
-    if (error) {
-      erroreCodice.value = t('accedi.codiceErrato');
+    await verificaCodice(email.value.trim(), codice.value.trim());
+    // Il cookie di sessione è impostato: la guardia del router deve vedere l'utente dentro.
+    await ricaricaSessione();
+    if (!statoSessione().idUtente) {
+      erroreCodice.value = t('errori.non_autenticato');
       return;
     }
     await avvisi.successo(t('accedi.benvenuto'));
     await router.replace(dopo.value);
   } catch (e) {
-    erroreCodice.value = t(`errori.${codiceDa(e)}`);
+    const codiceErrore = codiceDa(e);
+    erroreCodice.value = codiceErrore === 'codice_non_valido' ? t('accedi.codiceErrato') : t(`errori.${codiceErrore}`);
   } finally {
     inCorso.value = false;
   }
 }
 
+/** Percorso nel sito (con l'eventuale sottocartella di pubblicazione) per i ritorni da Google. */
+function nelSito(percorso: string): string {
+  return `${import.meta.env.BASE_URL.replace(/\/+$/, '')}${percorso}`;
+}
+
 async function google(): Promise<void> {
+  inCorso.value = true;
   try {
-    const { error } = await (await supabase()).auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${configurazione.urlSito}${dopo.value}` },
-    });
-    if (error) throw error;
+    // Il client porta il browser su Google; al ritorno il cookie di sessione è già impostato.
+    await accediConGoogle(nelSito(dopo.value), nelSito('/accedi'));
   } catch (e) {
     await avvisi.errore(e);
+  } finally {
+    inCorso.value = false;
   }
 }
 
@@ -109,16 +114,7 @@ function cambiaEmail(): void {
       <p class="ht-intro">{{ t('accedi.intro') }}</p>
     </div>
 
-    <StatoVuoto
-      v-if="!configurato"
-      icona="impostazioni"
-      :titolo="t('stati.nonConfigurato.titolo')"
-      :testo="t('stati.nonConfigurato.testo')"
-    >
-      <RouterLink to="/prova" class="rc-btn rc-btn--secondary">{{ t('strumenti.prova') }}</RouterLink>
-    </StatoVuoto>
-
-    <Card v-else class="ht-pila ht-stretto">
+    <Card class="ht-pila ht-stretto">
       <form v-if="passo === 'email'" class="ht-modulo" novalidate @submit.prevent="inviaCodice">
         <CampoTesto
           v-model="email"

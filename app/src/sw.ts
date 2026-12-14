@@ -79,8 +79,13 @@ sw.addEventListener('fetch', (evento: EventoFetch) => {
   if (!url.href.startsWith(AMBITO)) return;
   if (richiesta.mode === 'navigate') {
     // Prima la rete (pagine pre-generate aggiornate), poi la pagina dell'app salvata.
+    // La copia salvata si ricostruisce: i Workers static assets rispondono a /200.html con un
+    // reindirizzamento verso /200, e una risposta "redirected" non può servire una navigazione.
     evento.respondWith(
-      fetch(richiesta).catch(async () => (await caches.match(GUSCIO)) ?? Response.error()),
+      fetch(richiesta).catch(async () => {
+        const guscio = await caches.match(GUSCIO);
+        return guscio ? new Response(guscio.body, { status: 200, headers: guscio.headers }) : Response.error();
+      }),
     );
     return;
   }

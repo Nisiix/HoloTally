@@ -1,11 +1,9 @@
 /**
  * Configurazione pubblica letta da `.env` (solo variabili VITE_*, finiscono nel browser).
- * Se mancano, l'app parte comunque: le pagine pubbliche funzionano e le aree che
- * richiedono Supabase mostrano lo stato "servizio non configurato".
+ * L'API è sempre sulla stessa origine dell'app (`/api`), quindi non ha variabili: senza
+ * VAPID mancano solo le notifiche push, senza VITE_SITE_URL vale l'origine della pagina.
  */
 export interface ConfigurazioneApp {
-  supabaseUrl: string | null;
-  supabaseChiave: string | null;
   vapidPubblica: string | null;
   urlSito: string;
 }
@@ -19,8 +17,6 @@ export function leggiConfigurazione(env: Partial<ImportMetaEnv> = import.meta.en
   // Senza VITE_SITE_URL: origine della pagina più la sottocartella di pubblicazione (BASE_URL).
   const origine = (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173') + (env.BASE_URL ?? '/');
   return {
-    supabaseUrl: pulisci(env.VITE_SUPABASE_URL),
-    supabaseChiave: pulisci(env.VITE_SUPABASE_PUBLISHABLE_KEY),
     vapidPubblica: pulisci(env.VITE_VAPID_PUBLIC_KEY),
     urlSito: (pulisci(env.VITE_SITE_URL) ?? origine).replace(/\/+$/, ''),
   };

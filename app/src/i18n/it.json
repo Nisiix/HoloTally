@@ -93,11 +93,7 @@
   },
   "stati": {
     "caricamento": "Caricamento in corso",
-    "riprova": "Riprova",
-    "nonConfigurato": {
-      "titolo": "Servizio non ancora configurato",
-      "testo": "Questa sezione ha bisogno del database, che in questa installazione non è collegato. Le pagine informative e la Guida funzionano lo stesso."
-    }
+    "riprova": "Riprova"
   },
   "errori": {
     "titolo": "Qualcosa non ha funzionato",
@@ -115,6 +111,7 @@
     "limite_solo_pro": "I limiti giornalieri, settimanali e per piattaforma sono inclusi nel Pro.",
     "prova_gia_usata": "Hai già usato la prova gratuita.",
     "wallet_duplicato": "Questo wallet è già collegato al tuo account.",
+    "codice_non_valido": "Codice errato o scaduto. Controlla le cifre o chiedine uno nuovo.",
     "wallet_assente": "Non troviamo il wallet nel browser. Installa l'estensione o apri la pagina dall'app del wallet.",
     "firma_rifiutata": "Hai annullato la firma. Nessun wallet è stato collegato.",
     "cambi_mancanti": "Mancano i cambi euro/dollaro per calcolare gli importi. Riprova più tardi.",
@@ -381,16 +378,18 @@
   "prova": {
     "titolo": "Prova senza accesso",
     "intro": "Incolla l'indirizzo di un wallet Solana o Ethereum (Polygon, Base) e guarda il riepilogo.",
-    "avviso": "Non salviamo l'indirizzo. Il riepilogo può essere parziale: l'anteprima legge solo una parte dello storico.",
+    "avviso": "Non salviamo l'indirizzo. L'anteprima legge solo le transazioni più recenti, quindi il riepilogo può essere parziale.",
     "campo": "Indirizzo del wallet",
     "aiuto": "Inizia con 0x per Polygon e Base; per Solana è una stringa di 32-44 lettere e numeri.",
     "dove": "Dove trovo l'indirizzo?",
     "azione": "Mostra il riepilogo",
     "riconosciuto": "Indirizzo {famiglia}",
-    "parziale": "Riepilogo parziale: lo storico completo arriva quando colleghi il wallet al tuo account.",
+    "parziale": "Anteprima parziale: comprende solo le transazioni più recenti, non tutto lo storico. Accedendo e collegando il wallet, lo storico completo viene ricostruito.",
+    "limiteSolana": "Su Solana leggiamo le ultime {limite} transazioni di ogni conto.",
+    "transazioniLette": "Transazioni con movimenti lette: {numero}.",
     "vuoto": {
       "titolo": "Nessun acquisto di pack trovato",
-      "testo": "Su questo indirizzo non risultano acquisti sulle piattaforme che seguiamo. Controlla di aver incollato il wallet giusto."
+      "testo": "Tra le transazioni più recenti di questo indirizzo non risultano acquisti sulle piattaforme che seguiamo. Controlla di aver incollato il wallet giusto: accedendo e collegandolo, viene letto lo storico completo."
     },
     "salva": "Accedi per salvarlo e avere lo storico completo"
   },
@@ -578,6 +577,7 @@
         "titolo": "I tuoi dati",
         "testo": [
           "Conserviamo solo l'email dell'account, gli indirizzi dei wallet e le tue preferenze. Non scriviamo indirizzi, email o importi nei registri tecnici.",
+          "I dati dell'account sono salvati nel database D1 di Cloudflare; il sito e l'API girano su Cloudflare Workers. L'accesso usa un cookie tecnico di sessione, non leggibile dagli script della pagina.",
           "In Impostazioni puoi scaricare tutti i tuoi dati in un file o cancellare l'account in modo definitivo."
         ]
       },
@@ -660,13 +660,13 @@
       {
         "titolo": "Fornitori",
         "testo": [
-          "Supabase (database e accesso), Stripe (pagamenti), il fornitore delle email di avviso e Google per l'accesso con Google. [Da completare con sedi e garanzie per i trasferimenti extra UE.]"
+          "Cloudflare (Workers per il sito e l'API, database D1 per account e dati, accesso), Stripe (pagamenti), il fornitore delle email di accesso e di avviso e Google per l'accesso con Google. [Da completare con sedi e garanzie per i trasferimenti extra UE.]"
         ]
       },
       {
         "titolo": "Cookie",
         "testo": [
-          "Usiamo solo archiviazione tecnica, necessaria per l'accesso e per ricordare tema e lingua. Nessun cookie di profilazione o di statistica."
+          "Usiamo un solo cookie tecnico di sessione, necessario per l'accesso, e l'archiviazione del browser per ricordare tema e lingua. Nessun cookie di profilazione o di statistica."
         ]
       },
       {
