@@ -1,6 +1,6 @@
 # Stack
 
-Versioni: le stabili correnti al momento dell'inizializzazione, da annotare qui.
+Versioni installate all'inizializzazione (14/12/2026): Node.js 22.18+, TypeScript 5.9.3, Vue 3.5.47, Ionic 9.1.0, Capacitor 9.2.0, vue-i18n 11.5.0, Vite 8.4.3, vite-plugin-pwa 2.0.0, Vitest 5.1.2, Playwright 1.66.0, @supabase/supabase-js 2.120.0, PGlite 0.6.3, @noble/curves e @noble/hashes 2.5.0, @scure/base 2.5.1. Edge Functions su Deno 2 con le stesse librerie tramite `npm:` e `jsr:@negrel/webpush` per le notifiche.
 
 | Area | Tecnologia | Perché |
 | --- | --- | --- |
@@ -16,7 +16,11 @@ Versioni: le stabili correnti al momento dell'inizializzazione, da annotare qui.
 | Dati carte | PSA Public API (piano gratuito, 100 chiamate al giorno, con cache) | Dettagli dei certificati |
 | Pagamenti | Stripe (solo dal sito) | Abbonamento Pro in euro |
 | Notifiche | Web Push (VAPID) per browser e PWA; servizio push nativo per l'app | Avvisi sui limiti |
-| Test | Da scegliere all'inizializzazione (proposta: Vitest per la logica, Playwright per i flussi) | Test prima del codice, intera suite a ogni modifica |
+| Firme dei wallet | @noble/curves (ed25519, secp256k1), @noble/hashes (keccak), @scure/base (base58) | Librerie piccole, verificate e senza dipendenze; funzionano in browser, Node e Deno |
+| Cambi | Frankfurter (dati BCE) | API pubblica senza chiave |
+| Email | Resend | Avvisi e SMTP dei codici di accesso |
+| Hosting | Cloudflare Pages per l'app, GitHub Actions per l'indicizzatore | Piani gratuiti |
+| Test | Vitest (logica, componenti, Edge Functions), PGlite (migrazioni e RLS), Playwright (flussi) | Test prima del codice, intera suite a ogni modifica |
 
 ## Escluse
 

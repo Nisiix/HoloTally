@@ -2,6 +2,17 @@
 
 L'indicizzatore è l'unica parte che interroga la blockchain; l'app legge solo il database, quindi resta veloce anche con molti wallet. Se una piattaforma cambia indirizzi, si aggiorna il registro e nient'altro.
 
+## Cartelle
+
+| Cartella | Componente | Note |
+| --- | --- | --- |
+| `packages/core` | Dominio condiviso | Tipi, regole di calcolo, periodi dei limiti (fuso Europe/Rome), piani, firme, costo atteso, ritiro, CSV. Usato da tutte le altre parti |
+| `supabase/migrations` | Database | Schema, trigger dei piani, RLS e permessi per colonna, registro degli indirizzi |
+| `supabase/functions` | API e avvisi | `<nome>/index.ts` (Deno) + `<nome>/gestore.ts` (logica pura testata), `_shared/` comune. Dettagli in [API.md](API.md) |
+| `indexer` | Indicizzatore e lavori schedulati | Decodificatori per piattaforma, repository, lavori. Dettagli in [INDICIZZATORE.md](INDICIZZATORE.md) |
+| `app` | App | Pagine pubbliche pre-generate, area `/app` riservata, Guida. Dettagli in `app/README.md` |
+| `.github/workflows` | Automazioni | CI, indicizzatore schedulato, pubblicazione su Supabase |
+
 ## Componenti
 
 ```mermaid

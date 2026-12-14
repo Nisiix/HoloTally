@@ -23,4 +23,10 @@ HoloTally: piattaforma di sola lettura sul mercato dei pack digitali (Collector 
 
 ## Comandi
 
-Da completare quando il progetto è inizializzato (installazione, avvio, test, lint, indicizzatore).
+- Installazione: `npm install` (Node 22.18+, TypeScript eseguito senza build: import con estensione `.ts`, solo sintassi cancellabile).
+- Intera suite: `npm test` · una parte: `npx vitest run --project <core|supabase|indexer|app>`.
+- Tipi: `npm run typecheck`, `npx tsc -p packages/core/tsconfig.json`, `npx tsc -p supabase/functions/tsconfig.json`, `cd supabase/functions && deno check --config deno.json */index.ts`.
+- App: `npm run dev`, `npm run build`, e2e `npm run e2e -w app`.
+- Indicizzatore: `node indexer/src/main.ts <indicizza|cambi|controllo|carte|regole>`.
+- Database: le migrazioni in `supabase/migrations` si testano con PGlite (`supabase/test`); il nome di ogni file deve avere la versione registrata sul progetto Supabase.
+- Calcoli solo in `packages/core`, usati da app, funzioni e indicizzatore.

@@ -1,28 +1,55 @@
 # Configurazione
 
-Le variabili stanno in `.env` (mai nel repository); i nomi sono in `.env.example`. Come ottenere ogni valore: [SERVIZI-ESTERNI.md](SERVIZI-ESTERNI.md).
+Le variabili stanno in `.env` nella radice (mai nel repository); i nomi sono in `.env.example`. Come ottenere ogni valore: [SERVIZI-ESTERNI.md](SERVIZI-ESTERNI.md).
 
-Le variabili che iniziano con `VITE_` finiscono nel codice del browser: solo valori pubblici. Tutte le altre restano sul server (Edge Functions, indicizzatore).
+Le variabili che iniziano con `VITE_` finiscono nel codice del browser: solo valori pubblici. Tutte le altre restano sul server.
 
-| Variabile | Dove serve | Significato |
+## App (`.env` in locale, variabili dell'hosting in produzione)
+
+| Variabile | Significato |
+| --- | --- |
+| `VITE_SUPABASE_URL` | URL del progetto Supabase (`https://mbkumhnrkfhezxmpydfu.supabase.co`) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chiave pubblicabile di Supabase; i dati sono protetti dalla RLS |
+| `VITE_VAPID_PUBLIC_KEY` | Chiave pubblica delle notifiche push (uguale a `VAPID_PUBLIC_KEY`) |
+| `VITE_SITE_URL` | URL pubblico dell'app: ritorno da Google, link canonici, `sitemap.xml` |
+
+Senza le variabili Supabase l'app parte lo stesso e mostra "servizio non configurato" nelle aree che usano il database.
+
+## Indicizzatore (`.env` in locale, segreti di GitHub Actions)
+
+| Variabile | Significato |
+| --- | --- |
+| `SUPABASE_URL` | URL del progetto Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Chiave con accesso completo al database. Solo server |
+| `SOLANA_RPC_URL`, `POLYGON_RPC_URL`, `BASE_RPC_URL` | Endpoint RPC con la chiave del provider; una chain senza URL viene saltata |
+
+GitHub Actions usa anche `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` (segreti) e `SUPABASE_PROJECT_REF`, `INDICIZZATORE_ATTIVO` (variabili): vedi [DEPLOY.md](DEPLOY.md).
+
+## Edge Functions
+
+Segreti del progetto Supabase (Edge Functions → Secrets). `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` sono già forniti da Supabase. In locale: `supabase/functions/.env` (ignorato da git).
+
+| Variabile | Funzioni | Significato |
 | --- | --- | --- |
-| `VITE_SUPABASE_URL` | App | URL del progetto Supabase |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | App | Chiave pubblica di Supabase; i dati sono protetti dalla sicurezza a livello di riga |
-| `SUPABASE_SERVICE_ROLE_KEY` | Indicizzatore, Edge Functions | Chiave con accesso completo al database. Solo lato server |
-| `SOLANA_RPC_URL` | Indicizzatore | Endpoint RPC di Solana con la chiave del provider |
-| `POLYGON_RPC_URL` | Indicizzatore | Endpoint RPC di Polygon |
-| `BASE_RPC_URL` | Indicizzatore | Endpoint RPC di Base |
-| `DUNE_API_KEY` | Indicizzatore (facoltativa) | Recupero dello storico con query Dune scritte da noi |
-| `PSA_API_TOKEN` | Edge Functions | Dettagli dei certificati PSA (piano gratuito, 100 chiamate al giorno) |
-| `STRIPE_SECRET_KEY` | Edge Functions | Creazione del checkout e gestione degli abbonamenti |
-| `STRIPE_WEBHOOK_SECRET` | Edge Functions | Verifica della firma dei webhook Stripe |
-| `VITE_STRIPE_PUBLISHABLE_KEY` | App | Chiave pubblica di Stripe |
-| `VAPID_PUBLIC_KEY` | App, Edge Functions | Chiave pubblica delle notifiche push web |
-| `VAPID_PRIVATE_KEY` | Edge Functions | Chiave privata delle notifiche push web |
-| `EMAIL_PROVIDER_API_KEY` | Edge Functions | Invio delle email di avviso; nome definitivo quando si sceglie il provider |
+| `APP_URL` | tutte | URL dell'app: CORS, dominio nel messaggio da firmare, ritorni da Stripe, link nelle email |
+| `LIMITI_RICHIESTE_SALE` | anteprima, certificato | Sale segreto per l'hash dell'IP nei limiti delle richieste anonime (`openssl rand -hex 32`) |
+| `SOLANA_RPC_URL`, `POLYGON_RPC_URL`, `BASE_RPC_URL` | anteprima | Come per l'indicizzatore |
+| `PSA_API_TOKEN` | certificato | Token della PSA Public API |
+| `STRIPE_SECRET_KEY` | stripe-checkout, stripe-portale, stripe-webhook, account-elimina | Chiave segreta Stripe |
+| `STRIPE_WEBHOOK_SECRET` | stripe-webhook | Verifica della firma dei webhook |
+| `STRIPE_PRICE_MENSILE`, `STRIPE_PRICE_ANNUALE` | stripe-checkout | ID dei prezzi Pro (`price_…`) |
+| `RESEND_API_KEY`, `EMAIL_MITTENTE` | avvisi | Invio delle email di avviso |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | avvisi, push-prova | Notifiche push web |
+
+## Sviluppo locale con la Supabase CLI
+
+`supabase/config.toml` usa anche `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` per il provider Google locale.
 
 ## Configurazione non in variabili
 
-- **Registro degli indirizzi delle piattaforme:** tabella `indirizzi_piattaforma`, caricata da una migrazione a partire da `DATI-ONCHAIN.md`.
-- **Prezzi dei piani:** prodotti e prezzi creati in Stripe; l'app legge gli identificativi dei prezzi dalla configurazione del progetto.
-- **Testi dell'interfaccia:** file di traduzione italiano e inglese.
+- **Registro degli indirizzi delle piattaforme:** tabella `indirizzi_piattaforma`, caricata dalla migrazione `registro_indirizzi` a partire da `DATI-ONCHAIN.md`. Gli indirizzi scoperti (minter, operatori, claw machine) li aggiunge l'indicizzatore.
+- **Piano Pro:** `impostazioni.pro_attivo` (`false` fino alla fine della Fase 2).
+- **Pagine delle regole (F3):** tabella `sorgenti_regole`, righe attive solo dopo la verifica dei termini d'uso.
+- **Tariffe di ritiro (F4):** tabella `tariffe_ritiro`, da compilare con le tariffe pubblicate dalle piattaforme.
+- **Controllo DefiLlama:** soglia e slug in `CONFIG_CONTROLLO` (`indexer/src/lavori/controllo.ts`).
+- **Testi dell'interfaccia:** `app/src/i18n/it.json` e `en.json`.

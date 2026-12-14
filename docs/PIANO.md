@@ -2,6 +2,10 @@
 
 Cinque fasi, circa 19 settimane in tutto (stime). Due verifiche bloccano l'avanzamento: dati corretti prima di costruire, parere legale prima di aprire al pubblico. Versione completa e aggiornata: [piano su Claude](https://claude.ai/artifact/HWK3LEH2MVydG6NEvjPTt5).
 
+## Stato al 14/12/2026
+
+Il codice di tutte le fasi (F1–F8) è scritto e testato, con il Pro spento (`pro_attivo = false`). Restano bloccanti la **verifica dei dati della Fase 0** (decodificatori provati solo su transazioni sintetiche, registro con `verificato = false`) e il **parere legale** prima del lancio pubblico. Per la Fase 3 mancano i parser specifici delle pagine delle regole e le tariffe di ritiro reali.
+
 ## Fasi
 
 | Fase | Contenuto | Durata stimata |

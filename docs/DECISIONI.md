@@ -2,6 +2,8 @@
 
 Registro delle scelte importanti. Formato: data, decisione, alternative scartate, motivo.
 
+Le scelte del 14/12/2026 da "Monorepo npm" in poi sono state prese in autonomia durante l'implementazione, su richiesta del titolare, scegliendo ogni volta l'opzione consigliata: si possono rivedere.
+
 ## Prese
 
 | Data | Decisione | Alternative scartate | Motivo |
@@ -20,15 +22,31 @@ Registro delle scelte importanti. Formato: data, decisione, alternative scartate
 | 2026-12-14 | Nome: HoloTally | SlabLedger (già usato da due app di carte collezionabili), CrossPull, PackChain, RipReceipt, PullRegistry, HoloReceipt, PullJournal | Richiama le carte olografiche e il conteggio; .com e .app liberi al 14/12/2026; nessun prodotto o marchio USA omonimo trovato |
 | 2026-12-14 | Colore d'accento Ardesia (#3E5A78 chiaro, #A9C1DC scuro) | Petrolio, Blu inchiostro, Blu oceano, Ametista | Sobrio e lontano dal verde del risultato positivo; tutti i testi oltre 4,5:1 nei due temi |
 | 2026-12-14 | Da DefiLlama e Varible si prendono solo indirizzi ed eventi; decodificatori scritti da zero | Riusare il loro codice | Regola del progetto: il codice altrui non si copia |
+| 2026-12-14 | Monorepo npm con `packages/core` condiviso da app, Edge Functions e indicizzatore | Calcoli duplicati in SQL o in ogni parte | Una sola fonte per le regole di calcolo; testata una volta |
+| 2026-12-14 | TypeScript eseguito senza build (Node 22.18+ e Deno), import con estensione `.ts`, TypeScript 5.9 | Compilazione con tsc; TypeScript 7 | Stesso codice in Node e Deno; vue-tsc non è ancora garantito con TypeScript 7 |
+| 2026-12-14 | Test con Vitest (unità e componenti), PGlite per migrazioni e RLS, Playwright per i flussi | Supabase locale in Docker per i test | PGlite gira ovunque, anche in CI, senza Docker |
+| 2026-12-14 | Importi in micro-USDC interi; euro calcolati con il cambio BCE del giorno (Frankfurter) | Decimali in virgola mobile; cambio di un provider a pagamento | Nessun errore di arrotondamento; fonte pubblica senza chiave |
+| 2026-12-14 | Chiave dei movimenti (chain, tx, indice evento, wallet) | (chain, tx, indice evento) | Lo stesso evento può riguardare due wallet seguiti (trasferimento tra utenti) |
+| 2026-12-14 | Il riepilogo si calcola nell'app con `core` sui movimenti filtrati dalla RLS; nel Free la RLS mostra gli ultimi 12 mesi | Funzioni SQL di riepilogo | Una sola implementazione delle regole; il limite del piano è applicato dal database |
+| 2026-12-14 | Limiti dei piani applicati da trigger del database (wallet, numero e tipo di limiti) | Solo controlli nell'app | Non aggirabili dal client |
+| 2026-12-14 | Indicizzatore su GitHub Actions (cron ogni 5 minuti), acceso dalla variabile `INDICIZZATORE_ATTIVO` | Piccolo server | Gratuito con repository pubblico; nessun server da mantenere |
+| 2026-12-14 | Provider consigliati: Helius (Solana) e Alchemy (Polygon, Base); il codice usa JSON-RPC standard | QuickNode | Piani gratuiti self-service; Helius offre `getAsset` per i metadati delle carte |
+| 2026-12-14 | Email con Resend (avvisi e SMTP di Supabase) | Brevo, Postmark | Piano gratuito, regione UE, API semplice |
+| 2026-12-14 | Hosting dell'app su Cloudflare Pages (file `_redirects` e `_headers` compatibili anche con Netlify) | Netlify, Vercel | Piano gratuito con banda illimitata |
+| 2026-12-14 | Pagine pubbliche pre-generate con il rendering lato server di Vue, senza Ionic; area riservata come SPA | Framework SSG dedicato | Nessuna dipendenza in più; landing indicizzabile |
+| 2026-12-14 | Router Vue semplice con Ionic caricato solo dove serve (toast, conferme, interruttori) | `ion-router-outlet` ovunque | Bundle iniziale leggero e pagine pubbliche senza Ionic |
+| 2026-12-14 | Collegamento dei wallet con Phantom (`signMessage`) ed EIP-1193 (`personal_sign`) senza librerie di wallet | WalletConnect, wallet-adapter | Nessuna dipendenza pesante né chiave di progetto; WalletConnect valutabile per il mobile |
+| 2026-12-14 | Edge Functions con logica pura e dipendenze iniettate, Stripe via REST e firma dei webhook con WebCrypto | SDK Stripe | Gestori testabili in Node senza rete |
+| 2026-12-14 | Anteprima senza accesso: lettura limitata on-chain nell'Edge Function (ultime firme / ultimi giorni), nessun salvataggio, 5 richieste all'ora per IP (hash) | Mettere in coda l'indirizzo per l'indicizzatore | Risposta immediata senza salvare dati di chi non è iscritto |
+| 2026-12-14 | Progetto Supabase "HoloTally" creato su piano gratuito in eu-central-1 | Progetto creato dall'utente | Scelto dall'utente il 14/12/2026 |
 
 ## Aperte
 
 | Tema | Opzioni | Proposta |
 | --- | --- | --- |
-| Provider RPC | Helius o QuickNode per Solana; Alchemy o QuickNode per Polygon e Base | Decidere in Fase 0 confrontando piani gratuiti e limiti |
-| Provider email per gli avvisi | Resend, Brevo, Postmark | Scegliere in Fase 1; Supabase Auth invia i codici con il proprio SMTP configurabile |
 | Notifiche push nell'app nativa | Firebase Cloud Messaging, OneSignal | Decidere quando si avvia l'app nativa |
-| Hosting dell'app e dell'indicizzatore | Netlify, Vercel, Cloudflare Pages per l'app; GitHub Actions o un piccolo server per l'indicizzatore | Decidere in Fase 1 |
 | Marchio e domini di HoloTally | Registrare holotally.com e .app; marchio UE (EUIPO) o italiano (UIBM) | Registrare i domini subito; verificare TMview e UIBM prima del deposito |
-| Framework di test | Vitest + Playwright | Confermare all'inizializzazione |
 | Sign in with Apple | Necessario o no per l'app iOS | Verificare le regole Apple prima dell'app nativa |
+| WalletConnect per i wallet su telefono | Aggiungerlo o restare su Phantom/EIP-1193 | Valutare dopo la beta chiusa |
+| Monitoraggio degli errori | Sentry, log di Supabase | Proporre prima del lancio pubblico |
+| Repository pubblico o privato | Pubblico (Actions gratuite) o privato (minuti limitati) | Restare pubblico finché l'indicizzatore gira su Actions |
