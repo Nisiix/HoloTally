@@ -1,0 +1,6 @@
+{
+  "name": "@holotally/supabase",
+  "private": true,
+  "type": "module",
+  "description": "Migrazioni, test del database ed Edge Functions"
+}
