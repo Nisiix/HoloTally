@@ -24,5 +24,11 @@
     "@types/node": "^22.19.0",
     "typescript": "~5.9.3",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "glob": "^15.0.3",
+    "editorconfig": {
+      "minimatch": "^11.0.13"
+    }
   }
 }
