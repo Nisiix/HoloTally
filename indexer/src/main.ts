@@ -1,13 +1,14 @@
 /**
  * Avvio dei lavori schedulati: `node src/main.ts <lavoro>` (Node 22.18+, TypeScript eseguito
  * direttamente). Lavori: indicizza, cambi, controllo, regole, carte. Codice di uscita 0 se il
- * lavoro è terminato, 1 se è fallito, 2 se il lavoro non esiste.
+ * lavoro è terminato, 1 se è fallito, 2 se il lavoro non esiste. I dati passano dall'API interna
+ * del Worker Cloudflare (D1), con HOLOTALLY_API_URL e INDICIZZATORE_TOKEN.
  */
 import { resolve } from 'node:path';
-import { createClient } from '@supabase/supabase-js';
 import { caricaConfig, type Config } from './config.ts';
 import { creaLog, type Log } from './log.ts';
-import { RepositorySupabase } from './repository/supabase.ts';
+import { RepositoryHttp } from './repository/http.ts';
+import type { RepositoryIndicizzatore } from './repository/tipi.ts';
 import { ClientSolana } from './rpc/solana.ts';
 import { ClientEvm } from './rpc/evm.ts';
 import { indicizza } from './lavori/indicizza.ts';
@@ -19,7 +20,7 @@ import { chiamaAvvisi } from './lavori/avvisi.ts';
 
 interface Contesto {
   config: Config;
-  repo: RepositorySupabase;
+  repo: RepositoryIndicizzatore;
   log: Log;
 }
 
@@ -56,8 +57,7 @@ export async function eseguiLavoro(nome: string | undefined, o: OpzioniAvvio = {
   try {
     const config = caricaConfig(o.env ?? process.env);
     for (const avviso of config.avvisi) log.warn('configurazione', { avviso });
-    const db = createClient(config.supabaseUrl, config.serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    await lavoro({ config, repo: new RepositorySupabase(db), log });
+    await lavoro({ config, repo: new RepositoryHttp({ apiUrl: config.apiUrl, token: config.token }), log });
     log.info('lavoro_completato', { durataMs: Date.now() - inizio });
     return 0;
   } catch (e) {

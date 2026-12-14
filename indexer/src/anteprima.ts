@@ -1,7 +1,7 @@
 /**
  * Anteprima senza accesso: lettura limitata di un indirizzo, senza salvare nulla.
  * Solana: ultime `limiteFirme` firme del wallet e dei suoi conti USDC. EVM: ultimi ~`giorniEvm`
- * giorni di blocchi su Polygon e Base. Compatibile con Deno: usata dall'Edge Function anteprima.
+ * giorni di blocchi su Polygon e Base. Compatibile con Deno: usata dall'anteprima (Edge Function e Worker).
  */
 import { famigliaIndirizzo, normalizzaIndirizzo, type Chain, type IndirizzoPiattaforma, type Movimento } from '@holotally/core';
 import { Registro } from './registro.ts';

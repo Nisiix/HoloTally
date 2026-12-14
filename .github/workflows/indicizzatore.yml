@@ -1,5 +1,7 @@
 # Lavori schedulati dell'indicizzatore (docs/INDICIZZATORE.md).
 # Orari in UTC. GitHub può ritardare le esecuzioni schedulate di qualche minuto.
+# I dati passano dall'API interna del Worker Cloudflare (D1): stima delle richieste al giorno
+# rispetto al limite del piano Free in docs/INDICIZZATORE.md prima di cambiare la frequenza.
 name: Indicizzatore
 
 on:
@@ -24,7 +26,8 @@ permissions:
 jobs:
   esegui:
     # Spento finché la variabile del repository INDICIZZATORE_ATTIVO non vale "true"
-    # (Settings → Secrets and variables → Actions → Variables): senza segreti fallirebbe ogni 5 minuti.
+    # (Settings → Secrets and variables → Actions → Variables): senza HOLOTALLY_API_URL e
+    # INDICIZZATORE_TOKEN fallirebbe ogni 5 minuti.
     if: ${{ vars.INDICIZZATORE_ATTIVO == 'true' }}
     runs-on: ubuntu-latest
     # Un'esecuzione per lavoro alla volta: un indicizza lento non si sovrappone al successivo.
@@ -48,8 +51,9 @@ jobs:
       - name: Esegue il lavoro
         run: node indexer/src/main.ts "$LAVORO"
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # URL del Worker (https://holotally.<account>.workers.dev): non segreto, variabile del repository.
+          HOLOTALLY_API_URL: ${{ vars.HOLOTALLY_API_URL }}
+          INDICIZZATORE_TOKEN: ${{ secrets.INDICIZZATORE_TOKEN }}
           SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
           POLYGON_RPC_URL: ${{ secrets.POLYGON_RPC_URL }}
           BASE_RPC_URL: ${{ secrets.BASE_RPC_URL }}

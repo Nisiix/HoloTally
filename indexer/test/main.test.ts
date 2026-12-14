@@ -18,28 +18,32 @@ describe('avvio dei lavori', () => {
     await expect(eseguiLavoro('cambi', { env: {}, scrivi: (r) => righe.push(r) })).resolves.toBe(1);
     const riga = JSON.parse(righe.at(-1)!) as Record<string, string>;
     expect(riga).toMatchObject({ livello: 'error', lavoro: 'cambi', evento: 'lavoro_fallito', errore: 'ErroreConfigurazione' });
-    expect(riga.messaggio).toContain('SUPABASE_URL');
+    expect(riga.messaggio).toContain('HOLOTALLY_API_URL');
+    expect(riga.messaggio).toContain('INDICIZZATORE_TOKEN');
   });
 });
 
-describe('chiamata alla Edge Function avvisi', () => {
-  it('fa una POST con la chiave service role nell\'intestazione Authorization', async () => {
+describe('chiamata agli avvisi del Worker', () => {
+  const accesso = { apiUrl: 'https://holotally.prova.workers.dev', token: 'token' };
+
+  it('fa una POST all\'API interna con il token dell\'indicizzatore', async () => {
     const chiamate: Array<{ url: string; init: RequestInit }> = [];
     const f = (async (u: string | URL | Request, init?: RequestInit) => {
       chiamate.push({ url: String(u), init: init! });
-      return new Response('ok');
+      return Response.json({ limiti: 0, avvisati: 0, senzaConsenso: 0, errori: 0 });
     }) as typeof fetch;
-    await chiamaAvvisi({ supabaseUrl: 'https://p.supabase.co', serviceRoleKey: 'chiave' }, f);
+    await chiamaAvvisi(accesso, f);
     expect(chiamate).toHaveLength(1);
-    expect(chiamate[0]!.url).toBe('https://p.supabase.co/functions/v1/avvisi');
+    expect(chiamate[0]!.url).toBe('https://holotally.prova.workers.dev/api/interno/indicizzatore/avvisi');
     expect(chiamate[0]!.init.method).toBe('POST');
-    expect(new Headers(chiamate[0]!.init.headers).get('authorization')).toBe('Bearer chiave');
+    expect(chiamate[0]!.init.body).toBe('{}');
+    expect(new Headers(chiamate[0]!.init.headers).get('authorization')).toBe('Bearer token');
   });
 
   it('un errore HTTP viene propagato (e registrato da chi chiama), senza ripetere la POST', async () => {
     let n = 0;
     const f = (async () => { n++; return new Response('', { status: 500 }); }) as typeof fetch;
-    await expect(chiamaAvvisi({ supabaseUrl: 'https://p.supabase.co', serviceRoleKey: 'k' }, f)).rejects.toThrow('HTTP 500');
+    await expect(chiamaAvvisi(accesso, f)).rejects.toThrow('HTTP 500');
     expect(n).toBe(1);
   });
 });

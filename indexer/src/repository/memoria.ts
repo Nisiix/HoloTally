@@ -1,4 +1,4 @@
-/** Repository in memoria per i test: stessa semantica di quello Supabase (chiavi univoche, upsert). */
+/** Repository in memoria per i test: stessa semantica dell'API del Worker su D1 (chiavi univoche, upsert). */
 import type { Chain, IndirizzoPiattaforma, Movimento, Piano, Piattaforma } from '@holotally/core';
 import { normalizzaIndirizzo } from '@holotally/core';
 import { chiaveMovimento } from '../decodificatori/tipi.ts';

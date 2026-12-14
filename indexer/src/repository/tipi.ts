@@ -1,6 +1,6 @@
 /**
  * Repository dell'indicizzatore: un'interfaccia per area, così ogni lavoro dipende solo da ciò
- * che usa. Due implementazioni: Supabase (produzione) e in memoria (test).
+ * che usa. Due implementazioni: HTTP verso l'API interna del Worker su D1 (produzione) e in memoria (test).
  */
 import type { Chain, IndirizzoPiattaforma, Movimento, Piano, Piattaforma, TipoMovimento } from '@holotally/core';
 

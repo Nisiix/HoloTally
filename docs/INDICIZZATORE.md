@@ -1,6 +1,6 @@
 # Indicizzatore
 
-Il pacchetto `indexer/` è l'unica parte di HoloTally che legge la blockchain e le API esterne. Scrive nel database Supabase con la chiave service role; l'app legge solo il database. Gira come lavori schedulati su GitHub Actions (`.github/workflows/indicizzatore.yml`).
+Il pacchetto `indexer/` è l'unica parte di HoloTally che legge la blockchain e le API esterne. Scrive su Cloudflare D1 attraverso l'API interna del Worker (`/api/interno/indicizzatore`, contratto in [API.md](API.md#api-interna-dellindicizzatore-apiinternoindicizzatore)) con il token `INDICIZZATORE_TOKEN`: non ha accesso diretto al database. Gira come lavori schedulati su GitHub Actions (`.github/workflows/indicizzatore.yml`).
 
 ## Struttura
 
@@ -14,10 +14,10 @@ Il pacchetto `indexer/` è l'unica parte di HoloTally che legge la blockchain e 
 | `src/decodificatori/` | Una strategia per piattaforma e chain (pattern Strategy), senza rete né database |
 | `src/lettura/` | Letture di un wallet (Solana, EVM), cursori incrementali, condizioni sullo storico (buyback) |
 | `src/scoperta.ts` | Minter e operatori Courtyard, claw machine Beezie, salvati nel registro con la fonte |
-| `src/repository/` | Interfacce, implementazione Supabase e implementazione in memoria per i test |
+| `src/repository/` | Interfacce (`tipi.ts`), implementazione HTTP verso il Worker (`http.ts`) e implementazione in memoria per i test |
 | `src/lavori/` | I lavori schedulati |
 | `src/anteprima.ts` | Lettura limitata senza scritture, usata dall'Edge Function `anteprima` |
-| `src/http.ts` | GET/POST verso API pubbliche con User-Agent `HoloTallyBot/0.1` |
+| `src/http.ts` | Richieste verso API pubbliche e verso il Worker con User-Agent `HoloTallyBot/0.1`, timeout e nuovi tentativi |
 | `test/` | Test Vitest; `test/fixtures/` contiene risposte **sintetiche** (vedi il README della cartella) |
 
 Compatibili con Deno (solo `fetch`, `@holotally/core`, `@noble/hashes`, `@scure/base` e import relativi): `src/rpc/`, `src/decodificatori/`, `src/lettura/`, `src/registro.ts`, `src/carte-rif.ts`, `src/anteprima.ts`. L'Edge Function deve risolvere `@holotally/core`, `@noble/hashes` e `@scure/base` (workspace npm o mappa degli import). Verificato con `deno check` e con un'esecuzione di prova su un nodo finto.
@@ -26,7 +26,7 @@ Compatibili con Deno (solo `fetch`, `@holotally/core`, `@noble/hashes`, `@scure/
 
 | Lavoro | Quando (UTC) | Cosa fa |
 | --- | --- | --- |
-| `indicizza` | ogni 5 minuti | Legge gli indirizzi di `stato_indicizzatore` con `prossima_lettura <= adesso`, scrive i movimenti, aggiorna il cursore e pianifica la lettura successiva. Alla fine chiama l'Edge Function `avvisi` |
+| `indicizza` | ogni 5 minuti | Legge gli indirizzi di `stato_indicizzatore` con `prossima_lettura <= adesso`, scrive i movimenti, aggiorna il cursore e pianifica la lettura successiva. Alla fine chiama gli avvisi del Worker |
 | `cambi` | 16:15 | Cambio euro/dollaro BCE da Frankfurter in `cambi_eur` (serie storica al primo avvio o dopo un buco) |
 | `controllo` | 06:00 | Confronta gli acquisti indicizzati del giorno precedente con i totali DefiLlama, in `controlli_totali` |
 | `carte` | 03:00 | Metadati delle carte (grader, voto, certificato, valore dichiarato) in `carte` |
@@ -41,7 +41,7 @@ Compatibili con Deno (solo `fetch`, `@holotally/core`, `@noble/hashes`, `@scure/
 5. Applica le condizioni sullo storico (buyback solo se il wallet ha comprato pack sulla piattaforma) e scrive con upsert su `(chain, tx, indice_evento, wallet)`: rileggere non duplica. Insieme ai movimenti crea le righe minime di `carte` e i `passaggi_carta`.
 6. Prossima lettura: 1 minuto se lo storico non è completo; altrimenti 60 minuti (Free) o 5 (Pro) secondo il piano migliore tra gli utenti che seguono l'indirizzo (`REGOLE_PIANO`, stesse regole di `piano_di`); 24 ore se nessuno lo segue.
 7. Errori: `errori_consecutivi + 1`, attesa 5, 10, 20… minuti fino a 24 ore, messaggio ripulito in `ultimo_errore`.
-8. Chiama `POST ${SUPABASE_URL}/functions/v1/avvisi` con `Authorization: Bearer <service role>`, una sola volta; un errore viene registrato ma non fa fallire il lavoro.
+8. Chiama `POST <HOLOTALLY_API_URL>/api/interno/indicizzatore/avvisi` con `Authorization: Bearer <INDICIZZATORE_TOKEN>`, una sola volta; un errore viene registrato ma non fa fallire il lavoro.
 
 ### Regole di decodifica
 
@@ -63,11 +63,49 @@ Importi sempre in micro-USDC interi, `token = 'USDC'`. Indirizzi EVM in minuscol
 - **carte:** Courtyard `tokenURI` (URI `https://` o `data:`; `ipfs://` non supportato) e impronta `Graded Pokemon TCG | PSA <numero> | <carta> | PSA <voto>`; Solana metodo DAS `getAsset` (se il provider non lo offre, avviso una volta e si riprova il giorno dopo). Le carte Base sono segnate come non supportate e riprovate dopo 30 giorni.
 - **regole:** robots.txt rispettato (se non leggibile, salvo 404, la pagina non si legge), una pagina ogni 10 secondi, al massimo una lettura ogni 20 ore per pagina. Hash SHA-256 della parte significativa (testo di `<main>` o `<body>` senza script e stili). Esiste solo un parser generico (titolo e primo prezzo in dollari): **i parser specifici per piattaforma vanno scritti in Fase 3**, dopo la verifica dei termini d'uso, in `src/regole/parser.ts`.
 
+## Scritture attraverso il Worker
+
+`RepositoryHttp` (`src/repository/http.ts`) implementa ogni metodo di `RepositoryIndicizzatore` con una rotta di
+`/api/interno/indicizzatore`:
+
+- `Authorization: Bearer <INDICIZZATORE_TOKEN>` e corpi JSON con i nomi camelCase di `tipi.ts`.
+- **Lotti** entro i limiti del server: al massimo 500 voci per chiamata (cambi 1000, controlli 100) e un corpo di
+  256 kB (1 MB per i movimenti); un elenco vuoto non fa chiamate. `statiDaLeggere` e `carteDaAggiornare` chiedono al
+  massimo 500 righe.
+- **Tentativi:** timeout di 30 secondi; su 429, 5xx o errore di rete fino a 4 tentativi con attesa di 1, 2, 4 secondi
+  (le scritture del Worker sono idempotenti). Mai su 4xx, né su `503 servizio_non_configurato` (token assente sul
+  Worker). `POST /avvisi` una sola volta.
+- **Errori:** `ErroreApiIndicizzatore` con operazione, stato e codice dell'API (es. `salva_movimenti: HTTP 400
+  input_non_valido Campo "tx" non valido.`); 401/403 indicano di controllare `INDICIZZATORE_TOKEN`. Mai URL, token o
+  indirizzi nei messaggi.
+- `haAcquistiPack` ricorda per l'esecuzione le coppie wallet-piattaforma con acquisti (un acquisto salvato non sparisce).
+
+### Richieste al giorno (piano Workers Free: 100.000)
+
+Ogni chiamata dell'indicizzatore è una richiesta al Worker. Stima con la frequenza attuale (`indicizza` ogni 5 minuti,
+288 esecuzioni al giorno):
+
+| Voce | Richieste |
+| --- | --- |
+| Fisse per esecuzione di `indicizza`: registro, stati da leggere, impostazione della scoperta claw (lettura e scrittura), avvisi | 5 → **~1.450 al giorno** |
+| Per ogni lettura di un indirizzo: stato, piano (a storico completo), movimenti solo se ce ne sono | ~2 |
+| Indirizzo Free (una lettura ogni 60 minuti) | ~50 al giorno; un wallet EVM ha 2 indirizzi (Polygon e Base) → ~100 |
+| Indirizzo Pro (una lettura ogni 5 minuti) | ~580 al giorno; wallet EVM → ~1.150 |
+| Indirizzo senza utenti (una lettura al giorno) | ~2 al giorno |
+| Primo caricamento dello storico (una lettura per esecuzione finché non è completo) | ~2 per esecuzione |
+| `cambi`, `controllo`, `carte` (fino a 200 carte), `regole` | ~250 al giorno in tutto |
+
+Con pochi utenti l'indicizzatore resta sotto le **2.000-5.000 richieste al giorno**. Il tetto teorico (200 indirizzi
+in coda a ogni esecuzione, ~3 richieste ciascuno) sarebbe ~170.000 al giorno, oltre il limite: il rischio cresce con
+i wallet Pro (circa 40 wallet EVM Pro valgono già ~46.000 richieste al giorno). Le rotte `/stati` e `/piani` del Worker
+accettano già lotti fino a 500: raccogliere stati e piani di un'esecuzione in una sola chiamata porterebbe il costo a
+poche richieste per esecuzione, indipendentemente dal numero di indirizzi.
+
 ## Avvio in locale
 
 ```bash
 npm install                                  # dalla radice
-cp .env.example .env                         # e compilare SUPABASE_* e *_RPC_URL
+cp .env.example .env                         # e compilare HOLOTALLY_API_URL, INDICIZZATORE_TOKEN e *_RPC_URL
 set -a && . ./.env && set +a
 node indexer/src/main.ts indicizza           # oppure cambi, controllo, carte, regole
 npx vitest run --project indexer             # test dell'indicizzatore
@@ -75,11 +113,11 @@ npx tsc -p indexer/tsconfig.json             # controllo dei tipi
 npm test                                     # intera suite, dopo ogni modifica
 ```
 
-Codici di uscita: 0 riuscito, 1 fallito (dettagli nel log), 2 lavoro sconosciuto. Le chain senza URL RPC vengono saltate con un avviso.
+Codici di uscita: 0 riuscito, 1 fallito (dettagli nel log), 2 lavoro sconosciuto. Le chain senza URL RPC vengono saltate con un avviso. Contro il Worker locale (`npx wrangler dev` in `worker/`) si usa `HOLOTALLY_API_URL=http://localhost:8787`: `http` è accettato solo per `localhost` e `127.0.0.1`, perché il token viaggia nell'intestazione.
 
 ## Aggiungere un indirizzo
 
-Gli indirizzi stanno **solo** in `indirizzi_piattaforma`, mai nel codice. Nuova migrazione SQL (o insert dal pannello Supabase) con piattaforma, chain, indirizzo (EVM in minuscolo), ruolo, `valido_da`/`valido_a` se l'indirizzo cambia nel tempo e una `fonte` verificabile. I decodificatori lo usano alla lettura successiva; per rileggere lo storico di un wallet si azzerano `ultimo_cursore` e `storico_completo` in `stato_indicizzatore` (le scritture sono idempotenti).
+Gli indirizzi stanno **solo** in `indirizzi_piattaforma`, mai nel codice. Nuova migrazione D1 in `worker/migrations/` (o `npx wrangler d1 execute holotally --remote`) con piattaforma, chain, indirizzo (EVM in minuscolo), ruolo, `valido_da`/`valido_a` se l'indirizzo cambia nel tempo e una `fonte` verificabile. I decodificatori lo usano alla lettura successiva; per rileggere lo storico di un wallet si azzerano `ultimo_cursore` e `storico_completo` in `stato_indicizzatore` (le scritture sono idempotenti).
 
 ## Aggiungere un decodificatore
 

@@ -24,7 +24,7 @@ export interface DipendenzeIndicizza {
   clienti: { solana?: ClientSolana; polygon?: ClientEvm; base?: ClientEvm };
   log: Log;
   ora?: () => Date;
-  /** Chiamata finale all'Edge Function avvisi (best effort). */
+  /** Chiamata finale agli avvisi del Worker (best effort). */
   notificaAvvisi?: () => Promise<void>;
   /** Indirizzi letti al massimo in un'esecuzione. */
   limite?: number;
