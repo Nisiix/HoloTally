@@ -119,6 +119,62 @@ describe('lavoro indicizza', () => {
   });
 });
 
+describe('lavoro indicizza · scritture a lotti (limite di richieste del Worker)', () => {
+  const altri = Array.from({ length: 9 }, (_, i) => `AltroWallet${i}`);
+
+  it('dieci indirizzi: una sola scrittura degli stati e una sola richiesta dei piani', async () => {
+    const { repo, deps } = prepara({ solana: nodoSolana().fetch });
+    repo.stati = [stato({}), ...altri.map((indirizzo) => stato({ indirizzo }))];
+    repo.seguaci = [
+      { chain: 'solana', indirizzo: A.utenteSol!, piano: 'pro' },
+      { chain: 'solana', indirizzo: altri[0]!, piano: 'free' },
+    ];
+    const r = await indicizza(deps);
+    expect(r).toMatchObject({ letti: 10, errori: 0 });
+    expect(repo.chiamate).toEqual({ aggiornaStati: 1, pianiMigliori: 1, aggiornaCarte: 0 });
+    const prossima = (indirizzo: string) => repo.stati.find((x) => x.indirizzo === indirizzo)!.prossimaLettura;
+    expect(prossima(A.utenteSol!)).toBe(minuti(5));
+    expect(prossima(altri[0]!)).toBe(minuti(60));
+    expect(prossima(altri[1]!)).toBe(minuti(24 * 60));
+  });
+
+  it('letture riuscite e fallite finiscono nella stessa scrittura degli stati', async () => {
+    const { repo, deps } = prepara({ solana: nodoSolana().fetch });
+    repo.stati = [stato({}), stato({ chain: 'polygon', indirizzo: A.utenteEvm! })];
+    deps.clienti.polygon = new ClientEvm({ url: 'https://polygon.test', fetch: fintoNodo(() => { throw { http: 400 }; }).fetch, attendi: senzaAttesa });
+    const r = await indicizza(deps);
+    expect(r).toMatchObject({ letti: 1, errori: 1 });
+    expect(repo.chiamate.aggiornaStati).toBe(1);
+    expect(repo.stati.find((x) => x.chain === 'polygon')).toMatchObject({ erroriConsecutivi: 1, prossimaLettura: minuti(5) });
+  });
+
+  it('se i piani non si leggono la prossima lettura usa l\'intervallo più breve, senza far aspettare gli utenti Pro', async () => {
+    const { repo, deps, righe } = prepara({ solana: nodoSolana().fetch });
+    repo.stati = [stato({})];
+    repo.pianiMigliori = async () => { throw new Error('HTTP 500'); };
+    await expect(indicizza(deps)).resolves.toMatchObject({ letti: 1 });
+    expect(repo.stati[0]).toMatchObject({ storicoCompleto: true, prossimaLettura: minuti(5) });
+    expect(righe.some((x) => x.evento === 'piani_non_letti')).toBe(true);
+  });
+
+  it('se gli stati non si scrivono i movimenti restano salvati, gli avvisi partono e il lavoro fallisce', async () => {
+    const { repo, deps, righe, chiamateAvvisi } = prepara({ solana: nodoSolana().fetch });
+    repo.stati = [stato({})];
+    repo.aggiornaStati = async () => { throw new Error('HTTP 503'); };
+    await expect(indicizza(deps)).rejects.toThrow('HTTP 503');
+    expect(repo.movimenti).toHaveLength(5);
+    expect(repo.stati[0]!.prossimaLettura).toBe('2026-12-14T09:00:00.000Z'); // resta in scadenza: si rilegge senza duplicare
+    expect(chiamateAvvisi).toHaveLength(1);
+    expect(righe.some((x) => x.evento === 'stati_non_aggiornati')).toBe(true);
+  });
+
+  it('nessuna scrittura degli stati se non c\'è niente in scadenza', async () => {
+    const { repo, deps } = prepara({ solana: nodoSolana().fetch });
+    await indicizza(deps);
+    expect(repo.chiamate).toEqual({ aggiornaStati: 0, pianiMigliori: 0, aggiornaCarte: 0 });
+  });
+});
+
 describe('lavoro indicizza · Base con scoperta delle claw machine', () => {
   function nodoBase(testa: number, scopertaGuasta = false) {
     const log = [...leggiFixture<LogEvm[]>('evm/beezie-base.json'), ...leggiFixture<LogEvm[]>('evm/beezie-factory.json')];

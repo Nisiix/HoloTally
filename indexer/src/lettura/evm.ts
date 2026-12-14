@@ -1,7 +1,7 @@
 /**
  * Lettura di un wallet EVM (Polygon o Base) in un intervallo di blocchi: raccoglie i filtri di
  * tutte le strategie della chain, legge i log, risolve la data dei blocchi e decodifica.
- * Nessuna scrittura. Compatibile con Deno (usata anche dall'anteprima).
+ * Nessuna scrittura. Solo `fetch` (usata anche dall'anteprima del Worker).
  */
 import { normalizzaIndirizzo } from '@holotally/core';
 import type { Registro } from '../registro.ts';

@@ -2,7 +2,7 @@
  * Lettura di un wallet Solana: firme del wallet e dei suoi conti USDC (i pagamenti in entrata
  * toccano solo il conto token, non il wallet), transazioni in jsonParsed, decodifica con tutte le
  * strategie Solana scelte dal registro. Nessuna scrittura: restituisce movimenti e nuovo cursore.
- * Compatibile con Deno (usata anche dall'anteprima).
+ * Solo `fetch` (usata anche dall'anteprima del Worker).
  */
 import type { Registro } from '../registro.ts';
 import type { ClientSolana } from '../rpc/solana.ts';

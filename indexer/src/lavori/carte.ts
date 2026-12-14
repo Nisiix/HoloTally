@@ -3,6 +3,7 @@
  * Courtyard (Polygon): tokenURI → JSON → impronta. Solana: metodo DAS getAsset, se il provider
  * lo offre. Le altre combinazioni (es. Base) non sono ancora supportate: si segnano per non
  * rileggerle ogni giorno. I passaggi di proprietà si scrivono già insieme ai movimenti.
+ * I dati si riducono ai limiti del Worker (metadati compresi) e si scrivono tutti insieme a lotti.
  */
 import type { ClientEvm } from '../rpc/evm.ts';
 import type { ClientSolana } from '../rpc/solana.ts';
@@ -11,7 +12,7 @@ import { Limitatore } from '../rpc/limitatore.ts';
 import { scarica } from '../http.ts';
 import type { Log } from '../log.ts';
 import type { CartaDaAggiornare, DatiCarta, RepositoryCarte } from '../repository/tipi.ts';
-import { datiDaAssetDas, datiDaMetadatiCourtyard } from '../carte/metadati.ts';
+import { datiDaAssetDas, datiDaMetadatiCourtyard, riduciDatiCarta } from '../carte/metadati.ts';
 import { base64 } from '@scure/base';
 
 export interface DipendenzeCarte {
@@ -74,18 +75,30 @@ export async function aggiornaCarte(d: DipendenzeCarte): Promise<{ aggiornate: n
     return NON_SUPPORTATA;
   };
 
+  // I dati letti si raccolgono e si scrivono alla fine a lotti (limite di richieste del piano Workers Free).
+  const lette: Array<{ id: number; dati: DatiCarta; nonSupportata: boolean }> = [];
   await Promise.all(carte.map((c) => limitatore.esegui(async () => {
     try {
       const dati = await leggi(c);
       if (dati === null) return;
-      await d.repo.aggiornaCarta(c.id, dati, ora);
-      if (dati === NON_SUPPORTATA) r.nonSupportate++;
-      else r.aggiornate++;
+      lette.push({ id: c.id, dati: riduciDatiCarta(dati), nonSupportata: dati === NON_SUPPORTATA });
     } catch (e) {
       r.errori++;
       d.log.errore('metadati_non_letti', e, { chain: c.chain, carta: c.id });
     }
   })));
+
+  if (lette.length > 0) {
+    try {
+      await d.repo.aggiornaCarte(lette.map(({ id, dati }) => ({ id, dati })), ora);
+      r.nonSupportate = lette.filter((x) => x.nonSupportata).length;
+      r.aggiornate = lette.length - r.nonSupportate;
+    } catch (e) {
+      // Le carte restano da aggiornare e si riprovano all'esecuzione successiva.
+      r.errori += lette.length;
+      d.log.errore('carte_non_salvate', e, { carte: lette.length });
+    }
+  }
   d.log.info('fine', { ...r, inCoda: carte.length });
   return r;
 }

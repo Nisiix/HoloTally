@@ -73,3 +73,83 @@ export function datiDaAssetDas(asset: AssetDas): DatiCarta {
     metadati: { fonte: 'das', attributi: asset.content?.metadata?.attributes ?? [] },
   };
 }
+
+/**
+ * Limiti del Worker sui dati di una carta (`voceCarta` in worker/src/rotte/indicizzatore.ts): oltre questi
+ * la scrittura sarebbe rifiutata con 400 a ogni esecuzione, per sempre.
+ */
+export const LIMITI_CARTA = { nome: 300, grader: 50, voto: 50, certificato: 50, metadati: 20_000 } as const;
+
+/**
+ * Chiavi di `metadati` che si salvano. L'app legge solo `pack_slug`/`packSlug` (app/src/servizi/modelli.ts);
+ * `fonte` serve al Worker per sapere che la carta è stata letta (metadati diversi da `{}`); `nome`,
+ * `impronta` e `attributi` (ridotti) restano per le verifiche della Fase 0 sugli asset reali.
+ */
+const CHIAVI_METADATI = ['fonte', 'pack_slug', 'packSlug', 'nome', 'impronta', 'attributi'] as const;
+const MAX_TESTO_METADATI = 300;
+const MAX_ATTRIBUTI = 50;
+const MAX_TRAIT = 100;
+const MAX_VALORE_ATTRIBUTO = 200;
+
+const lunghezzaJson = (v: unknown) => JSON.stringify(v).length;
+
+function tronca(v: string, max: number): string {
+  return v.length > max ? v.slice(0, max) : v;
+}
+
+/** Testo per il Worker: spazi tolti, vuoto = null, troncato al limite del campo. */
+function testoCarta(v: string | null, max: number): string | null {
+  const t = v?.trim() ?? '';
+  return t ? tronca(t, max) : null;
+}
+
+function valoreMetadato(v: unknown): unknown {
+  if (typeof v === 'string') return tronca(v, MAX_TESTO_METADATI);
+  if (typeof v === 'number' || typeof v === 'boolean' || v === null) return v;
+  return undefined; // oggetti annidati: non servono all'app
+}
+
+function attributiRidotti(v: unknown): Array<{ trait_type: string; value: string | number | boolean }> | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const voci: Array<{ trait_type: string; value: string | number | boolean }> = [];
+  for (const a of v) {
+    if (voci.length >= MAX_ATTRIBUTI) break;
+    if (!a || typeof a !== 'object') continue;
+    const { trait_type: tipo, value } = a as { trait_type?: unknown; value?: unknown };
+    if (typeof tipo !== 'string') continue;
+    if (typeof value === 'string') voci.push({ trait_type: tronca(tipo, MAX_TRAIT), value: tronca(value, MAX_VALORE_ATTRIBUTO) });
+    else if (typeof value === 'number' || typeof value === 'boolean') voci.push({ trait_type: tronca(tipo, MAX_TRAIT), value });
+  }
+  return voci;
+}
+
+/** Riduce `metadati` alle chiavi utili e sotto il limite del Worker, togliendo per ultimi `fonte` e lo slug del pack. */
+export function riduciMetadati(metadati: Record<string, unknown>): Record<string, unknown> {
+  const ridotti: Record<string, unknown> = {};
+  for (const chiave of CHIAVI_METADATI) {
+    if (!(chiave in metadati)) continue;
+    const v = chiave === 'attributi' ? attributiRidotti(metadati[chiave]) : valoreMetadato(metadati[chiave]);
+    if (v !== undefined) ridotti[chiave] = v;
+  }
+  const attributi = ridotti.attributi as unknown[] | undefined;
+  while (attributi && attributi.length > 0 && lunghezzaJson(ridotti) > LIMITI_CARTA.metadati) attributi.pop();
+  for (const chiave of ['attributi', 'impronta', 'nome'] as const) {
+    if (lunghezzaJson(ridotti) <= LIMITI_CARTA.metadati) break;
+    delete ridotti[chiave];
+  }
+  if (Object.keys(ridotti).length === 0) ridotti.fonte = 'sconosciuta'; // `{}` vorrebbe dire "mai letta"
+  return ridotti;
+}
+
+/** Dati di una carta entro i limiti del Worker: testi troncati, valore fuori scala scartato, metadati ridotti. */
+export function riduciDatiCarta(d: DatiCarta): DatiCarta {
+  const valore = d.valoreDichiaratoMicro;
+  return {
+    nome: testoCarta(d.nome, LIMITI_CARTA.nome),
+    grader: testoCarta(d.grader, LIMITI_CARTA.grader),
+    voto: testoCarta(d.voto, LIMITI_CARTA.voto),
+    certificato: testoCarta(d.certificato, LIMITI_CARTA.certificato),
+    valoreDichiaratoMicro: valore !== null && Number.isSafeInteger(valore) && valore >= 0 ? valore : null,
+    metadati: riduciMetadati(d.metadati),
+  };
+}

@@ -5,7 +5,7 @@ import { chiaveMovimento } from '../decodificatori/tipi.ts';
 import { separaRifCarta } from '../carte-rif.ts';
 import { passaggioDaMovimento } from './passaggi.ts';
 import type {
-  CambioGiorno, CartaDaAggiornare, ControlloTotale, DatiCarta, NuovaRegola, Passaggio, RepositoryIndicizzatore,
+  CambioGiorno, CartaDaAggiornare, ControlloTotale, DatiCarta, IndirizzoChain, NuovaRegola, Passaggio, RepositoryIndicizzatore,
   SorgenteRegole, StatoIndirizzo,
 } from './tipi.ts';
 
@@ -32,6 +32,8 @@ export class RepositoryMemoria implements RepositoryIndicizzatore {
   controlli: ControlloTotale[] = [];
   sorgenti: Array<SorgenteRegole & { attiva: boolean }> = [];
   regole: NuovaRegola[] = [];
+  /** Chiamate alle scritture a lotti: nei test verificano che un'esecuzione non scriva voce per voce. */
+  chiamate = { aggiornaStati: 0, pianiMigliori: 0, aggiornaCarte: 0 };
 
   async caricaRegistro(): Promise<IndirizzoPiattaforma[]> {
     return this.registro.map((v) => ({ ...v }));
@@ -80,16 +82,22 @@ export class RepositoryMemoria implements RepositoryIndicizzatore {
       .map((s) => ({ ...s }));
   }
 
-  async aggiornaStato(stato: StatoIndirizzo): Promise<void> {
-    const i = this.stati.findIndex((s) => s.chain === stato.chain && s.indirizzo === stato.indirizzo);
-    if (i >= 0) this.stati[i] = { ...stato };
-    else this.stati.push({ ...stato });
+  async aggiornaStati(stati: readonly StatoIndirizzo[]): Promise<void> {
+    this.chiamate.aggiornaStati++;
+    for (const stato of stati) {
+      const i = this.stati.findIndex((s) => s.chain === stato.chain && s.indirizzo === stato.indirizzo);
+      if (i >= 0) this.stati[i] = { ...stato };
+      else this.stati.push({ ...stato });
+    }
   }
 
-  async pianoMigliore(chain: Chain, indirizzo: string): Promise<Piano | null> {
-    const piani = this.seguaci.filter((s) => s.chain === chain && s.indirizzo === indirizzo).map((s) => s.piano);
-    if (piani.length === 0) return null;
-    return piani.includes('pro') ? 'pro' : 'free';
+  async pianiMigliori(indirizzi: readonly IndirizzoChain[]): Promise<(Piano | null)[]> {
+    this.chiamate.pianiMigliori++;
+    return indirizzi.map(({ chain, indirizzo }) => {
+      const piani = this.seguaci.filter((s) => s.chain === chain && s.indirizzo === indirizzo).map((s) => s.piano);
+      if (piani.length === 0) return null;
+      return piani.includes('pro') ? 'pro' : 'free';
+    });
   }
 
   async leggiImpostazione<T>(chiave: string): Promise<T | null> {
@@ -154,10 +162,14 @@ export class RepositoryMemoria implements RepositoryIndicizzatore {
       .map(({ dati: _d, aggiornato: _a, ...c }) => c);
   }
 
-  async aggiornaCarta(id: number, dati: DatiCarta, ora: Date): Promise<void> {
-    const c = this.carte.find((x) => x.id === id);
-    if (!c) throw new RangeError('Carta inesistente');
-    c.dati = dati;
-    c.aggiornato = ora.toISOString();
+  async aggiornaCarte(carte: readonly { id: number; dati: DatiCarta }[], ora: Date): Promise<void> {
+    this.chiamate.aggiornaCarte++;
+    // Come l'update a lotti del Worker: tutto o niente.
+    if (carte.some(({ id }) => !this.carte.some((x) => x.id === id))) throw new RangeError('Carta inesistente');
+    for (const { id, dati } of carte) {
+      const c = this.carte.find((x) => x.id === id)!;
+      c.dati = dati;
+      c.aggiornato = ora.toISOString();
+    }
   }
 }

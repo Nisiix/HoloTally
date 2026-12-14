@@ -9,7 +9,7 @@
 import type { Chain, IndirizzoPiattaforma, Movimento, Piano, Piattaforma } from '@holotally/core';
 import { ErroreHttp, ritentabile, scarica, type OpzioniScarica } from '../http.ts';
 import type {
-  CambioGiorno, CartaDaAggiornare, ControlloTotale, DatiCarta, NuovaRegola, RepositoryIndicizzatore, SorgenteRegole, StatoIndirizzo,
+  CambioGiorno, CartaDaAggiornare, ControlloTotale, DatiCarta, IndirizzoChain, NuovaRegola, RepositoryIndicizzatore, SorgenteRegole, StatoIndirizzo,
 } from './tipi.ts';
 
 export const PERCORSO_INDICIZZATORE = '/api/interno/indicizzatore';
@@ -176,18 +176,23 @@ export class RepositoryHttp implements RepositoryIndicizzatore {
     return richiedi(Array.isArray(r?.stati), 'stati_da_leggere', r?.stati as StatoIndirizzo[]);
   }
 
-  async aggiornaStato(s: StatoIndirizzo): Promise<void> {
-    const stato: StatoIndirizzo = {
+  async aggiornaStati(stati: readonly StatoIndirizzo[]): Promise<void> {
+    const righe: StatoIndirizzo[] = stati.map((s) => ({
       chain: s.chain, indirizzo: s.indirizzo, ultimoCursore: s.ultimoCursore, storicoCompleto: s.storicoCompleto, ultimaLettura: s.ultimaLettura,
       prossimaLettura: s.prossimaLettura, erroriConsecutivi: s.erroriConsecutivi, ultimoErrore: s.ultimoErrore,
-    };
-    await this.#chiama('aggiorna_stato', 'POST', '/stati', { stati: [stato] });
+    }));
+    await this.#aLotti('aggiorna_stati', '/stati', 'stati', righe, LIMITI_API.voci, LIMITI_API.byte);
   }
 
-  async pianoMigliore(chain: Chain, indirizzo: string): Promise<Piano | null> {
-    const r = await this.#chiama<{ piani?: unknown }>('piano_migliore', 'POST', '/piani', { indirizzi: [{ chain, indirizzo }] });
-    const piano = Array.isArray(r?.piani) && r.piani.length === 1 ? r.piani[0] : undefined;
-    return richiedi(piano === null || piano === 'free' || piano === 'pro', 'piano_migliore', piano as Piano | null);
+  async pianiMigliori(indirizzi: readonly IndirizzoChain[]): Promise<(Piano | null)[]> {
+    const piani: (Piano | null)[] = [];
+    const righe = indirizzi.map((x) => ({ chain: x.chain, indirizzo: x.indirizzo }));
+    for (const lotto of aLotti(righe, LIMITI_API.voci, LIMITI_API.byte)) {
+      const r = await this.#chiama<{ piani?: unknown }>('piani_migliori', 'POST', '/piani', { indirizzi: lotto });
+      const validi = Array.isArray(r?.piani) && r.piani.length === lotto.length && r.piani.every((p) => p === null || p === 'free' || p === 'pro');
+      piani.push(...richiedi(validi, 'piani_migliori', r?.piani as (Piano | null)[]));
+    }
+    return piani;
   }
 
   // ───────── Impostazioni ─────────
@@ -254,7 +259,9 @@ export class RepositoryHttp implements RepositoryIndicizzatore {
     return richiedi(Array.isArray(r?.carte), 'carte_da_aggiornare', r?.carte as CartaDaAggiornare[]);
   }
 
-  async aggiornaCarta(id: number, dati: DatiCarta, ora: Date): Promise<void> {
-    await this.#chiama('aggiorna_carta', 'POST', '/carte', { carte: [{ id, dati, ora: ora.toISOString() }] });
+  async aggiornaCarte(carte: readonly { id: number; dati: DatiCarta }[], ora: Date): Promise<void> {
+    const istante = ora.toISOString();
+    const righe = carte.map((c) => ({ id: c.id, dati: c.dati, ora: istante }));
+    await this.#aLotti('aggiorna_carte', '/carte', 'carte', righe, LIMITI_API.carte, LIMITI_API.byteGrandi);
   }
 }

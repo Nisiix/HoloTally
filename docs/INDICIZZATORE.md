@@ -16,11 +16,11 @@ Il pacchetto `indexer/` è l'unica parte di HoloTally che legge la blockchain e 
 | `src/scoperta.ts` | Minter e operatori Courtyard, claw machine Beezie, salvati nel registro con la fonte |
 | `src/repository/` | Interfacce (`tipi.ts`), implementazione HTTP verso il Worker (`http.ts`) e implementazione in memoria per i test |
 | `src/lavori/` | I lavori schedulati |
-| `src/anteprima.ts` | Lettura limitata senza scritture, usata dall'Edge Function `anteprima` |
+| `src/anteprima.ts` | Lettura limitata senza scritture, usata dall'anteprima del Worker (`worker/src/servizi/anteprima.ts`) |
 | `src/http.ts` | Richieste verso API pubbliche e verso il Worker con User-Agent `HoloTallyBot/0.1`, timeout e nuovi tentativi |
 | `test/` | Test Vitest; `test/fixtures/` contiene risposte **sintetiche** (vedi il README della cartella) |
 
-Compatibili con Deno (solo `fetch`, `@holotally/core`, `@noble/hashes`, `@scure/base` e import relativi): `src/rpc/`, `src/decodificatori/`, `src/lettura/`, `src/registro.ts`, `src/carte-rif.ts`, `src/anteprima.ts`. L'Edge Function deve risolvere `@holotally/core`, `@noble/hashes` e `@scure/base` (workspace npm o mappa degli import). Verificato con `deno check` e con un'esecuzione di prova su un nodo finto.
+Senza API di Node (solo `fetch`, `@holotally/core`, `@noble/hashes`, `@scure/base` e import relativi), quindi inclusi anche nel bundle del Worker: `src/rpc/`, `src/decodificatori/`, `src/lettura/`, `src/registro.ts`, `src/carte-rif.ts`, `src/anteprima.ts`, `src/repository/passaggi.ts`.
 
 ## Lavori
 
@@ -79,27 +79,29 @@ Importi sempre in micro-USDC interi, `token = 'USDC'`. Indirizzi EVM in minuscol
   input_non_valido Campo "tx" non valido.`); 401/403 indicano di controllare `INDICIZZATORE_TOKEN`. Mai URL, token o
   indirizzi nei messaggi.
 - `haAcquistiPack` ricorda per l'esecuzione le coppie wallet-piattaforma con acquisti (un acquisto salvato non sparisce).
+- **Dati delle carte entro i limiti del Worker** (`riduciDatiCarta` in `src/carte/metadati.ts`): `metadati` tiene solo
+  `fonte`, lo slug del pack (`pack_slug`/`packSlug`, l'unica chiave letta dall'app), `nome`, `impronta` e al massimo 50
+  attributi accorciati, sempre sotto i 20.000 caratteri accettati dal Worker; nome, grader, voto e certificato sono
+  troncati ai limiti dei campi. Così una carta con metadati enormi non viene rifiutata a ogni esecuzione.
 
 ### Richieste al giorno (piano Workers Free: 100.000)
 
-Ogni chiamata dell'indicizzatore è una richiesta al Worker. Stima con la frequenza attuale (`indicizza` ogni 5 minuti,
-288 esecuzioni al giorno):
+Ogni chiamata dell'indicizzatore è una richiesta al Worker. Stati, piani e carte di un'esecuzione si raccolgono e si
+scrivono alla fine **a lotti** (`aggiornaStati`, `pianiMigliori`, `aggiornaCarte`): il costo non cresce con il numero di
+indirizzi. Stima con `indicizza` ogni 5 minuti (288 esecuzioni al giorno):
 
 | Voce | Richieste |
 | --- | --- |
-| Fisse per esecuzione di `indicizza`: registro, stati da leggere, impostazione della scoperta claw (lettura e scrittura), avvisi | 5 → **~1.450 al giorno** |
-| Per ogni lettura di un indirizzo: stato, piano (a storico completo), movimenti solo se ce ne sono | ~2 |
-| Indirizzo Free (una lettura ogni 60 minuti) | ~50 al giorno; un wallet EVM ha 2 indirizzi (Polygon e Base) → ~100 |
-| Indirizzo Pro (una lettura ogni 5 minuti) | ~580 al giorno; wallet EVM → ~1.150 |
-| Indirizzo senza utenti (una lettura al giorno) | ~2 al giorno |
-| Primo caricamento dello storico (una lettura per esecuzione finché non è completo) | ~2 per esecuzione |
-| `cambi`, `controllo`, `carte` (fino a 200 carte), `regole` | ~250 al giorno in tutto |
+| Fisse per esecuzione di `indicizza`: registro, stati da leggere, impostazione della scoperta claw (lettura e scrittura), piani (una chiamata ogni 500 indirizzi), stati (una ogni 500), avvisi | 7 → **~2.000 al giorno** |
+| Movimenti: una chiamata per ogni indirizzo che ha movimenti **nuovi** in quella lettura (più, di rado, il controllo degli acquisti di pack per un buyback) | proporzionale all'attività, non agli indirizzi seguiti |
+| `carte` (carte da aggiornare + una scrittura ogni 100 carte, fino a 200), `cambi`, `controllo`, `regole` | qualche decina al giorno |
 
-Con pochi utenti l'indicizzatore resta sotto le **2.000-5.000 richieste al giorno**. Il tetto teorico (200 indirizzi
-in coda a ogni esecuzione, ~3 richieste ciascuno) sarebbe ~170.000 al giorno, oltre il limite: il rischio cresce con
-i wallet Pro (circa 40 wallet EVM Pro valgono già ~46.000 richieste al giorno). Le rotte `/stati` e `/piani` del Worker
-accettano già lotti fino a 500: raccogliere stati e piani di un'esecuzione in una sola chiamata porterebbe il costo a
-poche richieste per esecuzione, indipendentemente dal numero di indirizzi.
+Totale atteso: **circa 2.000-3.000 richieste al giorno** anche con molti wallet Pro, contro le ~2 richieste per lettura di
+indirizzo di prima (40 wallet EVM Pro valevano ~46.000 al giorno). Il caso peggiore teorico, 200 indirizzi con movimenti
+nuovi a ogni esecuzione, è ~60.000 al giorno: sotto il limite. Se la scrittura finale degli stati fallisce, il lavoro
+termina con errore dopo aver chiamato gli avvisi e gli indirizzi restano in scadenza: alla rilettura i movimenti non si
+duplicano. Se fallisce solo la lettura dei piani, la prossima lettura usa l'intervallo più breve (5 minuti), così nessun
+utente Pro aspetta di più.
 
 ## Avvio in locale
 

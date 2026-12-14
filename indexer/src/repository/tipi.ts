@@ -55,6 +55,12 @@ export interface CartaDaAggiornare {
   tokenId: string;
 }
 
+/** Indirizzo da leggere su una chain (chiave di `stato_indicizzatore`). */
+export interface IndirizzoChain {
+  chain: Chain;
+  indirizzo: string;
+}
+
 export interface DatiCarta {
   nome: string | null;
   grader: string | null;
@@ -91,9 +97,10 @@ export interface RepositoryMovimenti {
 export interface RepositoryStato {
   /** Indirizzi da leggere ora sulle chain indicate, dai più in ritardo. */
   statiDaLeggere(ora: Date, limite: number, chain: readonly Chain[]): Promise<StatoIndirizzo[]>;
-  aggiornaStato(stato: StatoIndirizzo): Promise<void>;
-  /** Piano migliore tra gli utenti che seguono l'indirizzo; null se nessuno lo segue. */
-  pianoMigliore(chain: Chain, indirizzo: string): Promise<Piano | null>;
+  /** Aggiorna gli stati di un'esecuzione tutti insieme (a lotti): poche richieste qualunque sia il numero di indirizzi. */
+  aggiornaStati(stati: readonly StatoIndirizzo[]): Promise<void>;
+  /** Piano migliore tra gli utenti che seguono ogni indirizzo (null se nessuno), nello stesso ordine. */
+  pianiMigliori(indirizzi: readonly IndirizzoChain[]): Promise<(Piano | null)[]>;
 }
 
 export interface RepositoryImpostazioni {
@@ -122,7 +129,8 @@ export interface RepositoryRegole {
 export interface RepositoryCarte {
   /** Carte senza metadati o aggiornate prima di `primaDi`. */
   carteDaAggiornare(limite: number, primaDi: Date): Promise<CartaDaAggiornare[]>;
-  aggiornaCarta(id: number, dati: DatiCarta, ora: Date): Promise<void>;
+  /** Scrive i metadati letti in un'esecuzione tutti insieme (a lotti). */
+  aggiornaCarte(carte: readonly { id: number; dati: DatiCarta }[], ora: Date): Promise<void>;
 }
 
 export type RepositoryIndicizzatore = RepositoryRegistro &

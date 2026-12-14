@@ -2,9 +2,11 @@
  * Lavoro `indicizza`: legge in modo incrementale gli indirizzi seguiti in scadenza
  * (stato_indicizzatore.prossima_lettura <= adesso), scrive i movimenti e pianifica la lettura
  * successiva in base al piano migliore tra gli utenti che seguono l'indirizzo.
+ * Stati e piani viaggiano a lotti alla fine dell'esecuzione: il costo in richieste al Worker non
+ * cresce con il numero di indirizzi (docs/INDICIZZATORE.md, «Richieste al giorno»).
  * Il primo caricamento recupera lo storico una sola volta, anche in più esecuzioni.
  */
-import { REGOLE_PIANO, type Chain } from '@holotally/core';
+import { REGOLE_PIANO, type Chain, type Piano } from '@holotally/core';
 import { Registro } from '../registro.ts';
 import type { ClientSolana } from '../rpc/solana.ts';
 import type { ClientEvm } from '../rpc/evm.ts';
@@ -96,10 +98,42 @@ async function leggiStato(s: StatoIndirizzo, ctx: ContestoEsecuzione): Promise<L
   return { movimenti: r.movimenti, cursore: String(Math.max(ultimo, a)), storicoCompleto: s.storicoCompleto || a >= stabile };
 }
 
-async function prossimaLettura(s: StatoIndirizzo, lettura: Lettura, ora: Date, deps: DipendenzeIndicizza): Promise<string> {
-  if (!lettura.storicoCompleto) return piuMinuti(ora, MINUTI_STORICO_IN_CORSO);
-  const piano = await deps.repo.pianoMigliore(s.chain, s.indirizzo);
-  return piuMinuti(ora, piano === null ? MINUTI_SENZA_SEGUACI : REGOLE_PIANO[piano].aggiornamentoMinuti);
+interface LetturaRiuscita {
+  stato: StatoIndirizzo;
+  lettura: Lettura;
+  ora: Date;
+}
+
+/** Intervallo più breve tra i piani: si usa se i piani non si possono leggere, così nessun utente Pro aspetta di più. */
+const MINUTI_PIANO_IGNOTO = Math.min(...Object.values(REGOLE_PIANO).map((r) => r.aggiornamentoMinuti));
+
+/**
+ * Stati delle letture riuscite con la prossima lettura: 1 minuto se lo storico non è completo, altrimenti
+ * secondo il piano migliore tra chi segue l'indirizzo, chiesto per tutti gli indirizzi con una sola chiamata.
+ */
+async function statiDopoLetture(riuscite: readonly LetturaRiuscita[], deps: DipendenzeIndicizza): Promise<StatoIndirizzo[]> {
+  const completi = riuscite.filter((r) => r.lettura.storicoCompleto);
+  let piani: (Piano | null | undefined)[] = [];
+  if (completi.length > 0) {
+    try {
+      piani = await deps.repo.pianiMigliori(completi.map((r) => ({ chain: r.stato.chain, indirizzo: r.stato.indirizzo })));
+    } catch (e) {
+      deps.log.errore('piani_non_letti', e, { indirizzi: completi.length });
+    }
+  }
+  const pianoDi = new Map(completi.map((r, i) => [r, piani[i]]));
+  return riuscite.map((r) => {
+    const { stato: s, lettura, ora } = r;
+    let minuti = MINUTI_STORICO_IN_CORSO;
+    if (lettura.storicoCompleto) {
+      const piano = pianoDi.get(r);
+      minuti = piano === undefined ? MINUTI_PIANO_IGNOTO : piano === null ? MINUTI_SENZA_SEGUACI : REGOLE_PIANO[piano].aggiornamentoMinuti;
+    }
+    return {
+      ...s, ultimoCursore: lettura.cursore, storicoCompleto: lettura.storicoCompleto, ultimaLettura: ora.toISOString(),
+      prossimaLettura: piuMinuti(ora, minuti), erroriConsecutivi: 0, ultimoErrore: null,
+    };
+  });
 }
 
 /** Scoperta di minter, operatori e claw machine: un errore non blocca le letture. */
@@ -152,6 +186,12 @@ export async function indicizza(deps: DipendenzeIndicizza): Promise<RiepilogoInd
   const limitatore = new Limitatore(deps.concorrenza ?? 3);
   const durataMassima = deps.durataMassimaMs ?? 4 * 60_000;
 
+  // Stati e piani si raccolgono durante l'esecuzione e si scrivono alla fine con poche richieste a lotti
+  // (limite di richieste del piano Workers Free). I movimenti si scrivono subito, indirizzo per indirizzo:
+  // se la scrittura finale degli stati non riesce, gli indirizzi restano in scadenza e la rilettura non duplica.
+  const riuscite: LetturaRiuscita[] = [];
+  const conErrore: StatoIndirizzo[] = [];
+
   await Promise.all(stati.map((s) => limitatore.esegui(async () => {
     const ora = orologio();
     if (ora.getTime() - inizio.getTime() > durataMassima) {
@@ -162,21 +202,30 @@ export async function indicizza(deps: DipendenzeIndicizza): Promise<RiepilogoInd
       const lettura = await leggiStato(s, ctx);
       const movimenti = await applicaCondizioni(lettura.movimenti, (w, p) => deps.repo.haAcquistiPack(w, p));
       await deps.repo.salvaMovimenti(movimenti);
-      await deps.repo.aggiornaStato({
-        ...s, ultimoCursore: lettura.cursore, storicoCompleto: lettura.storicoCompleto, ultimaLettura: ora.toISOString(),
-        prossimaLettura: await prossimaLettura(s, lettura, ora, deps), erroriConsecutivi: 0, ultimoErrore: null,
-      });
+      riuscite.push({ stato: s, lettura, ora });
       riepilogo.letti++;
       riepilogo.movimenti += movimenti.length;
     } catch (e) {
       riepilogo.errori++;
       const errori = s.erroriConsecutivi + 1;
       deps.log.errore('lettura_fallita', e, { chain: s.chain, erroriConsecutivi: errori });
-      await deps.repo.aggiornaStato({
+      conErrore.push({
         ...s, erroriConsecutivi: errori, ultimoErrore: messaggioErrore(e), prossimaLettura: piuMinuti(ora, attesaDopoErrori(errori)),
-      }).catch((e2: unknown) => deps.log.errore('stato_non_aggiornato', e2, { chain: s.chain }));
+      });
     }
   })));
+
+  const aggiornati = [...(await statiDopoLetture(riuscite, deps)), ...conErrore];
+  // Se gli stati non si scrivono, gli avvisi partono lo stesso e il lavoro fallisce alla fine (visibile su Actions).
+  let erroreStati: unknown = null;
+  if (aggiornati.length > 0) {
+    try {
+      await deps.repo.aggiornaStati(aggiornati);
+    } catch (e) {
+      erroreStati = e;
+      deps.log.errore('stati_non_aggiornati', e, { stati: aggiornati.length });
+    }
+  }
 
   if (deps.notificaAvvisi) {
     try {
@@ -187,5 +236,6 @@ export async function indicizza(deps: DipendenzeIndicizza): Promise<RiepilogoInd
   }
   if (Object.keys(segnalazioni).length > 0) deps.log.warn('segnalazioni_decodifica', segnalazioni);
   deps.log.info('fine', { ...riepilogo, inCoda: stati.length, durataMs: orologio().getTime() - inizio.getTime() });
+  if (erroreStati !== null) throw erroreStati;
   return riepilogo;
 }

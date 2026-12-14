@@ -1,6 +1,6 @@
 /**
  * Trasporto JSON-RPC 2.0 su HTTP con timeout, retry con attesa crescente (429, 5xx, errori di rete,
- * limiti di frequenza) e limite di concorrenza. Compatibile con Node e Deno: usa solo `fetch`.
+ * limiti di frequenza) e limite di concorrenza. Usa solo `fetch`: gira in Node e nel Worker.
  * L'URL del nodo spesso contiene la chiave del provider: non compare mai nei messaggi d'errore.
  */
 import { Limitatore } from './limitatore.ts';

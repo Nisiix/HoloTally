@@ -77,19 +77,24 @@ describe('RepositoryHttp: richieste', () => {
     expect(w.chiamate).toHaveLength(1);
   });
 
-  it('aggiorna uno stato e chiede il piano migliore con un lotto di una voce', async () => {
-    const w = fintoWorker((c) => c.percorso === '/piani' ? Response.json({ piani: ['pro'] }) : Response.json({ aggiornati: 1 }));
-    await w.repo.aggiornaStato(stato);
-    await expect(w.repo.pianoMigliore('polygon', WALLET)).resolves.toBe('pro');
+  it('aggiorna gli stati e chiede i piani migliori con una chiamata ciascuno', async () => {
+    const w = fintoWorker((c) => c.percorso === '/piani' ? Response.json({ piani: ['pro', null] }) : Response.json({ aggiornati: 2 }));
+    const altro = { ...stato, chain: 'solana' as const, indirizzo: 'So1ana' };
+    await w.repo.aggiornaStati([stato, altro]);
+    await expect(w.repo.pianiMigliori([{ chain: 'polygon', indirizzo: WALLET }, { chain: 'solana', indirizzo: 'So1ana' }]))
+      .resolves.toEqual(['pro', null]);
     expect(w.chiamate.map((c) => [c.percorso, c.corpo])).toEqual([
-      ['/stati', { stati: [stato] }],
-      ['/piani', { indirizzi: [{ chain: 'polygon', indirizzo: WALLET }] }],
+      ['/stati', { stati: [stato, altro] }],
+      ['/piani', { indirizzi: [{ chain: 'polygon', indirizzo: WALLET }, { chain: 'solana', indirizzo: 'So1ana' }] }],
     ]);
   });
 
-  it('piano migliore: null se nessuno segue l\'indirizzo', async () => {
-    const w = fintoWorker(() => Response.json({ piani: [null] }));
-    await expect(w.repo.pianoMigliore('solana', 'So1ana')).resolves.toBeNull();
+  it('piani migliori: risposta di lunghezza diversa o con piani sconosciuti rifiutata', async () => {
+    const corta = fintoWorker(() => Response.json({ piani: ['pro'] }));
+    await expect(corta.repo.pianiMigliori([{ chain: 'base', indirizzo: WALLET }, { chain: 'polygon', indirizzo: WALLET }]))
+      .rejects.toThrow('piani_migliori: risposta non valida');
+    const strana = fintoWorker(() => Response.json({ piani: ['oro'] }));
+    await expect(strana.repo.pianiMigliori([{ chain: 'base', indirizzo: WALLET }])).rejects.toThrow('risposta non valida');
   });
 
   it('impostazioni: GET e PUT sulla chiave codificata', async () => {
@@ -127,7 +132,7 @@ describe('RepositoryHttp: richieste', () => {
     await w.repo.segnaLettura('https://p.test', ora);
     await expect(w.repo.carteDaAggiornare(200, ora)).resolves.toHaveLength(1);
     const dati = { nome: 'Carta', grader: 'PSA', voto: '10', certificato: '123', valoreDichiaratoMicro: null, metadati: { fonte: 'tokenURI' } };
-    await w.repo.aggiornaCarta(1, dati, ora);
+    await w.repo.aggiornaCarte([{ id: 1, dati }], ora);
     expect(w.chiamate.map((c) => [c.metodo, c.percorso, c.corpo])).toEqual([
       ['GET', '/cambi/ultimo', undefined],
       ['POST', '/cambi', { cambi: [{ giorno: '2026-12-13', eurPerUsd: 0.95, fonte: 'BCE' }] }],
@@ -167,6 +172,9 @@ describe('RepositoryHttp: lotti', () => {
     await w.repo.salvaIndirizzi([]);
     await w.repo.salvaCambi([]);
     await w.repo.salvaControlli([]);
+    await w.repo.aggiornaStati([]);
+    await w.repo.aggiornaCarte([], new Date());
+    await expect(w.repo.pianiMigliori([])).resolves.toEqual([]);
     expect(w.chiamate).toHaveLength(0);
   });
 
@@ -180,6 +188,29 @@ describe('RepositoryHttp: lotti', () => {
     expect(w.chiamate.length).toBe(2);
     expect(w.chiamate.every((c) => c.percorso === '/indirizzi' && c.byte <= 256_000)).toBe(true);
     expect(w.chiamate.reduce((s, c) => s + c.corpo.voci.length, 0)).toBe(500);
+  });
+
+  it('stati e piani di 1200 indirizzi: 3 chiamate ciascuno, piani concatenati nell\'ordine', async () => {
+    const w = fintoWorker((c) => c.percorso === '/piani'
+      ? Response.json({ piani: c.corpo.indirizzi.map((x: { indirizzo: string }) => (x.indirizzo.endsWith('0') ? 'pro' : null)) })
+      : Response.json({ aggiornati: c.corpo.stati.length }));
+    const indirizzi = Array.from({ length: 1200 }, (_, i) => ({ chain: 'polygon' as const, indirizzo: `0x${i.toString(16).padStart(40, '0')}` }));
+    await w.repo.aggiornaStati(indirizzi.map((x) => ({ ...stato, ...x })));
+    const piani = await w.repo.pianiMigliori(indirizzi);
+    expect(w.chiamate.map((c) => [c.percorso, (c.corpo.stati ?? c.corpo.indirizzi).length])).toEqual([
+      ['/stati', 500], ['/stati', 500], ['/stati', 200], ['/piani', 500], ['/piani', 500], ['/piani', 200],
+    ]);
+    expect(w.chiamate.every((c) => c.byte <= 256_000)).toBe(true);
+    expect(piani).toHaveLength(1200);
+    expect(piani.every((p, i) => p === (indirizzi[i]!.indirizzo.endsWith('0') ? 'pro' : null))).toBe(true);
+  });
+
+  it('carte a lotti da 100 con un solo istante', async () => {
+    const w = fintoWorker();
+    const dati = { nome: 'Carta', grader: null, voto: null, certificato: null, valoreDichiaratoMicro: null, metadati: { fonte: 'das' } };
+    await w.repo.aggiornaCarte(Array.from({ length: 250 }, (_, i) => ({ id: i + 1, dati })), new Date('2026-12-14T03:00:00Z'));
+    expect(w.chiamate.map((c) => [c.percorso, c.corpo.carte.length])).toEqual([['/carte', 100], ['/carte', 100], ['/carte', 50]]);
+    expect(w.chiamate[2]!.corpo.carte[49]).toEqual({ id: 250, dati, ora: '2026-12-14T03:00:00.000Z' });
   });
 
   it('controlli a lotti da 100, cambi da 1000', async () => {
@@ -270,7 +301,7 @@ describe('RepositoryHttp: errori e tentativi', () => {
 
   it('il messaggio dell\'API viene ripulito da indirizzi e URL', async () => {
     const w = fintoWorker(() => errore(400, 'input_non_valido', `Valore ${WALLET} su https://x.test/a`));
-    const e = (await w.repo.aggiornaStato(stato).catch((x: unknown) => x)) as Error;
+    const e = (await w.repo.aggiornaStati([stato]).catch((x: unknown) => x)) as Error;
     expect(e.message).not.toContain(WALLET);
     expect(e.message).not.toContain('x.test');
   });
