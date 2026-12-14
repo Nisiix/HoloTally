@@ -2,6 +2,8 @@
 
 Guida alla configurazione di ogni servizio. I passaggi si fanno sul sito del servizio e solo il titolare degli account può farli. Valori reali mai in questo file né nel repository (che è pubblico): vanno in `.env` (locale), nei segreti delle Edge Functions, nei segreti di GitHub Actions o nelle variabili dell'hosting. Nomi delle variabili: [CONFIGURAZIONE.md](CONFIGURAZIONE.md). Le interfacce dei servizi cambiano spesso: se un menu ha un altro nome, cerca la voce equivalente.
 
+Copia comoda da consultare, con l'elenco degli interventi manuali da spuntare: [HoloTally: interventi manuali e servizi esterni](https://claude.ai/artifact/7dVEH7sWSaX4RtgmVEz51C). Questo file resta la fonte da aggiornare.
+
 Ordine consigliato: Supabase → provider RPC → GitHub Actions → hosting → Google → Resend → VAPID → PSA → Stripe (alla fine della Fase 2).
 
 ## Supabase

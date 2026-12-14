@@ -9,7 +9,7 @@ Codice completo per le funzionalità F1–F8, con test. Prima dell'apertura al p
 - **Fase 0 · validazione dati:** i decodificatori sono provati solo su transazioni sintetiche; vanno confrontati con 3-5 wallet reali per piattaforma e gli indirizzi del registro vanno segnati come verificati.
 - **Parere legale** prima del lancio pubblico (pubblicità del gioco, privacy, termini).
 
-Cosa serve configurare a mano: [docs/SERVIZI-ESTERNI.md](docs/SERVIZI-ESTERNI.md).
+Cosa serve configurare a mano: [docs/SERVIZI-ESTERNI.md](docs/SERVIZI-ESTERNI.md) e la [checklist degli interventi manuali](https://claude.ai/artifact/7dVEH7sWSaX4RtgmVEz51C).
 
 ## Struttura
 
