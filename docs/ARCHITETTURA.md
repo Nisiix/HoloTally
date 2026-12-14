@@ -1,5 +1,7 @@
 # Architettura
 
+> **Migrazione in corso (14/12/2026):** il backend passa da Supabase a Cloudflare (Worker unico con API `/api`, database D1, accesso con Better Auth). La cartella `worker/` contiene la nuova versione; `supabase/` resta in uso finché la migrazione non è pubblicata. Decisioni in [DECISIONI.md](DECISIONI.md).
+
 L'indicizzatore è l'unica parte che interroga la blockchain; l'app legge solo il database, quindi resta veloce anche con molti wallet. Se una piattaforma cambia indirizzi, si aggiorna il registro e nient'altro.
 
 ## Cartelle
@@ -7,6 +9,8 @@ L'indicizzatore è l'unica parte che interroga la blockchain; l'app legge solo i
 | Cartella | Componente | Note |
 | --- | --- | --- |
 | `packages/core` | Dominio condiviso | Tipi, regole di calcolo, periodi dei limiti (fuso Europe/Rome), piani, firme, costo atteso, ritiro, CSV. Usato da tutte le altre parti |
+| `worker/migrations` | Database D1 (nuovo) | Schema SQLite, trigger dei piani, registro degli indirizzi, tabelle di Better Auth |
+| `worker/src/dati` | Accesso ai dati (nuovo) | Ogni funzione riceve l'utente autenticato e filtra per `utente`: sostituisce la RLS. Test di isolamento in `worker/test` |
 | `supabase/migrations` | Database | Schema, trigger dei piani, RLS e permessi per colonna, registro degli indirizzi |
 | `supabase/functions` | API e avvisi | `<nome>/index.ts` (Deno) + `<nome>/gestore.ts` (logica pura testata), `_shared/` comune. Dettagli in [API.md](API.md) |
 | `indexer` | Indicizzatore e lavori schedulati | Decodificatori per piattaforma, repository, lavori. Dettagli in [INDICIZZATORE.md](INDICIZZATORE.md) |

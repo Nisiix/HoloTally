@@ -6,7 +6,8 @@
   "workspaces": [
     "packages/*",
     "app",
-    "indexer"
+    "indexer",
+    "worker"
   ],
   "engines": {
     "node": ">=22.18"

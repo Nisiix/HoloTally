@@ -1,0 +1,17 @@
+{
+  "name": "@holotally/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Worker Cloudflare di HoloTally: app statica, API sotto /api e accesso ai dati su D1",
+  "scripts": {
+    "test": "cd .. && vitest run --project worker",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@holotally/core": "*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1"
+  }
+}
