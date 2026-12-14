@@ -1,0 +1,12 @@
+# Pagine dell'app senza HTML pre-generato: servono la shell 200.html con stato 200.
+# Formato compatibile con Cloudflare Pages e Netlify. Le pagine pre-generate (/, /guida,
+# /privacy, /termini, /piani) e i file statici sono serviti così come sono.
+/app /200.html 200
+/app/* /200.html 200
+/prova /200.html 200
+/accedi /200.html 200
+/certificato /200.html 200
+/carta/* /200.html 200
+/regole /200.html 200
+/ritiro /200.html 200
+/prezzi /200.html 200
