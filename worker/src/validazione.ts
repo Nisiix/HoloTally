@@ -1,5 +1,5 @@
 /**
- * Validazione lato server degli input dell'API. Si appoggia a quella delle Edge Functions
+ * Validazione lato server degli input dell'API. Si appoggia a quella dei gestori
  * (supabase/functions/_shared/validazione.ts); ogni errore diventa `input_non_valido`.
  */
 import { ErroreApi } from '../../supabase/functions/_shared/http.ts';

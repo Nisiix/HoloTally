@@ -1,4 +1,4 @@
-/** Tipi di dominio condivisi da app, Edge Functions e indicizzatore. */
+/** Tipi di dominio condivisi da app, Worker e indicizzatore. */
 
 export const CHAIN = ['solana', 'polygon', 'base'] as const;
 export type Chain = (typeof CHAIN)[number];

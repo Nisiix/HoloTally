@@ -1,6 +1,7 @@
 /** API interna dell'indicizzatore: token, validazione, limiti e scritture idempotenti su D1. */
 import { describe, expect, it } from 'vitest';
 import type { Movimento } from '@holotally/core';
+import { riduciDatiCarta } from '../../indexer/src/carte/metadati.ts';
 import { MAX_LOTTO } from '../src/rotte/indicizzatore.ts';
 import { attivaPro, rendiPro } from './d1.ts';
 import { EVM_1, SOL_1, SOL_2 } from './aiuti.ts';
@@ -199,5 +200,18 @@ describe('cambi, controlli, regole e carte', () => {
     const riga = await b.db.prepare('select nome, certificato, metadati from carte').first();
     expect(riga).toEqual({ nome: 'Pikachu', certificato: '12345678', metadati: '{"set":"Base"}' });
     expect((await corpo<{ carte: unknown[] }>(await chiama(b, 'POST', '/carte/da-aggiornare', { limite: 10, primaDi: '2026-01-01T00:00:00Z' }))).carte).toEqual([]);
+  });
+
+  it('carte: metadati oltre 20.000 caratteri rifiutati; gli stessi ridotti dall\'indicizzatore accettati', async () => {
+    const b = creaBanco();
+    await chiama(b, 'POST', '/movimenti', { movimenti: [MOV] });
+    const { carte } = await corpo<{ carte: { id: number }[] }>(
+      await chiama(b, 'POST', '/carte/da-aggiornare', { limite: 10, primaDi: '2026-01-01T00:00:00Z' }),
+    );
+    const attributi = Array.from({ length: 200 }, (_, i) => ({ trait_type: `Tratto ${i}`, value: 'z'.repeat(500) }));
+    const grezzi = { nome: 'N'.repeat(500), grader: null, voto: null, certificato: null, valoreDichiaratoMicro: null, metadati: { fonte: 'das', attributi } };
+    const voce = (dati: unknown) => ({ carte: [{ id: carte[0]!.id, dati, ora: '2026-12-03T00:00:00Z' }] });
+    expect((await chiama(b, 'POST', '/carte', voce(grezzi))).status).toBe(400);
+    expect(await corpo(await chiama(b, 'POST', '/carte', voce(riduciDatiCarta(grezzi))))).toEqual({ aggiornate: 1 });
   });
 });

@@ -1,4 +1,4 @@
-/** Primitive crittografiche con WebCrypto (disponibile in Deno e in Node). */
+/** Primitive crittografiche con WebCrypto (disponibile nel Worker e in Node). */
 
 const codificatore = new TextEncoder();
 

@@ -36,7 +36,7 @@ export function repoAvvisiALotti(repo: RepoAvvisi, ora: () => Date, lotto = LOTT
   return { ...repo, limitiAttivi: async () => lottoDiLimiti(await repo.limitiAttivi(), ora(), lotto) };
 }
 
-/** Esegue un giro di avvisi con il gestore delle Edge Functions (chiave di servizio interna). */
+/** Esegue un giro di avvisi con il gestore `avvisi` (chiave di servizio interna). */
 export async function eseguiAvvisi(env: Env, d: Dipendenze, log: Log): Promise<RiepilogoAvvisi> {
   const chiave = crypto.randomUUID();
   const gestore = creaGestoreAvvisi({

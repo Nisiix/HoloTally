@@ -1,9 +1,8 @@
 # API
 
-> **Migrazione a Cloudflare (14/12/2026):** la nuova API è il Worker `holotally` (`worker/`), descritto nella prima parte.
-> La seconda parte descrive le Edge Functions di Supabase, in uso finché la migrazione non è pubblicata: i loro gestori
-> (`supabase/functions/<nome>/gestore.ts`) sono riusati senza modifiche dal Worker, quindi formati, limiti ed errori
-> delle funzioni restano quelli descritti lì.
+L'API è il Worker Cloudflare `holotally` (`worker/`), descritto nella prima parte. La seconda parte descrive corpi,
+limiti ed errori delle funzioni, la cui logica sta nei gestori `supabase/functions/<nome>/gestore.ts` (nati come Edge
+Functions di Supabase e riusati senza modifiche dal Worker).
 
 # Parte 1 · Worker Cloudflare
 
@@ -109,7 +108,7 @@ testi del gestore `avvisi`. Ogni giorno alle 03:17 UTC un secondo Cron Trigger e
 
 ## API interna dell'indicizzatore (`/api/interno/indicizzatore`)
 
-Per l'indicizzatore su GitHub Actions, che implementerà `RepositoryIndicizzatore` (`indexer/src/repository/tipi.ts`)
+Per l'indicizzatore su GitHub Actions, che implementa `RepositoryIndicizzatore` (`indexer/src/repository/tipi.ts`)
 con chiamate HTTP. `Authorization: Bearer <INDICIZZATORE_TOKEN>` confrontato a tempo costante: assente o sbagliato
 `403 non_autenticato`; token non configurato sul Worker `503`. Corpi JSON con i nomi camelCase dei tipi di `tipi.ts`;
 ogni campo è validato (`400 input_non_valido` e nulla viene scritto). Lotti al massimo di 500 voci (cambi 1000,
@@ -122,8 +121,8 @@ controlli e carte 100); corpo massimo 1 MB per movimenti e carte, 256 kB per il 
 | `POST /movimenti` | `salvaMovimenti` | `{ movimenti: Movimento[] }` (con `cartaRif`, `controparte`) | `{ salvati }`; carte e passaggi nello stesso batch |
 | `POST /acquisti-pack` | `haAcquistiPack` | `{ wallet, piattaforma }` | `{ presenti }` |
 | `POST /stati/da-leggere` | `statiDaLeggere` | `{ ora, limite (1-500), chain: Chain[] }` | `{ stati: StatoIndirizzo[] }` |
-| `POST /stati` | `aggiornaStato` (a lotti) | `{ stati: StatoIndirizzo[] }` | `{ aggiornati }` (solo righe esistenti) |
-| `POST /piani` | `pianoMigliore` (a lotti) | `{ indirizzi: { chain, indirizzo }[] }` | `{ piani: ('pro' \| 'free' \| null)[] }` nello stesso ordine |
+| `POST /stati` | `aggiornaStati` | `{ stati: StatoIndirizzo[] }` | `{ aggiornati }` (solo righe esistenti) |
+| `POST /piani` | `pianiMigliori` | `{ indirizzi: { chain, indirizzo }[] }` | `{ piani: ('pro' \| 'free' \| null)[] }` nello stesso ordine |
 | `GET /impostazioni/:chiave` | `leggiImpostazione` | chiavi `indicizzatore_*` e `pro_attivo` | `{ valore }` (`null` se assente) |
 | `PUT /impostazioni/:chiave` | `scriviImpostazione` | `{ valore }`, solo chiavi `indicizzatore_*` | `{ ok }` |
 | `GET /cambi/ultimo` | `ultimoGiornoCambio` | | `{ giorno \| null }` |
@@ -135,28 +134,27 @@ controlli e carte 100); corpo massimo 1 MB per movimenti e carte, 256 kB per il 
 | `POST /regole` | `inserisciRegola` | `{ regola: NuovaRegola }` | `{ ok }` |
 | `POST /regole/lettura` | `segnaLettura` | `{ url, ora }` | `{ ok }` |
 | `POST /carte/da-aggiornare` | `carteDaAggiornare` | `{ limite (1-500), primaDi }` | `{ carte: CartaDaAggiornare[] }` |
-| `POST /carte` | `aggiornaCarta` (a lotti) | `{ carte: { id, dati: DatiCarta, ora }[] }` | `{ aggiornate }` |
+| `POST /carte` | `aggiornaCarte` | `{ carte: { id, dati: DatiCarta, ora }[] }` (`metadati` al massimo 20.000 caratteri) | `{ aggiornate }` |
 | `POST /avvisi` | (`chiamaAvvisi`) | `{}` | `{ limiti, avvisati, senzaConsenso, errori }` |
 
-Note per il client HTTP: rimandare in lotti da 500 (D1 accetta al massimo 100 parametri per istruzione, qui ogni lotto
+Note per il client HTTP: stati, piani e carte di un'esecuzione si inviano tutti insieme alla fine, non voce per voce
+(limite di 100.000 richieste al giorno del piano Free, vedi [INDICIZZATORE.md](INDICIZZATORE.md)); mandare in lotti da 500 (D1 accetta al massimo 100 parametri per istruzione, qui ogni lotto
 è un solo parametro JSON); su `5xx` o errore di rete ritentare (le scritture sono idempotenti), mai su `4xx`;
 `POST /avvisi` una sola volta.
 
-# Parte 2 · Edge Functions di Supabase (in dismissione)
+# Parte 2 · Funzioni (`/api/funzioni/<nome>`)
 
-URL di base: `https://<progetto>.supabase.co/functions/v1/<nome>` (in locale `http://127.0.0.1:54321/functions/v1/<nome>`).
-L'app le chiama con `supabase.functions.invoke(nome, { body })`, che aggiunge da sola le intestazioni `Authorization` e `apikey`.
+Percorsi relativi a `/api/funzioni/` (webhook Stripe: `/api/stripe-webhook`). L'app li chiama con `fetch` sulla stessa
+origine e il cookie di sessione.
 
 ## Regole comuni
 
 - **Formato:** richieste e risposte in JSON (`Content-Type: application/json`). Corpo massimo 10 kB, salvo dove indicato.
-- **CORS:** è consentita solo l'origine di `APP_URL`; sullo stack locale anche `http://localhost:*` e `http://127.0.0.1:*`.
-  Le richieste `OPTIONS` rispondono `204`.
+- **Stessa origine:** niente CORS; le scritture con un `Origin` diverso da `APP_URL` rispondono `403`.
 - **Autenticazione:**
-  - *utente*: `Authorization: Bearer <access token di Supabase Auth>`. Il gateway di Supabase verifica il JWT
-    (`verify_jwt = true`) e la funzione legge l'utente con `auth.getUser`.
-  - *anonima*: nessun token; limite per IP.
-  - *server*: `Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>`, confrontata a tempo costante.
+  - *utente*: cookie di sessione di Better Auth (parte 1, «Sessione»).
+  - *anonima*: nessuna sessione; limite per IP (HMAC).
+  - *server*: solo dal Worker stesso (Cron Trigger) o dall'indicizzatore con `INDICIZZATORE_TOKEN`.
   - *Stripe*: firma `Stripe-Signature`.
 - **Metodi:** un metodo non previsto risponde `405` con codice `input_non_valido`.
 - **Errori:** sempre `{ "errore": { "codice": "…", "messaggio": "…" } }`; `messaggio` è facoltativo, in italiano e
@@ -164,7 +162,7 @@ L'app le chiama con `supabase.functions.invoke(nome, { body })`, che aggiunge da
 
 | Codice | HTTP | Significato |
 | --- | --- | --- |
-| `non_autenticato` | 401 | Token assente o non valido |
+| `non_autenticato` | 401 | Sessione assente o non valida |
 | `input_non_valido` | 400 (405 per il metodo) | Parametri mancanti o non validi |
 | `limite_wallet` | 409 | Raggiunto il numero massimo di wallet del piano (Free 2, Pro 20) |
 | `firma_non_valida` | 400 | Firma del wallet o del webhook non valida |
@@ -244,7 +242,7 @@ Risposta `200`:
 
 ### `GET certificato?grader=PSA&numero=…` (anonima)
 
-Anche `POST` con `{ "grader": "PSA", "numero": "…" }`, comodo con `functions.invoke`.
+Sul Worker solo `POST` con `{ "grader": "PSA", "numero": "…" }`.
 
 - `grader`: per ora solo `PSA` (maiuscole o minuscole). `numero`: solo cifre, da 5 a 12.
 - Cerca le carte indicizzate con quel certificato e i dettagli dalla PSA Public API
@@ -292,7 +290,7 @@ Errori: `non_autenticato`, `non_trovato` (nessun cliente Stripe), `servizio_non_
 
 ### `POST stripe-webhook` (Stripe)
 
-Senza JWT (`verify_jwt = false`). Verifica di `Stripe-Signature`: HMAC-SHA256 di `${t}.${corpo}` con
+Senza sessione. Verifica di `Stripe-Signature`: HMAC-SHA256 di `${t}.${corpo}` con
 `STRIPE_WEBHOOK_SECRET`, confronto a tempo costante con ogni firma `v1`, tolleranza di 5 minuti sul timestamp.
 Corpo massimo 512 kB.
 
@@ -317,9 +315,10 @@ Eventi da attivare nella dashboard Stripe: `checkout.session.completed`, `custom
 
 ## Avvisi e notifiche
 
-### `POST avvisi` (server)
+### Avvisi (server)
 
-`Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>`; `verify_jwt = false` perché il controllo è interno.
+Non è una rotta pubblica: lo esegue il Worker con il Cron Trigger ogni 15 minuti e con
+`POST /api/interno/indicizzatore/avvisi` (parte 1, «Avvisi»).
 
 Per ogni limite attivo:
 
@@ -347,21 +346,6 @@ Contenuto delle notifiche push (letto dal service worker dell'app):
 { "titolo": "Limite di spesa raggiunto", "testo": "Hai raggiunto il limite di …", "url": "https://…/app/limiti", "tag": "limite-<id>" }
 ```
 
-Esecuzione pianificata consigliata (ogni 15 minuti, con le estensioni `pg_cron` e `pg_net` e la chiave nel Vault):
-
-```sql
-select cron.schedule('avvisi-limiti', '*/15 * * * *', $$
-  select net.http_post(
-    url := 'https://<progetto>.supabase.co/functions/v1/avvisi',
-    headers := jsonb_build_object(
-      'Content-Type', 'application/json',
-      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key')
-    ),
-    body := '{}'::jsonb
-  );
-$$);
-```
-
 ### `POST push-prova` (utente)
 
 Invia una notifica di prova a tutte le iscrizioni push dell'utente (non richiede `consenso_push`: la chiede l'utente).
@@ -374,30 +358,22 @@ Errori: `non_autenticato`, `non_trovato` (nessuna iscrizione), `troppe_richieste
 ### `POST account-elimina` (utente)
 
 Cancellazione completa: annulla subito l'eventuale abbonamento Stripe (`DELETE /v1/subscriptions/<id>`; un 404 è
-considerato già annullato), poi elimina l'utente con `auth.admin.deleteUser`. Le tabelle degli utenti hanno
+considerato già annullato), poi elimina l'utente da D1. Le tabelle degli utenti, sessioni comprese, hanno
 `ON DELETE CASCADE`. Se l'annullamento su Stripe fallisce, l'account **non** viene eliminato (risposta `500`) per
 non lasciare un abbonamento che continua ad addebitare.
 
 Risposta `200`: `{ "ok": true }`. Errori: `non_autenticato`, `servizio_non_configurato` (abbonamento attivo ma
 Stripe non configurato), `errore_interno`.
 
-L'esportazione dei dati è la funzione del database `esporta_dati()` (RPC, utente autenticato).
+L'esportazione dei dati è `GET /api/dati/esportazione` (parte 1, «Dati»).
 
-## Variabili d'ambiente delle funzioni
+## Variabili e struttura del codice
 
-`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (fornite da Supabase), `APP_URL`, `LIMITI_RICHIESTE_SALE`,
-`SOLANA_RPC_URL`, `POLYGON_RPC_URL`, `BASE_RPC_URL`, `PSA_API_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
-`STRIPE_PRICE_MENSILE`, `STRIPE_PRICE_ANNUALE`, `RESEND_API_KEY`, `EMAIL_MITTENTE`, `VAPID_PUBLIC_KEY`,
-`VAPID_PRIVATE_KEY` (formato base64url di web-push), `VAPID_SUBJECT` (`mailto:…` o URL). Significato: `docs/CONFIGURAZIONE.md`.
+Variabili e segreti del Worker: [CONFIGURAZIONE.md](CONFIGURAZIONE.md#worker-cloudflare).
 
-## Struttura del codice
-
-- `supabase/functions/<nome>/index.ts`: avvio (`Deno.serve`), variabili d'ambiente, client e servizi.
-- `supabase/functions/<nome>/gestore.ts`: logica con dipendenze iniettate, senza `npm:`/`jsr:` né globali Deno;
-  testata con Vitest in Node (`gestore.test.ts`).
+- `supabase/functions/<nome>/gestore.ts`: logica con dipendenze iniettate (repository, fetch, orologio), testata con
+  Vitest in Node (`gestore.test.ts`); il Worker la collega in `worker/src/rotte/funzioni.ts` con il repository su D1.
 - `supabase/functions/_shared/`: risposte ed errori (`http.ts`), CORS, autenticazione, validazione, log, timeout,
-  limite delle richieste, Stripe, email, push e repository sul database (`repository.ts`, solo per gli index).
-- `supabase/functions/deno.json`: import map (`@holotally/core` → `packages/core/src`).
+  limite delle richieste, Stripe, email, push.
 
-Comandi: `npx vitest run --project supabase` (test), `npx tsc -p supabase/functions/tsconfig.json` (tipi dei gestori in
-Node), `cd supabase/functions && deno check --config deno.json */index.ts` (tipi in Deno), `deno lint --config deno.json`.
+Comandi: `npx vitest run --project supabase` (test dei gestori), `npx tsc -p supabase/functions/tsconfig.json` (tipi).

@@ -1,4 +1,4 @@
-/** Utilità condivise dai test dei gestori (non importate dagli index.ts). */
+/** Utilità condivise dai test dei gestori (non importate dal Worker). */
 import type { VerificaToken } from './auth.ts';
 import { LOG_MUTO } from './log.ts';
 import type { ContatoreRichieste } from './limite-richieste.ts';

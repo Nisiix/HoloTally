@@ -1,7 +1,7 @@
 /**
  * Operazioni dell'indicizzatore (GitHub Actions) su D1, esposte da /api/interno/indicizzatore.
- * Stesso comportamento di indexer/src/repository/supabase.ts: scritture idempotenti sulle chiavi
- * univoche dello schema. Le scritture a lotti passano un solo parametro JSON letto con json_each
+ * Contratto di RepositoryIndicizzatore (indexer/src/repository/tipi.ts): scritture idempotenti sulle
+ * chiavi univoche dello schema. Le scritture a lotti passano un solo parametro JSON letto con json_each
  * (D1 accetta al massimo 100 parametri per istruzione) e vanno in un unico batch atomico.
  */
 import type { Chain, IndirizzoPiattaforma, Movimento, Piano, Piattaforma } from '@holotally/core';
@@ -157,7 +157,7 @@ export async function statiDaLeggere(db: D1Database, ora: Date, limite: number, 
   }));
 }
 
-/** Aggiorna gli stati indicati (solo righe esistenti, come l'update di Supabase). Restituisce quanti. */
+/** Aggiorna gli stati indicati (solo righe esistenti). Restituisce quanti. */
 export async function aggiornaStati(db: D1Database, stati: readonly StatoIndirizzo[]): Promise<number> {
   if (stati.length === 0) return 0;
   const righe = stati.map((s) => ({

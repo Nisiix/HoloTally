@@ -6,7 +6,7 @@ import { ErroreApi, STATO_HTTP } from '../../supabase/functions/_shared/http.ts'
 import type { Log } from '../../supabase/functions/_shared/log.ts';
 import { ErroreDati, type CodiceErroreDati } from './dati/errori.ts';
 
-/** Stato HTTP di ogni codice d'errore: quelli delle Edge Functions più quelli nati dal database. */
+/** Stato HTTP di ogni codice d'errore: quelli dei gestori più quelli nati dal database. */
 export const STATO_ERRORE: Readonly<Record<string, number>> = {
   ...STATO_HTTP,
   numero_limiti: 409,

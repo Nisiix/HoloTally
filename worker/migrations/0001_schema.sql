@@ -1,5 +1,5 @@
 -- HoloTally · schema su Cloudflare D1 (SQLite)
--- Porta fedele delle migrazioni Postgres in supabase/migrations, con le tabelle di Better Auth.
+-- Porta fedele delle migrazioni Postgres di Supabase (rimosse dal repository, restano nella storia di git), con le tabelle di Better Auth.
 --
 -- Convenzioni del porting:
 -- - enum Postgres → TEXT con CHECK sui valori ammessi;

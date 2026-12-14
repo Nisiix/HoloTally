@@ -1,5 +1,5 @@
 /**
- * POST avvisi (solo server: Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>)
+ * POST avvisi (solo server: Authorization: Bearer <chiave di servizio interna del Worker>)
  * Per ogni limite attivo calcola la spesa del periodo e, se va avvisato, invia l'avviso sul canale scelto
  * solo con il consenso dell'utente; poi aggiorna ultimo_avviso. Pensata per un job pianificato.
  */

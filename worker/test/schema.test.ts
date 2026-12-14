@@ -1,5 +1,5 @@
 /**
- * Schema e trigger su D1: porta dei test di supabase/test/db.test.ts che riguardano il database,
+ * Schema e trigger su D1 (worker/migrations, unica fonte dello schema): vincoli, trigger e viste,
  * più i controlli propri di SQLite (formato degli istanti, tabelle di Better Auth, cascata).
  */
 import { beforeEach, describe, expect, it } from 'vitest';

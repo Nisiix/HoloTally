@@ -1,4 +1,4 @@
-/** Utente dal JWT di Supabase e controllo della chiave service role per le chiamate tra server. */
+/** Verifica dell'utente (iniettata: sul Worker dalla sessione di Better Auth) e controllo della chiave di servizio per le chiamate tra server. */
 import { ErroreApi } from './http.ts';
 import { ugualiTempoCostante } from './cripto.ts';
 

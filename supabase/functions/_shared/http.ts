@@ -1,4 +1,4 @@
-/** Risposte JSON ed errori uniformi `{ errore: { codice, messaggio? } }` per tutte le Edge Functions. */
+/** Risposte JSON ed errori uniformi `{ errore: { codice, messaggio? } }` per tutte le API (gestori riusati dal Worker). */
 import { intestazioniCors, type ConfigCors } from './cors.ts';
 import type { Log } from './log.ts';
 

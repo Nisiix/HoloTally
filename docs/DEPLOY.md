@@ -1,42 +1,92 @@
 # Pubblicazione
 
-## Database
+Tutto gira su Cloudflare, piano Workers gratuito: un solo Worker `holotally` serve il sito statico (`app/dist`) e
+l'API `/api`, con il database D1 `holotally`. L'indicizzatore resta su GitHub Actions e scrive attraverso
+`/api/interno/indicizzatore`. Indirizzo: `https://holotally.<sottodominio>.workers.dev`, dove `<sottodominio>` è
+quello dell'account Cloudflare (si legge in Workers & Pages → panoramica, o nel log del primo deploy).
 
-Le migrazioni sono in `supabase/migrations`, con il nome uguale alla versione registrata sul progetto (`supabase_migrations.schema_migrations`). Al 14/12/2026 sono tutte applicate al progetto `mbkumhnrkfhezxmpydfu`.
+## Workflow `.github/workflows/cloudflare.yml`
 
-Nuova migrazione: crea il file con `supabase migration new <nome>`, aggiungi i test in `supabase/test/db.test.ts`, esegui `npm test`, poi pubblica con il workflow **Supabase** (`migrazioni`) oppure `supabase db push`.
+A ogni push su `main` (o a mano: Actions → Cloudflare → Run workflow):
 
-## Edge Functions
+1. `npm ci`, intera suite (`npm test`), build dell'app alla radice (senza `BASE_PATH`) con `VITE_SITE_URL` e
+   `VITE_VAPID_PUBLIC_KEY` dalle variabili del repository;
+2. `npx wrangler d1 migrations apply holotally --remote --config worker/wrangler.jsonc` (solo le migrazioni nuove);
+3. `npx wrangler deploy --config worker/wrangler.jsonc` con `--var NOME:valore` per ogni variabile non segreta
+   compilata su GitHub (`APP_URL`, `EMAIL_MITTENTE`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`, `STRIPE_PRICE_MENSILE`,
+   `STRIPE_PRICE_ANNUALE`). `worker/wrangler.jsonc` resta con valori vuoti, perché il repository è pubblico.
 
-Workflow GitHub **Supabase** (Actions → Supabase → Run workflow → `funzioni`), che esegue `supabase functions deploy --use-api` con `supabase/config.toml` (impostazione `verify_jwt` e mappa degli import per funzione). Le funzioni importano codice da `packages/core` e `indexer/src`: la prima pubblicazione va controllata nei log (se il bundler non include i file fuori da `supabase/`, serve spostarli o copiarli in `supabase/functions/_shared`).
+Senza il segreto `CLOUDFLARE_API_TOKEN` i passi 2 e 3 vengono saltati con l'avviso «Pubblicazione saltata» e il
+lavoro resta verde. Il workflow `ci.yml` esegue test, tipi e build anche sulle pull request.
 
-Prima della pubblicazione imposta i segreti (CONFIGURAZIONE.md → Edge Functions).
+## Prima pubblicazione
+
+1. **Cloudflare:** token API e Account ID ([SERVIZI-ESTERNI.md](SERVIZI-ESTERNI.md#cloudflare)). Il database D1
+   `holotally` esiste già (id in `worker/wrangler.jsonc`).
+2. **GitHub** → Settings → Secrets and variables → Actions: segreti `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+3. **Segreti del Worker** (almeno `BETTER_AUTH_SECRET`, `LIMITI_RICHIESTE_SALE`, `INDICIZZATORE_TOKEN`, poi
+   `RESEND_API_KEY` e gli altri di [CONFIGURAZIONE.md](CONFIGURAZIONE.md#worker-cloudflare)):
+
+   ```bash
+   npx wrangler login
+   npx wrangler secret put BETTER_AUTH_SECRET --config worker/wrangler.jsonc   # incolla il valore quando richiesto
+   ```
+
+   In alternativa: dashboard → Workers & Pages → `holotally` → Settings → Variables and Secrets → Add → tipo
+   **Secret**. Prima del primo deploy il Worker non esiste: `wrangler secret put` lo crea, oppure si fa prima il deploy.
+4. Push su `main` (o Run workflow). Alla fine il log di `wrangler deploy` mostra l'URL `https://holotally.<sottodominio>.workers.dev`.
+5. Variabile `APP_URL` = quell'URL (senza barra finale) e, se servono, `EMAIL_MITTENTE`, `VAPID_PUBLIC_KEY`,
+   `VAPID_SUBJECT`; poi Run workflow di nuovo. Senza `APP_URL` l'accesso risponde `servizio_non_configurato`.
+6. Fuori da Cloudflare: redirect URI di Google `<APP_URL>/api/auth/callback/google`; webhook Stripe
+   `<APP_URL>/api/stripe-webhook`.
+7. **Indicizzatore:** variabile `HOLOTALLY_API_URL` = `APP_URL`, segreti `INDICIZZATORE_TOKEN` (uguale a quello del
+   Worker) e `*_RPC_URL`, infine variabile `INDICIZZATORE_ATTIVO` = `true`.
+
+## Database D1
+
+Lo schema è in `worker/migrations/` (SQLite, numerate `0001_…`); unica fonte dello schema. Nuova migrazione:
+`npx wrangler d1 migrations create holotally <nome> --config worker/wrangler.jsonc`, test in `worker/test/schema.test.ts`
+(D1 simulato con `node:sqlite`), `npm test`, push: il workflow la applica prima del deploy. Le migrazioni non si
+annullano da sole: una correzione è una migrazione nuova. Consultazione:
+`npx wrangler d1 execute holotally --remote --command "select count(*) from movimenti" --config worker/wrangler.jsonc`.
+Copia di sicurezza: D1 Time Travel (`npx wrangler d1 time-travel info holotally`, ripristino fino a 30 giorni prima).
+
+## Cron Trigger
+
+Definiti in `worker/wrangler.jsonc` e pubblicati con il deploy: avvisi dei limiti ogni 15 minuti (`*/15 * * * *`),
+pulizia dei nonce alle 03:17 UTC. Si vedono in dashboard → `holotally` → Settings → Trigger events.
 
 ## Indicizzatore
 
-Workflow GitHub **Indicizzatore** (`.github/workflows/indicizzatore.yml`): `indicizza` ogni 5 minuti, `cambi`, `controllo`, `carte`, `regole` una volta al giorno. Resta spento finché la variabile `INDICIZZATORE_ATTIVO` non vale `true`. Avvio a mano: Actions → Indicizzatore → Run workflow.
+Workflow **Indicizzatore** (`.github/workflows/indicizzatore.yml`): `indicizza` ogni 5 minuti, `cambi`, `controllo`,
+`carte`, `regole` una volta al giorno. Spento finché `INDICIZZATORE_ATTIVO` non vale `true`. Avvio a mano: Actions →
+Indicizzatore → Run workflow. Richieste al Worker: [INDICIZZATORE.md](INDICIZZATORE.md#richieste-al-giorno-piano-workers-free-100000).
 
-## App
+## Ritorno a una versione precedente
 
-**GitHub Pages** (scelta di Nisiix, 14/12/2026): https://nisiix.github.io/HoloTally/
+```bash
+npx wrangler deployments list --config worker/wrangler.jsonc   # versioni pubblicate
+npx wrangler rollback --config worker/wrangler.jsonc            # torna alla precedente (o: rollback <id-versione>)
+```
 
-- Workflow `.github/workflows/pages.yml`: a ogni push su `main` (o a mano: Actions → GitHub Pages → Run workflow) esegue l'intera suite, la build con `BASE_PATH=/HoloTally/` e pubblica `app/dist`.
-- Valori usati nella build: URL e chiave publishable del progetto Supabase (pubblici) scritti come predefiniti nel workflow; le variabili del repository `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VITE_SITE_URL` li sostituiscono.
-- Repository → Settings → Pages → Source: **GitHub Actions** (una sola volta).
-- Le rotte senza HTML pre-generato (`/app/...`, `/accedi`, `/prova`…) sono servite da `404.html`, copia della pagina dell'app: funzionano, ma la prima risposta ha codice HTTP 404 (limite di GitHub Pages, ininfluente per gli utenti).
-- GitHub Pages non legge `_headers`: niente CSP né HSTS impostati da noi (HTTPS resta forzato da GitHub). Per gli header di sicurezza serve un hosting che li supporti.
-- Crawler: `robots.txt` è letto solo alla radice del dominio, quindi in una sottocartella non ha effetto; `sitemap.xml` e i link canonici usano `VITE_SITE_URL`.
+Oppure dashboard → `holotally` → Deployments → Rollback. Il rollback riguarda codice e file statici, non il database
+né i segreti: se la versione nuova ha applicato una migrazione, la versione precedente deve funzionare con lo schema
+nuovo (le migrazioni aggiungono, non tolgono). Il push successivo su `main` ripubblica.
 
-**Alternativa con dominio proprio:** Cloudflare Pages o Netlify collegati al repository (build `npm run build`, output `app/dist`, `NODE_VERSION=22`, variabili `VITE_*`, `BASE_PATH` non impostato). `app/public/_redirects` serve `200.html` per le pagine senza HTML pre-generato con codice 200; `app/public/_headers` imposta gli header di sicurezza (CSP, HSTS).
+## Dominio proprio (facoltativo)
 
-Cambiando indirizzo pubblico aggiorna anche: `APP_URL` nei segreti delle Edge Functions, Site URL e Redirect URLs in Supabase Auth, le origini autorizzate di Google.
+Dashboard → `holotally` → Settings → Domains & Routes → Add → Custom domain (il dominio deve essere su Cloudflare).
+Poi aggiornare `APP_URL` (e `HOLOTALLY_API_URL`), le origini e il redirect URI di Google e il webhook Stripe.
 
 ## App mobile (dopo la PWA)
 
-`npm run build`, poi in `app/`: `npx cap add android` / `npx cap add ios`, `npx cap sync`. Le cartelle native sono ignorate da git finché non si decide di pubblicare sugli store (servono account Google Play e Apple Developer e la verifica su Sign in with Apple).
+`npm run build`, poi in `app/`: `npx cap add android` / `npx cap add ios`, `npx cap sync`. Le cartelle native sono
+ignorate da git finché non si decide di pubblicare sugli store (servono account Google Play e Apple Developer e la
+verifica su Sign in with Apple).
 
 ## Prima del lancio pubblico
 
 1. Fase 0 completata: registro con `verificato = true`, fixture reali al posto di quelle sintetiche.
 2. Parere legale ricevuto; privacy e termini revisionati.
-3. Supabase su piano a pagamento (i progetti gratuiti si sospendono).
+3. Controllo dei limiti del piano Workers Free (richieste al giorno, CPU) nella dashboard; Workers Paid (5 $/mese) se
+   servono.

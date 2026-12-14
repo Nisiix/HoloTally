@@ -18,15 +18,15 @@ HoloTally: piattaforma di sola lettura sul mercato dei pack digitali (Collector 
 - Test prima del codice; dopo ogni modifica esegui **l'intera suite**. Ogni decodificatore ha fixture di transazioni reali salvate e un test di non duplicazione.
 - Documentazione aggiornata nello stesso commit. Nuovo servizio esterno: aggiorna `docs/SERVIZI-ESTERNI.md` e `docs/CONFIGURAZIONE.md`.
 - Commit piccoli su `main`, formato `tipo: descrizione` (feat, fix, refactor, test, docs, chore, style, perf). Mai push senza richiesta. Mai segreti nei commit.
-- Sicurezza: validazione degli input lato server, RLS su ogni tabella degli utenti, segreti in `.env`, nessun indirizzo o email nei log, errori all'utente senza dettagli interni.
+- Sicurezza: validazione degli input lato server, isolamento per utente in `worker/src/dati` (ogni funzione filtra per l'utente autenticato, con test di isolamento; il browser non accede mai a D1), segreti in `.env` o nei segreti del Worker, nessun indirizzo o email nei log, errori all'utente senza dettagli interni.
 - Interfaccia: design system Registro chiaro (`docs/DESIGN.md`, `design/`), Material Design 3, tema chiaro/scuro, WCAG 2.2 AA, stati di caricamento, vuoto, errore e successo, sezione Guida raggiungibile da ogni pagina.
 
 ## Comandi
 
 - Installazione: `npm install` (Node 22.18+, TypeScript eseguito senza build: import con estensione `.ts`, solo sintassi cancellabile).
-- Intera suite: `npm test` · una parte: `npx vitest run --project <core|supabase|indexer|app>`.
-- Tipi: `npm run typecheck`, `npx tsc -p packages/core/tsconfig.json`, `npx tsc -p supabase/functions/tsconfig.json`, `cd supabase/functions && deno check --config deno.json */index.ts`.
+- Intera suite: `npm test` · una parte: `npx vitest run --project <core|supabase|indexer|app|worker>`.
+- Tipi: `npm run typecheck`, `npx tsc -p packages/core/tsconfig.json`, `npx tsc -p supabase/functions/tsconfig.json`, `npx tsc -p worker/tsconfig.json`.
 - App: `npm run dev`, `npm run build`, e2e `npm run e2e -w app`.
 - Indicizzatore: `node indexer/src/main.ts <indicizza|cambi|controllo|carte|regole>`.
-- Database: le migrazioni in `supabase/migrations` si testano con PGlite (`supabase/test`); il nome di ogni file deve avere la versione registrata sul progetto Supabase.
+- Database: migrazioni D1 in `worker/migrations`, testate con `node:sqlite` (`worker/test`), applicate dal workflow `cloudflare.yml`. Worker in locale: `npx wrangler dev --config worker/wrangler.jsonc`.
 - Calcoli solo in `packages/core`, usati da app, funzioni e indicizzatore.

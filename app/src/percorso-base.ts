@@ -1,5 +1,5 @@
 /**
- * Percorso in cui è pubblicata l'app: `/` su un dominio proprio, `/HoloTally/` su GitHub Pages.
+ * Percorso in cui è pubblicata l'app: `/` sul Worker; una sottocartella (es. `/HoloTally/`) solo con BASE_PATH.
  * Accetta il valore di BASE_PATH con o senza barre e restituisce sempre `/…/`.
  */
 export function percorsoBase(valore: string | undefined): string {

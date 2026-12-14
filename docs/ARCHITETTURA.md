@@ -1,6 +1,6 @@
 # Architettura
 
-> **Migrazione in corso (14/12/2026):** il backend passa da Supabase a Cloudflare (Worker unico con API `/api`, database D1, accesso con Better Auth). La cartella `worker/` contiene la nuova versione; `supabase/` resta in uso finché la migrazione non è pubblicata. Decisioni in [DECISIONI.md](DECISIONI.md).
+Tutto gira su Cloudflare (piano Workers gratuito): un solo Worker `holotally` serve il sito statico e l'API `/api` sullo stesso dominio, con il database D1. L'indicizzatore gira su GitHub Actions e scrive attraverso l'API interna del Worker. Decisioni in [DECISIONI.md](DECISIONI.md).
 
 L'indicizzatore è l'unica parte che interroga la blockchain; l'app legge solo il database, quindi resta veloce anche con molti wallet. Se una piattaforma cambia indirizzi, si aggiorna il registro e nient'altro.
 
@@ -9,14 +9,13 @@ L'indicizzatore è l'unica parte che interroga la blockchain; l'app legge solo i
 | Cartella | Componente | Note |
 | --- | --- | --- |
 | `packages/core` | Dominio condiviso | Tipi, regole di calcolo, periodi dei limiti (fuso Europe/Rome), piani, firme, costo atteso, ritiro, CSV. Usato da tutte le altre parti |
-| `worker/migrations` | Database D1 (nuovo) | Schema SQLite, trigger dei piani, registro degli indirizzi, tabelle di Better Auth |
-| `worker/src/dati` | Accesso ai dati (nuovo) | Ogni funzione riceve l'utente autenticato e filtra per `utente`: sostituisce la RLS. Test di isolamento in `worker/test` |
-| `worker/src` | Worker HTTP (nuovo) | Sito statico e API `/api` sullo stesso dominio: accesso Better Auth (`auth/`), rotte (`rotte/`: dati, funzioni con i gestori di `supabase/functions`, API interna dell'indicizzatore), push, avvisi a lotti (Cron Trigger). Guida in [worker/README.md](../worker/README.md), rotte in [API.md](API.md) |
-| `supabase/migrations` | Database | Schema, trigger dei piani, RLS e permessi per colonna, registro degli indirizzi |
-| `supabase/functions` | API e avvisi | `<nome>/index.ts` (Deno) + `<nome>/gestore.ts` (logica pura testata), `_shared/` comune. Dettagli in [API.md](API.md) |
-| `indexer` | Indicizzatore e lavori schedulati | Decodificatori per piattaforma, repository, lavori. Dettagli in [INDICIZZATORE.md](INDICIZZATORE.md) |
+| `worker/migrations` | Database D1 | Unica fonte dello schema: tabelle SQLite, trigger dei piani, registro degli indirizzi, tabelle di Better Auth |
+| `worker/src/dati` | Accesso ai dati | Ogni funzione riceve l'utente autenticato e filtra per `utente`: sostituisce la RLS. Test di isolamento in `worker/test` |
+| `worker/src` | Worker HTTP | Sito statico e API `/api`: accesso Better Auth (`auth/`), rotte (`rotte/`: dati, funzioni, API interna dell'indicizzatore), push, avvisi a lotti (Cron Trigger). Guida in [worker/README.md](../worker/README.md), rotte in [API.md](API.md) |
+| `supabase/functions` | Gestori delle funzioni | `<nome>/gestore.ts` (logica pura con dipendenze iniettate, nata per le Edge Functions) e `_shared/` comune, riusati dal Worker in `worker/src/rotte/funzioni.ts` |
+| `indexer` | Indicizzatore e lavori schedulati | Decodificatori per piattaforma, repository HTTP verso il Worker, lavori. Dettagli in [INDICIZZATORE.md](INDICIZZATORE.md) |
 | `app` | App | Pagine pubbliche pre-generate, area `/app` riservata, Guida. Dettagli in `app/README.md` |
-| `.github/workflows` | Automazioni | CI, indicizzatore schedulato, pubblicazione su Supabase |
+| `.github/workflows` | Automazioni | CI (`ci.yml`), pubblicazione su Cloudflare (`cloudflare.yml`), indicizzatore schedulato (`indicizzatore.yml`) |
 
 ## Componenti
 
@@ -25,21 +24,22 @@ flowchart TD
   BC[Blockchain<br/>Solana, Polygon, Base] --> IDX
   API[API pubbliche<br/>PSA, Phygitals, DefiLlama] --> IDX
   PG[Pagine delle piattaforme<br/>regole e tariffe di ritiro] --> LR
-  IDX[Indicizzatore<br/>worker schedulato, riparte dall'ultimo blocco letto<br/>registro degli indirizzi con date] --> DB
-  LR[Lettore regole<br/>salva le pagine, versione nuova se cambiano] --> DB
-  DB[(Supabase Postgres<br/>movimenti, carte, wallet, limiti, regole<br/>sicurezza a livello di riga)] --> FN
-  FN[API e avvisi<br/>Supabase Edge Functions<br/>riepiloghi, limiti, email e push] <--> APP
+  IDX[Indicizzatore su GitHub Actions<br/>riparte dall'ultimo blocco letto<br/>registro degli indirizzi con date] -->|API interna, a lotti| W
+  LR[Lettore regole<br/>salva le pagine, versione nuova se cambiano] -->|API interna| W
+  W[Worker Cloudflare holotally<br/>sito statico + API /api<br/>Better Auth, avvisi con Cron Trigger] <--> DB
+  DB[(D1<br/>movimenti, carte, wallet, limiti, regole)]
+  W <-->|stessa origine, cookie di sessione| APP
   APP[App Vue 3 + Ionic + Capacitor<br/>web, PWA, mobile<br/>sezione Guida]
 ```
 
 | Componente | Responsabilità | Dove gira |
 | --- | --- | --- |
-| Indicizzatore | Legge i movimenti per indirizzo, li decodifica (acquisto, buyback, vendita, trasferimento, ritiro) e li scrive normalizzati. Riparte dall'ultimo blocco letto per ogni wallet | Worker TypeScript schedulato (GitHub Actions o piccolo server) |
-| Registro indirizzi | Wallet e contratti delle piattaforme con ruolo e date di validità | Tabella `indirizzi_piattaforma` |
-| Lettore regole | Salva ogni giorno le pagine pubbliche dei pack e le tariffe di ritiro; nuova versione solo se l'hash cambia | Worker schedulato |
-| Controllo giornaliero | Confronta i totali per piattaforma con quelli di DefiLlama; allarme se lo scarto supera una soglia | Worker schedulato |
-| API e avvisi | Riepiloghi, verifica delle firme dei wallet, limiti, invio di email e notifiche push, webhook Stripe | Supabase Edge Functions |
-| App | Interfaccia web, PWA e mobile; legge solo tramite API e Supabase con RLS | Vue 3 + Ionic + Capacitor |
+| Indicizzatore | Legge i movimenti per indirizzo, li decodifica (acquisto, buyback, vendita, trasferimento, ritiro) e li scrive normalizzati attraverso l'API interna del Worker. Riparte dall'ultimo blocco letto per ogni wallet | GitHub Actions, ogni 5 minuti |
+| Registro indirizzi | Wallet e contratti delle piattaforme con ruolo e date di validità | Tabella `indirizzi_piattaforma` di D1 |
+| Lettore regole | Salva ogni giorno le pagine pubbliche dei pack e le tariffe di ritiro; nuova versione solo se l'hash cambia | GitHub Actions, una volta al giorno |
+| Controllo giornaliero | Confronta i totali per piattaforma con quelli di DefiLlama; allarme se lo scarto supera una soglia | GitHub Actions, una volta al giorno |
+| API e avvisi | Accesso, dati dell'utente, verifica delle firme dei wallet, limiti, invio di email e notifiche push, webhook Stripe | Worker Cloudflare (Cron Trigger per gli avvisi) |
+| App | Interfaccia web, PWA e mobile; legge solo tramite l'API del Worker, mai il database | File statici serviti dal Worker; Capacitor per il mobile |
 
 ## Modello dati
 
@@ -55,7 +55,7 @@ flowchart TD
 | `abbonamenti` | Utente, piano, stato, scadenza, cliente Stripe | Aggiornata dai webhook Stripe |
 | `stato_indicizzatore` | Wallet, chain, ultimo blocco o firma letta | Per le letture incrementali |
 
-Le tabelle degli utenti hanno la sicurezza a livello di riga: ogni utente legge solo i propri wallet, limiti, abbonamenti e i movimenti dei wallet collegati. `movimenti` e `carte` sono dati pubblici condivisi tra utenti che seguono lo stesso indirizzo.
+D1 non ha la sicurezza a livello di riga: la applica `worker/src/dati`, dove ogni funzione riceve l'utente autenticato e filtra per lui. Ogni utente legge solo i propri wallet, limiti, abbonamenti e i movimenti dei wallet collegati (test di isolamento in `worker/test/isolamento.test.ts`). `movimenti` e `carte` sono dati pubblici condivisi tra utenti che seguono lo stesso indirizzo.
 
 ## Flussi principali
 
@@ -66,6 +66,6 @@ Le tabelle degli utenti hanno la sicurezza a livello di riga: ogni utente legge 
 
 ## Design pattern
 
-- **Repository** per l'accesso ai dati, così i decodificatori non dipendono da Supabase.
+- **Repository** per l'accesso ai dati: i decodificatori non conoscono il database, i gestori delle funzioni vedono solo interfacce (implementate su D1 in `worker/src/dati/repository.ts`), l'indicizzatore scrive tramite HTTP.
 - **Strategy** per i decodificatori: uno per piattaforma e chain, stessa interfaccia, scelto dal registro degli indirizzi.
 - **Idempotenza** sulle scritture dei movimenti (chiave transazione + indice evento).

@@ -19,7 +19,7 @@ export interface DipendenzeAccountElimina {
   autentica: VerificaToken;
   repo: RepoAbbonamenti;
   stripe: ClientStripe | null;
-  /** auth.admin.deleteUser con la chiave service role. */
+  /** Eliminazione dell'utente dal database (sul Worker: D1, a cascata). */
   eliminaUtente: (id: string) => Promise<void>;
 }
 

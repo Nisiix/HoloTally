@@ -1,4 +1,4 @@
-/** Repository dei gestori delle API su D1: stesse interfacce di supabase/functions/_shared/repository.ts. */
+/** Repository dei gestori delle API su D1: interfacce dichiarate in supabase/functions/<nome>/gestore.ts. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   aggiungiWalletSolaLettura,

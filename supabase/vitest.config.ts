@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
+// Gestori delle API e moduli condivisi riusati dal Worker (worker/src/rotte/funzioni.ts).
 export default defineConfig({
-  test: { name: 'supabase', include: ['test/**/*.test.ts', 'functions/**/*.test.ts'], testTimeout: 30_000 },
+  test: { name: 'supabase', include: ['functions/**/*.test.ts'] },
 });

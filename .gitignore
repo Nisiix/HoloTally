@@ -15,10 +15,6 @@ coverage/
 .dev.vars*
 .wrangler/
 
-# Supabase locale
-supabase/.branches/
-supabase/.temp/
-
 # Test end-to-end
 test-results/
 playwright-report/

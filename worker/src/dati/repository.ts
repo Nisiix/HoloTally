@@ -1,7 +1,6 @@
 /**
- * Repository su D1 per i gestori delle API (oggi in supabase/functions/<nome>/gestore.ts).
- * Stessi nomi e stesse interfacce di supabase/functions/_shared/repository.ts, con D1 al posto
- * del client Supabase: i gestori si potranno riusare senza modifiche. Accesso da server, senza utente
+ * Repository su D1 per i gestori delle API (supabase/functions/<nome>/gestore.ts): implementa le
+ * interfacce dichiarate dai gestori, che si riusano senza modifiche. Accesso da server, senza utente
  * implicito: i gestori passano l'id dell'utente autenticato dove serve.
  */
 import type { Chain, IndirizzoPiattaforma, Lingua, Movimento, TabellaCambi } from '@holotally/core';

@@ -1,6 +1,6 @@
 /**
- * API dei dati sotto /api/dati: una rotta per ogni lettura o scrittura che l'app faceva con
- * supabase-js. Ogni input è validato qui; le righe sono restituite come le dà il livello dati
+ * API dei dati sotto /api/dati: una rotta per ogni lettura o scrittura dell'app
+ * (app/src/servizi). Ogni input è validato qui; le righe sono restituite come le dà il livello dati
  * (worker/src/dati). Le rotte dell'utente richiedono la sessione e passano sempre il suo id.
  */
 import {

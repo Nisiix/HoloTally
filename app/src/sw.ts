@@ -2,7 +2,7 @@
  * Service worker di HoloTally: copia locale dei file dell'app (modalità offline) e notifiche push.
  * Scritto senza librerie: vite-plugin-pwa vi inserisce l'elenco dei file in `self.__WB_MANIFEST`.
  * Tutti i percorsi sono relativi al suo ambito, così funziona sia alla radice del dominio
- * sia in una sottocartella (GitHub Pages: /HoloTally/).
+ * sia in una sottocartella (BASE_PATH).
  */
 import { risolviNellAmbito } from './percorso-base.ts';
 

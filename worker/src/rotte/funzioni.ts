@@ -1,6 +1,6 @@
 /**
  * Funzioni sotto /api/funzioni/<nome> (POST JSON) e webhook di Stripe: riusano senza modifiche i
- * gestori delle Edge Functions (supabase/functions/<nome>/gestore.ts) con le dipendenze del Worker:
+ * gestori delle API (supabase/functions/<nome>/gestore.ts, nati come Edge Functions) con le dipendenze del Worker:
  * repository su D1, fetch con timeout, Web Crypto. L'utente viene dal cookie di sessione.
  */
 import { creaGestoreAccountElimina } from '../../../supabase/functions/account-elimina/gestore.ts';
@@ -53,7 +53,7 @@ async function conUtente(req: Request, c: Ctx): Promise<{ req: Request; autentic
   return { req: new Request(req, { headers: intestazioni }), autentica: async () => utente };
 }
 
-/** Errore del livello dati con un codice delle Edge Functions → ErroreApi, che il gestore sa rendere. */
+/** Errore del livello dati con un codice dei gestori → ErroreApi, che il gestore sa rendere. */
 function comeErroreApi(e: unknown): unknown {
   if (e instanceof ErroreDati && e.codice in STATO_HTTP) return new ErroreApi(e.codice as CodiceErrore);
   return e;

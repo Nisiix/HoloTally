@@ -1,6 +1,6 @@
 /**
  * Collegamento verificato di un wallet: il wallet firma un messaggio con nonce emesso dal
- * backend (Edge Function `wallet-nonce`), che poi controlla la firma (`wallet-verifica`).
+ * backend (`/api/funzioni/wallet-nonce`), che poi controlla la firma (`wallet-verifica`).
  * Firmare un messaggio non invia transazioni e non dà accesso ai fondi.
  */
 import { normalizzaIndirizzo, type FamigliaIndirizzo } from '@holotally/core';

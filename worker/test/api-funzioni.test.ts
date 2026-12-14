@@ -1,5 +1,5 @@
 /**
- * /api/funzioni/* e /api/stripe-webhook: i gestori delle Edge Functions con le dipendenze del
+ * /api/funzioni/* e /api/stripe-webhook: i gestori di supabase/functions con le dipendenze del
  * Worker (D1, sessione da cookie, fetch finta). Nessuna chiamata di rete.
  */
 import { describe, expect, it } from 'vitest';

@@ -2,5 +2,5 @@
   "name": "@holotally/supabase",
   "private": true,
   "type": "module",
-  "description": "Migrazioni, test del database ed Edge Functions"
+  "description": "Gestori delle API (gestore.ts) e moduli condivisi (_shared) riusati dal Worker Cloudflare"
 }

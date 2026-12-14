@@ -9,7 +9,7 @@ Rotte, accesso e API interna dell'indicizzatore: [docs/API.md](../docs/API.md). 
 | `migrations/` | Schema D1 (SQLite), trigger, dati iniziali, tabelle di Better Auth |
 | `src/dati/` | Livello dati: ogni funzione riceve l'utente e filtra per lui (al posto della RLS); operazioni dell'indicizzatore |
 | `src/auth/` | Better Auth: codice via email (OTP), Google, cookie `holotally` |
-| `src/rotte/` | `/api/auth`, `/api/dati`, `/api/funzioni` (gestori di `supabase/functions` riusati), `/api/interno/indicizzatore` |
+| `src/rotte/` | `/api/auth`, `/api/dati`, `/api/funzioni` (gestori `gestore.ts` di `supabase/functions` riusati), `/api/interno/indicizzatore` |
 | `src/servizi/` | Push web (Web Crypto), anteprima limitata, avvisi a lotti, servizi esterni |
 | `src/http.ts` | Router, errori `{ errore: { codice } }`, intestazioni di sicurezza |
 | `test/` | Vitest con D1 su `node:sqlite` (`test/d1.ts`) e fetch finta: nessuna rete |
@@ -42,15 +42,15 @@ npx wrangler dev --config worker/wrangler.jsonc   # http://localhost:8787
 
 ## Pubblicazione
 
-1. `npx wrangler login` (una volta).
-2. Database (esiste già, id in `wrangler.jsonc`): `npx wrangler d1 migrations apply holotally --remote --config worker/wrangler.jsonc`.
-3. Segreti, uno per volta: `npx wrangler secret put BETTER_AUTH_SECRET --config worker/wrangler.jsonc` (elenco in
-   `wrangler.jsonc` e in CONFIGURAZIONE).
-4. `npm run build && npx wrangler deploy --config worker/wrangler.jsonc`. Al primo deploy si conosce l'URL
-   `https://holotally.<account>.workers.dev`: scriverlo in `vars.APP_URL` e ripetere il deploy (oppure
-   `--var APP_URL:<url>`).
-5. Fuori da Cloudflare: redirect URI di Google `<APP_URL>/api/auth/callback/google`; webhook Stripe
-   `<APP_URL>/api/stripe-webhook`; `INDICIZZATORE_TOKEN` e l'URL del Worker nei segreti di GitHub Actions.
+Automatica a ogni push su `main` con `.github/workflows/cloudflare.yml` (test, build, migrazioni D1, deploy). Primo
+avvio, segreti, variabili e rollback: [docs/DEPLOY.md](../docs/DEPLOY.md). A mano, dalla radice:
+
+```bash
+npx wrangler login
+npm run build
+npx wrangler d1 migrations apply holotally --remote --config worker/wrangler.jsonc
+npx wrangler deploy --config worker/wrangler.jsonc --var APP_URL:https://holotally.<sottodominio>.workers.dev
+```
 
 ## Limiti del piano gratuito
 

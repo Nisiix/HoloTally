@@ -1,7 +1,7 @@
 /**
  * POST anteprima { indirizzo } → { movimenti, parziale, chainLette }   (senza accesso)
  * Legge i movimenti di un indirizzo incollato senza salvarlo. Al massimo 5 richieste all'ora per IP.
- * La lettura on-chain è `leggiAnteprima` dell'indicizzatore, iniettata da index.ts.
+ * La lettura on-chain è `leggiAnteprima` dell'indicizzatore, iniettata dal Worker (worker/src/servizi/anteprima.ts).
  */
 import {
   famigliaIndirizzo,

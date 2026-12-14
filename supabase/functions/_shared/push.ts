@@ -1,4 +1,4 @@
-/** Notifiche push web: interfaccia d'invio (implementata in index.ts con una libreria VAPID) e invio multiplo. */
+/** Notifiche push web: interfaccia d'invio (implementata nel Worker con Web Crypto, worker/src/servizi/webpush.ts) e invio multiplo. */
 
 export interface IscrizionePush {
   id: string;
