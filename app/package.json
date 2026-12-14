@@ -6,9 +6,10 @@
   "description": "App web, PWA e mobile di HoloTally (Vue 3 + Ionic + Capacitor)",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit -p tsconfig.json && vite build",
+    "build": "vue-tsc --noEmit -p tsconfig.json && vite build && vite build --ssr src/entry-server.ts --outDir dist-ssr && node scripts/prerender.ts",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
     "e2e": "playwright test"
   },
   "dependencies": {

@@ -1,0 +1,975 @@
+{
+  "app": {
+    "nome": "HoloTally",
+    "descrizione": "Spese, buyback, carte e prezzi dei tuoi pack digitali in un solo posto, dai dati pubblici della blockchain."
+  },
+  "nav": {
+    "saltaAlContenuto": "Vai al contenuto",
+    "home": "HoloTally, pagina iniziale",
+    "principale": "Navigazione principale",
+    "areaPersonale": "Sezioni del tuo account",
+    "guida": "Guida",
+    "apriGuida": "Apri la Guida",
+    "piani": "Piani",
+    "accedi": "Accedi",
+    "esci": "Esci",
+    "mioRiepilogo": "Il mio riepilogo",
+    "riepilogo": "Riepilogo",
+    "wallet": "Wallet",
+    "limiti": "Limiti",
+    "carte": "Carte",
+    "report": "Report",
+    "impostazioni": "Impostazioni"
+  },
+  "tema": {
+    "etichetta": "Tema",
+    "passaAScuro": "Passa al tema scuro",
+    "passaAChiaro": "Passa al tema chiaro",
+    "scelte": {
+      "light": "Chiaro",
+      "dark": "Scuro",
+      "sistema": "Come il sistema"
+    }
+  },
+  "lingua": {
+    "etichetta": "Lingua",
+    "it": "Italiano",
+    "en": "English"
+  },
+  "piattaforme": {
+    "collector_crypt": "Collector Crypt",
+    "courtyard": "Courtyard",
+    "phygitals": "Phygitals",
+    "beezie": "Beezie"
+  },
+  "chain": {
+    "solana": "Solana",
+    "polygon": "Polygon",
+    "base": "Base"
+  },
+  "famiglie": {
+    "solana": "Solana",
+    "evm": "Ethereum (Polygon, Base)"
+  },
+  "tipiMovimento": {
+    "acquisto_pack": "Acquisto pack",
+    "buyback": "Buyback",
+    "vendita": "Vendita",
+    "acquisto_mercato": "Acquisto sul mercato",
+    "trasferimento_in": "Ricevuta",
+    "trasferimento_out": "Inviata",
+    "ritiro": "Ritiro fisico"
+  },
+  "periodi": {
+    "giorno": "Giornaliero",
+    "settimana": "Settimanale",
+    "mese": "Mensile"
+  },
+  "canali": {
+    "email": "Email",
+    "push": "Notifica push"
+  },
+  "comuni": {
+    "esempio": "Esempio",
+    "stimato": "stimato",
+    "valoreDichiarato": "valore dichiarato",
+    "pro": "Pro",
+    "annulla": "Annulla",
+    "salva": "Salva",
+    "rimuovi": "Rimuovi",
+    "elimina": "Elimina",
+    "modifica": "Modifica",
+    "chiudi": "Chiudi",
+    "cerca": "Cerca",
+    "tutte": "Tutte",
+    "facoltativo": "facoltativo",
+    "aggiornatoIl": "Aggiornato il {data}",
+    "fonte": "Fonte: {fonte}",
+    "nonDisponibile": "Non disponibile",
+    "comeFunziona": "Come funziona?",
+    "scopriPro": "Scopri il Pro",
+    "soloPro": "Disponibile con il Pro",
+    "circa": "circa {importo}"
+  },
+  "stati": {
+    "caricamento": "Caricamento in corso",
+    "riprova": "Riprova",
+    "nonConfigurato": {
+      "titolo": "Servizio non ancora configurato",
+      "testo": "Questa sezione ha bisogno del database, che in questa installazione non è collegato. Le pagine informative e la Guida funzionano lo stesso."
+    }
+  },
+  "errori": {
+    "titolo": "Qualcosa non ha funzionato",
+    "non_autenticato": "La sessione è scaduta. Accedi di nuovo.",
+    "input_non_valido": "I dati inseriti non sono validi. Controllali e riprova.",
+    "limite_wallet": "Hai raggiunto il numero massimo di wallet del tuo piano. Rimuovine uno o passa al Pro.",
+    "firma_non_valida": "La firma non corrisponde all'indirizzo. Firma con lo stesso wallet che vuoi collegare.",
+    "nonce_scaduto": "Il messaggio da firmare è scaduto. Ripeti il collegamento.",
+    "troppe_richieste": "Troppe richieste in poco tempo. Attendi un minuto e riprova.",
+    "servizio_non_configurato": "Il servizio non è ancora configurato.",
+    "pro_non_attivo": "Il piano Pro non è ancora disponibile: oggi tutto è incluso nel Free.",
+    "non_trovato": "Non abbiamo trovato quello che cerchi.",
+    "errore_interno": "Errore del servizio. Riprova tra poco.",
+    "numero_limiti": "Hai già il numero massimo di limiti del tuo piano. Modifica quello esistente.",
+    "limite_solo_pro": "I limiti giornalieri, settimanali e per piattaforma sono inclusi nel Pro.",
+    "prova_gia_usata": "Hai già usato la prova gratuita.",
+    "wallet_duplicato": "Questo wallet è già collegato al tuo account.",
+    "wallet_assente": "Non troviamo il wallet nel browser. Installa l'estensione o apri la pagina dall'app del wallet.",
+    "firma_rifiutata": "Hai annullato la firma. Nessun wallet è stato collegato.",
+    "cambi_mancanti": "Mancano i cambi euro/dollaro per calcolare gli importi. Riprova più tardi.",
+    "push_non_supportate": "Questo browser non supporta le notifiche push. Usa l'email o installa l'app.",
+    "push_negate": "Le notifiche sono bloccate nelle impostazioni del browser. Sbloccale e riprova.",
+    "rete": "Connessione assente o lenta. Controlla la rete e riprova."
+  },
+  "piede": {
+    "strumenti": "Strumenti",
+    "informazioni": "Informazioni",
+    "privacy": "Privacy",
+    "termini": "Termini d'uso",
+    "indipendenza": "HoloTally è un servizio indipendente e di sola lettura. Non è affiliato a Collector Crypt, Courtyard, Phygitals o Beezie, non vende pack e non riceve compensi dalle piattaforme.",
+    "gioco": "Il gioco può creare dipendenza. Se ti preoccupa, chiama il Telefono Verde Nazionale dell'Istituto Superiore di Sanità: {numero}. È gratuito e anonimo.",
+    "chiamaIss": "Chiama il Telefono Verde dell'ISS"
+  },
+  "strumenti": {
+    "prova": "Prova senza accesso",
+    "certificato": "Cerca un certificato",
+    "regole": "Regole dei pack",
+    "ritiro": "Costo di ritiro",
+    "prezzi": "Prezzi tra piattaforme"
+  },
+  "riepilogo": {
+    "titolo": "Riepilogo",
+    "speso": "Speso",
+    "rientrato": "Rientrato con i buyback",
+    "valoreCarte": "Carte tenute",
+    "ultimaVendita": "ultima vendita: {importo}",
+    "netto": "Risultato netto",
+    "quotaStimata": "{quota} della spesa è stimata: pagamenti con carta calcolati come estrazioni per prezzo del pack.",
+    "acquisti": "Acquisti di pack: {numero}",
+    "perMese": "Per mese",
+    "perPiattaforma": "Per piattaforma",
+    "mese": "Mese",
+    "piattaforma": "Piattaforma",
+    "storicoFree": "Nel piano Free vedi gli ultimi 12 mesi.",
+    "perPiattaformaPro": "Il dettaglio per piattaforma e per pack è incluso nel Pro.",
+    "importiNota": "Importi in euro al cambio del giorno di ogni operazione.",
+    "nessunWallet": {
+      "titolo": "Collega il primo wallet",
+      "testo": "Il riepilogo nasce dai movimenti dei tuoi wallet. Firmi un messaggio o incolli l'indirizzo.",
+      "azione": "Collega un wallet"
+    },
+    "nessunMovimento": {
+      "titolo": "Ancora nessun movimento",
+      "testo": "Non abbiamo trovato acquisti di pack sui tuoi wallet. Se li hai appena collegati, la prima lettura può richiedere qualche minuto."
+    },
+    "limiteTitolo": "Limiti di spesa",
+    "nessunLimite": "Nessun limite impostato.",
+    "impostaLimite": "Imposta un limite"
+  },
+  "limite": {
+    "nomeMese": "Limite mensile",
+    "nomeSettimana": "Limite settimanale",
+    "nomeGiorno": "Limite giornaliero",
+    "conPiattaforma": "{nome} · {piattaforma}",
+    "restano": "Ti restano {importo}",
+    "superato": "Superato di {importo}",
+    "spesoSu": "{speso} su {totale}",
+    "inPausa": "In pausa"
+  },
+  "landing": {
+    "meta": "Spese, buyback, carte e prezzi dei tuoi pack digitali su Collector Crypt, Courtyard, Phygitals e Beezie, dai dati pubblici della blockchain. Sola lettura.",
+    "hero": {
+      "titolo": "Tutti i tuoi pack digitali, in un solo posto",
+      "testo": "Quanto hai speso, quanto ti è tornato con i buyback e quanto valgono le carte che tieni, su Collector Crypt, Courtyard, Phygitals e Beezie. Dai dati pubblici della blockchain.",
+      "accedi": "Accedi con email o Google",
+      "prova": "Prova senza accesso",
+      "nota": "Sola lettura: nessuna transazione, nessun accesso ai fondi.",
+      "anteprimaEtichetta": "Anteprima del riepilogo con numeri d'esempio",
+      "anteprimaMese": "Dicembre"
+    },
+    "funzioni": {
+      "titolo": "Cosa puoi fare",
+      "f1": {
+        "titolo": "Spese e limiti",
+        "testo": "Speso, rientrato e risultato netto per mese e per piattaforma. Un limite di spesa con avviso, anche nel piano gratuito."
+      },
+      "f5": {
+        "titolo": "Portfolio su più reti",
+        "testo": "Le carte che possiedi su Solana, Polygon e Base in una sola vista, con valore dichiarato e ultima vendita."
+      },
+      "f2": {
+        "titolo": "Storia di una carta",
+        "testo": "Estrazione, rivendite, passaggi di mano e prezzi pagati. Ricerca per numero di certificato."
+      },
+      "f6": {
+        "titolo": "Prezzi tra piattaforme",
+        "testo": "La stessa carta graduata su più marketplace, con le differenze di prezzo."
+      },
+      "f7": {
+        "titolo": "Costo atteso",
+        "testo": "Quanto costa in media ottenere una carta aprendo pack, sempre accanto al prezzo per comprarla."
+      },
+      "f8": {
+        "titolo": "Report fiscale",
+        "testo": "Le operazioni dell'anno per il commercialista, con export CSV e per Koinly."
+      }
+    },
+    "come": {
+      "titolo": "Come funziona",
+      "passi": [
+        {
+          "titolo": "Accedi",
+          "testo": "Con l'email ricevi un codice di 6 cifre; oppure usi Google. Niente password."
+        },
+        {
+          "titolo": "Collega i wallet",
+          "testo": "Firmi un messaggio con Phantom, MetaMask o un altro wallet, oppure incolli l'indirizzo."
+        },
+        {
+          "titolo": "Leggi i numeri",
+          "testo": "Spese, buyback e carte si aggiornano da soli dai dati della blockchain."
+        }
+      ]
+    },
+    "sicurezza": {
+      "titolo": "Legge e basta",
+      "testo": "HoloTally non tocca i tuoi fondi e non può farlo.",
+      "punti": [
+        "Per collegare un wallet firmi solo un messaggio di testo, oppure incolli l'indirizzo.",
+        "La firma non invia transazioni, non costa nulla e non dà permessi sui fondi.",
+        "Non ti chiediamo mai la chiave privata o la frase di recupero.",
+        "Esporti o cancelli i tuoi dati quando vuoi, dalle Impostazioni."
+      ]
+    },
+    "prezzi": {
+      "titolo": "Prezzi"
+    },
+    "faq": {
+      "titolo": "Domande frequenti",
+      "voci": [
+        {
+          "domanda": "HoloTally è collegato alle piattaforme?",
+          "risposta": "No. È un servizio indipendente: legge i dati pubblici della blockchain e non riceve compensi da Collector Crypt, Courtyard, Phygitals o Beezie."
+        },
+        {
+          "domanda": "Uso Courtyard con l'email: come collego il mio wallet?",
+          "risposta": "Courtyard crea per te un wallet integrato, gestito da Privy, che di solito non può firmare su altri siti. Copia l'indirizzo del wallet (inizia con 0x) dal tuo profilo Courtyard e aggiungilo in sola lettura. La Guida spiega dove trovarlo."
+        },
+        {
+          "domanda": "Firmare un messaggio è rischioso?",
+          "risposta": "No. La firma dimostra che il wallet è tuo: non invia transazioni e non costa nulla. Prima di firmare controlla che il testo parli di HoloTally e di verifica del wallet."
+        },
+        {
+          "domanda": "Come contate i pagamenti con carta di credito?",
+          "risposta": "Non sono sulla blockchain: li stimiamo come numero di estrazioni per prezzo del pack e li segniamo sempre come stimati."
+        },
+        {
+          "domanda": "Quanto sono aggiornati i dati?",
+          "risposta": "Ogni ora nel piano Free, ogni 5 minuti nel Pro."
+        },
+        {
+          "domanda": "Posso cancellare il mio account?",
+          "risposta": "Sì, dalle Impostazioni. Cancelliamo account, wallet, limiti e preferenze. Prima puoi esportare i tuoi dati."
+        }
+      ]
+    }
+  },
+  "piani": {
+    "titolo": "Piani",
+    "intro": "La tutela di base resta gratuita: riepilogo, un limite e il suo avviso. Il prezzo del Pro è fisso e non dipende da quanto spendi.",
+    "free": {
+      "nome": "Free",
+      "prezzo": "0 €",
+      "periodo": "per sempre",
+      "punti": [
+        "2 wallet, verificati o in sola lettura",
+        "Riepilogo per mese, ultimi 12 mesi",
+        "1 limite mensile con avviso",
+        "Storia delle carte, regole dei pack e costo di ritiro",
+        "Costo atteso incluso"
+      ],
+      "azione": "Inizia gratis"
+    },
+    "pro": {
+      "nome": "Pro",
+      "periodo": "all'anno",
+      "alternativa": "oppure {mensile} al mese. Con l'annuale risparmi il {percentuale}%.",
+      "prova": "Prova gratuita di {giorni} giorni, senza carta.",
+      "punti": [
+        "Fino a 20 wallet",
+        "Storico completo, per piattaforma e per pack",
+        "Limiti per piattaforma, settimanali e giornalieri",
+        "Report fiscale con export CSV e Koinly",
+        "Avvisi su carte e pack seguiti"
+      ],
+      "azione": "Passa al Pro"
+    },
+    "confronto": {
+      "titolo": "Confronto completo",
+      "funzione": "Funzione",
+      "righe": [
+        {
+          "funzione": "Anteprima senza accesso",
+          "free": "1 indirizzo, non salvato",
+          "pro": "Inclusa"
+        },
+        {
+          "funzione": "Wallet monitorati",
+          "free": "2, verificati o in sola lettura",
+          "pro": "Fino a 20"
+        },
+        {
+          "funzione": "Riepilogo spese",
+          "free": "Per mese, ultimi 12 mesi",
+          "pro": "Storico completo, per piattaforma e per pack"
+        },
+        {
+          "funzione": "Limiti di spesa",
+          "free": "1 limite mensile complessivo",
+          "pro": "Per piattaforma, settimanali e giornalieri"
+        },
+        {
+          "funzione": "Avvisi sui limiti",
+          "free": "Email o notifica push",
+          "pro": "Push ed email, per ogni limite"
+        },
+        {
+          "funzione": "Aggiornamento dei dati",
+          "free": "Ogni ora",
+          "pro": "Ogni 5 minuti"
+        },
+        {
+          "funzione": "Storia dello slab",
+          "free": "Pagine delle carte e ricerca per certificato",
+          "pro": "Carte seguite, con avviso su cambi di proprietario e vendite"
+        },
+        {
+          "funzione": "Archivio delle regole",
+          "free": "Regole attuali e data dell'ultima modifica",
+          "pro": "Tutte le versioni; avviso sui pack seguiti"
+        },
+        {
+          "funzione": "Costo di ritiro in Italia",
+          "free": "Calcolatore per una carta",
+          "pro": "Confronto tra piattaforme"
+        },
+        {
+          "funzione": "Portfolio multi-chain",
+          "free": "Sui 2 wallet",
+          "pro": "Fino a 20 wallet"
+        },
+        {
+          "funzione": "Prezzi tra piattaforme",
+          "free": "Consultazione",
+          "pro": "Avvisi sulle differenze di prezzo delle carte seguite"
+        },
+        {
+          "funzione": "Costo atteso",
+          "free": "Incluso",
+          "pro": "Incluso"
+        },
+        {
+          "funzione": "Report fiscale ed export",
+          "free": "No",
+          "pro": "CSV, Koinly, PDF annuale"
+        }
+      ]
+    },
+    "stato": "Al lancio tutto è nel piano Free; il Pro si attiva più avanti. Abbonamento solo dal sito, pagamento con Stripe."
+  },
+  "prova": {
+    "titolo": "Prova senza accesso",
+    "intro": "Incolla l'indirizzo di un wallet Solana o Ethereum (Polygon, Base) e guarda il riepilogo.",
+    "avviso": "Non salviamo l'indirizzo. Il riepilogo può essere parziale: l'anteprima legge solo una parte dello storico.",
+    "campo": "Indirizzo del wallet",
+    "aiuto": "Inizia con 0x per Polygon e Base; per Solana è una stringa di 32-44 lettere e numeri.",
+    "dove": "Dove trovo l'indirizzo?",
+    "azione": "Mostra il riepilogo",
+    "riconosciuto": "Indirizzo {famiglia}",
+    "parziale": "Riepilogo parziale: lo storico completo arriva quando colleghi il wallet al tuo account.",
+    "vuoto": {
+      "titolo": "Nessun acquisto di pack trovato",
+      "testo": "Su questo indirizzo non risultano acquisti sulle piattaforme che seguiamo. Controlla di aver incollato il wallet giusto."
+    },
+    "salva": "Accedi per salvarlo e avere lo storico completo"
+  },
+  "validazione": {
+    "indirizzoVuoto": "Incolla l'indirizzo del wallet.",
+    "indirizzoNonValido": "Indirizzo non valido: deve iniziare con 0x seguito da 40 caratteri, oppure essere un indirizzo Solana.",
+    "indirizzoChecksum": "Indirizzo non valido: controlla maiuscole e minuscole, o incollalo tutto in minuscolo.",
+    "emailNonValida": "Email non valida: controlla che contenga la chiocciola e un dominio.",
+    "codiceNonValido": "Il codice ha 6 cifre.",
+    "importoNonValido": "Inserisci un importo maggiore di zero.",
+    "etichettaLunga": "Il nome può avere al massimo 40 caratteri."
+  },
+  "accedi": {
+    "titolo": "Accedi",
+    "intro": "Ricevi un codice di 6 cifre per email. Niente password.",
+    "email": "Email",
+    "invia": "Ricevi il codice",
+    "oppure": "oppure",
+    "google": "Continua con Google",
+    "codice": "Codice di 6 cifre",
+    "codiceInviato": "Abbiamo inviato il codice a {email}. Controlla anche lo spam.",
+    "verifica": "Accedi",
+    "reinvia": "Invia un nuovo codice",
+    "reinviaTra": "Nuovo codice tra {secondi} s",
+    "cambiaEmail": "Cambia email",
+    "codiceErrato": "Codice errato o scaduto. Controlla le cifre o chiedine uno nuovo.",
+    "inviato": "Codice inviato",
+    "consenso": "Accedendo accetti i Termini d'uso e confermi di aver letto l'Informativa privacy.",
+    "giaDentro": "Hai già effettuato l'accesso.",
+    "benvenuto": "Accesso effettuato"
+  },
+  "guida": {
+    "titolo": "Guida",
+    "intro": "Come usare HoloTally, passo per passo.",
+    "indice": "In questa pagina",
+    "cerca": "Cerca nella Guida",
+    "nessunRisultato": "Nessuna sezione contiene «{testo}». Prova con un'altra parola.",
+    "contatti": "Scrivi a {email}. Rispondiamo nei giorni lavorativi.",
+    "sezioni": [
+      {
+        "id": "panoramica",
+        "titolo": "Panoramica",
+        "testo": [
+          "HoloTally ti mostra in un solo posto quanto hai speso nei pack digitali, quanto ti è tornato con i buyback, le carte che possiedi e i loro prezzi, su Collector Crypt, Courtyard, Phygitals e Beezie.",
+          "I numeri vengono dai dati pubblici della blockchain. HoloTally è di sola lettura: non apre pack, non custodisce fondi e non consiglia acquisti."
+        ]
+      },
+      {
+        "id": "primi-passi",
+        "titolo": "Primi passi",
+        "testo": [
+          "Per iniziare ti servono solo un'email e l'indirizzo di almeno un wallet."
+        ],
+        "passi": [
+          "Apri Accedi e scrivi la tua email, oppure scegli Continua con Google.",
+          "Inserisci il codice di 6 cifre che ricevi per email.",
+          "Vai su Wallet e collega il primo wallet: firmando un messaggio o incollando l'indirizzo.",
+          "Attendi la prima lettura (di solito pochi minuti) e apri il Riepilogo.",
+          "Se vuoi, imposta un limite di spesa mensile in Limiti."
+        ]
+      },
+      {
+        "id": "wallet",
+        "titolo": "Collegare un wallet",
+        "testo": [
+          "Verificato: firmi un messaggio di testo con Phantom (Solana) o con MetaMask o un altro wallet Ethereum. La firma dimostra che il wallet è tuo, non invia transazioni e non costa nulla.",
+          "Sola lettura: incolli l'indirizzo. Va bene per i wallet integrati, come quello di Courtyard con l'email, che di solito non firmano su altri siti.",
+          "Un indirizzo Ethereum vale sia per Polygon sia per Base. Nel Free puoi collegare 2 wallet, nel Pro fino a 20.",
+          "Non ti chiederemo mai la chiave privata o la frase di recupero (12 o 24 parole). Se qualcuno te le chiede a nome nostro, è una truffa."
+        ],
+        "passi": [
+          "Apri Wallet.",
+          "Scegli Firma con Phantom o Firma con MetaMask, oppure incolla l'indirizzo in Aggiungi in sola lettura.",
+          "Se firmi, controlla che il messaggio parli di HoloTally e conferma nel wallet.",
+          "Dai un nome al wallet, se vuoi, per riconoscerlo nel riepilogo."
+        ]
+      },
+      {
+        "id": "riepilogo",
+        "titolo": "Riepilogo delle spese",
+        "testo": [
+          "Speso: i pagamenti per i pack sulla blockchain, più i pagamenti con carta stimati (estrazioni per prezzo del pack), sempre segnati come stimati.",
+          "Rientrato: i buyback ricevuti dalle piattaforme.",
+          "Carte tenute: il valore dichiarato dalla piattaforma; accanto trovi l'ultima vendita sulla blockchain.",
+          "Risultato netto: rientrato più carte tenute meno speso. Il segno è sempre scritto: + se sei sopra, − se sei sotto.",
+          "Gli importi sono in euro al cambio del giorno di ogni operazione. Nel Free vedi gli ultimi 12 mesi; nel Pro tutto lo storico, per piattaforma e per pack."
+        ]
+      },
+      {
+        "id": "limiti",
+        "titolo": "Limiti di spesa e avvisi",
+        "testo": [
+          "Un limite ti avvisa quando la spesa del periodo lo raggiunge. Nel Free hai un limite mensile complessivo; nel Pro anche limiti per piattaforma, settimanali e giornalieri.",
+          "L'avviso arriva una volta per periodo, per email o con una notifica push, a tua scelta."
+        ],
+        "passi": [
+          "Apri Limiti.",
+          "Scrivi l'importo in euro e scegli come ricevere l'avviso.",
+          "Premi Salva. La barra mostra quanto hai speso e quanto ti resta.",
+          "Per le notifiche push attivale prima in Impostazioni."
+        ]
+      },
+      {
+        "id": "carte",
+        "titolo": "Le tue carte",
+        "testo": [
+          "In Carte trovi le carte possedute dai tuoi wallet su Solana, Polygon e Base, con valore dichiarato e ultima vendita. Tocca una carta per vederne la storia."
+        ]
+      },
+      {
+        "id": "storia",
+        "titolo": "Storia di una carta e certificati",
+        "testo": [
+          "La pagina di una carta mostra estrazione, rivendite alla piattaforma, passaggi di mano e prezzi pagati.",
+          "Con Cerca un certificato trovi una carta graduata dal suo numero di certificato, dove la piattaforma lo rende disponibile.",
+          "Accanto al prezzo per comprare la carta trovi sempre il costo atteso per ottenerla aprendo pack, senza giudizi."
+        ]
+      },
+      {
+        "id": "regole",
+        "titolo": "Regole dei pack",
+        "testo": [
+          "L'archivio salva le regole pubblicate dalle piattaforme: prezzo del pack, distribuzione dei valori, percentuale e finestra del buyback.",
+          "Nel Free vedi le regole attuali e la data dell'ultima modifica; nel Pro tutte le versioni e cosa è cambiato."
+        ]
+      },
+      {
+        "id": "ritiro",
+        "titolo": "Costo di ritiro in Italia",
+        "testo": [
+          "Il calcolatore somma spedizione, commissioni, sdoganamento, dazio e IVA per farti spedire una carta in Italia.",
+          "Scegli la piattaforma e scrivi il valore della carta. Se una tariffa non è ancora nell'archivio, puoi inserirla a mano."
+        ]
+      },
+      {
+        "id": "prezzi",
+        "titolo": "Prezzi tra piattaforme",
+        "testo": [
+          "Cerca un numero di certificato per vedere la stessa carta graduata su più piattaforme, con valore dichiarato, ultima vendita e differenza tra i prezzi."
+        ]
+      },
+      {
+        "id": "costo-atteso",
+        "titolo": "Costo atteso",
+        "testo": [
+          "È quanto costa in media ottenere una carta di quella fascia di valore aprendo pack: prezzo del pack diviso per la probabilità di estrarla, anche al netto dei buyback medi.",
+          "È una media: chi apre pack può spendere molto di più. Lo mostriamo sempre accanto al prezzo per comprare direttamente la carta."
+        ]
+      },
+      {
+        "id": "report",
+        "titolo": "Report fiscale (Pro)",
+        "testo": [
+          "In Report scarichi le operazioni di un anno in CSV, oppure in un CSV che Koinly importa direttamente.",
+          "I pagamenti con carta stimati restano fuori dal file per Koinly: non sono operazioni sulla blockchain."
+        ]
+      },
+      {
+        "id": "indirizzi",
+        "titolo": "Dove trovo l'indirizzo del wallet",
+        "testo": [
+          "Un indirizzo Solana è una stringa di 32-44 lettere e numeri. Un indirizzo Ethereum (Polygon e Base) inizia con 0x ed è lungo 42 caratteri. Copia solo l'indirizzo: mai la chiave privata o le parole di recupero."
+        ],
+        "voci": [
+          {
+            "titolo": "Collector Crypt (Solana)",
+            "testo": "Se accedi con Phantom o un altro wallet Solana, l'indirizzo è quello del wallet: copialo dall'estensione. Se accedi con l'email, apri il profilo su Collector Crypt e cerca la sezione del wallet o del deposito."
+          },
+          {
+            "titolo": "Courtyard (Polygon)",
+            "testo": "Con l'email, Courtyard crea un wallet integrato gestito da Privy. Apri il profilo o le impostazioni dell'account su Courtyard e copia l'indirizzo del wallet che inizia con 0x. Aggiungilo in sola lettura: il wallet integrato di solito non firma su altri siti. Se usi MetaMask, l'indirizzo è quello del tuo account MetaMask."
+          },
+          {
+            "titolo": "Phygitals (Solana)",
+            "testo": "L'indirizzo è quello del wallet Solana con cui accedi; con l'email, cercalo nel profilo o nella pagina del wallet su Phygitals."
+          },
+          {
+            "titolo": "Beezie (Base e Solana)",
+            "testo": "Dipende dalla rete che usi: su Base l'indirizzo inizia con 0x, su Solana no. Lo trovi nel profilo o nel wallet collegato a Beezie."
+          }
+        ]
+      },
+      {
+        "id": "dati",
+        "titolo": "I tuoi dati",
+        "testo": [
+          "Conserviamo solo l'email dell'account, gli indirizzi dei wallet e le tue preferenze. Non scriviamo indirizzi, email o importi nei registri tecnici.",
+          "In Impostazioni puoi scaricare tutti i tuoi dati in un file o cancellare l'account in modo definitivo."
+        ]
+      },
+      {
+        "id": "faq",
+        "titolo": "Domande frequenti",
+        "testo": [],
+        "voci": [
+          {
+            "titolo": "Non vedo i miei acquisti.",
+            "testo": "La prima lettura di un wallet può richiedere alcuni minuti. Controlla di aver collegato il wallet usato per pagare i pack; per Courtyard con l'email serve l'indirizzo del wallet integrato."
+          },
+          {
+            "titolo": "Perché alcuni importi sono stimati?",
+            "testo": "I pagamenti con carta di credito non sono sulla blockchain: li calcoliamo come estrazioni per prezzo del pack."
+          },
+          {
+            "titolo": "Il valore delle carte è il prezzo di vendita?",
+            "testo": "No: è il valore dichiarato dalla piattaforma. Accanto trovi l'ultima vendita sulla blockchain, che può essere diversa."
+          },
+          {
+            "titolo": "Non ricevo il codice di accesso.",
+            "testo": "Controlla lo spam e che l'email sia scritta bene. Dopo un minuto puoi chiedere un nuovo codice."
+          },
+          {
+            "titolo": "La firma con il wallet non parte.",
+            "testo": "Apri la pagina dal browser in cui è installato il wallet, o dal browser interno dell'app del wallet. In alternativa aggiungi l'indirizzo in sola lettura."
+          }
+        ]
+      },
+      {
+        "id": "contatti",
+        "titolo": "Contatti",
+        "testo": []
+      }
+    ]
+  },
+  "legale": {
+    "bozza": "Bozza da far revisionare a un legale prima della pubblicazione.",
+    "aggiornata": "Ultimo aggiornamento: {data}"
+  },
+  "privacy": {
+    "titolo": "Informativa privacy",
+    "sezioni": [
+      {
+        "titolo": "Titolare del trattamento",
+        "testo": [
+          "[Da completare: nome, sede e contatti del titolare.]"
+        ]
+      },
+      {
+        "titolo": "Dati che trattiamo",
+        "testo": [
+          "Email dell'account; da Google conserviamo solo l'email.",
+          "Indirizzi dei wallet che colleghi e i movimenti pubblici della blockchain associati.",
+          "Preferenze (lingua, consensi), limiti di spesa e, se le attivi, i dati tecnici delle notifiche push.",
+          "Per il piano Pro: stato dell'abbonamento; i dati di pagamento li tratta Stripe."
+        ]
+      },
+      {
+        "titolo": "Perché li trattiamo",
+        "testo": [
+          "Per mostrarti il riepilogo delle spese, le carte e i limiti (esecuzione del servizio).",
+          "Per inviarti avvisi via email o push solo se dai il consenso.",
+          "Per gestire l'abbonamento e gli obblighi fiscali."
+        ]
+      },
+      {
+        "titolo": "Dati della blockchain",
+        "testo": [
+          "I movimenti on-chain sono pubblici. Collegandoli al tuo account possono rivelare abitudini di spesa: li trattiamo con particolare cautela e non li condividiamo."
+        ]
+      },
+      {
+        "titolo": "Conservazione",
+        "testo": [
+          "Conserviamo i dati finché l'account è attivo. Se cancelli l'account eliminiamo email, wallet, limiti e preferenze; i dati fiscali dell'abbonamento restano per il tempo previsto dalla legge."
+        ]
+      },
+      {
+        "titolo": "Fornitori",
+        "testo": [
+          "Supabase (database e accesso), Stripe (pagamenti), il fornitore delle email di avviso e Google per l'accesso con Google. [Da completare con sedi e garanzie per i trasferimenti extra UE.]"
+        ]
+      },
+      {
+        "titolo": "Cookie",
+        "testo": [
+          "Usiamo solo archiviazione tecnica, necessaria per l'accesso e per ricordare tema e lingua. Nessun cookie di profilazione o di statistica."
+        ]
+      },
+      {
+        "titolo": "I tuoi diritti",
+        "testo": [
+          "Puoi accedere ai tuoi dati, esportarli, correggerli, cancellarli e revocare i consensi in qualsiasi momento dalle Impostazioni, e presentare reclamo al Garante per la protezione dei dati personali."
+        ]
+      }
+    ]
+  },
+  "termini": {
+    "titolo": "Termini d'uso",
+    "sezioni": [
+      {
+        "titolo": "Il servizio",
+        "testo": [
+          "HoloTally mostra informazioni lette dai dati pubblici della blockchain e dalle pagine pubbliche delle piattaforme. È di sola lettura: non vende pack, non custodisce fondi e non esegue transazioni."
+        ]
+      },
+      {
+        "titolo": "Nessuna consulenza",
+        "testo": [
+          "Le informazioni non sono consigli di acquisto, di investimento o fiscali. Il costo atteso è una media statistica, non una previsione."
+        ]
+      },
+      {
+        "titolo": "Accuratezza dei dati",
+        "testo": [
+          "I dati possono essere incompleti o in ritardo; alcuni importi sono stime e sono indicati come tali. Verifica sempre le informazioni importanti."
+        ]
+      },
+      {
+        "titolo": "Account",
+        "testo": [
+          "Accedi con email o Google. Sei responsabile dei wallet che colleghi: collega solo wallet tuoi o di cui hai il permesso."
+        ]
+      },
+      {
+        "titolo": "Piano Pro",
+        "testo": [
+          "Il Pro costa 2,99 € al mese o 24,99 € all'anno, con prova gratuita di 14 giorni. Si rinnova automaticamente e si disdice in ogni momento dal portale di Stripe. [Da completare: diritto di recesso e IVA.]"
+        ]
+      },
+      {
+        "titolo": "Gioco responsabile",
+        "testo": [
+          "HoloTally non promuove l'apertura di pack. Se il gioco ti crea problemi, chiama il Telefono Verde Nazionale dell'Istituto Superiore di Sanità, 800 558 822."
+        ]
+      },
+      {
+        "titolo": "Responsabilità",
+        "testo": [
+          "[Da completare: limitazioni di responsabilità, legge applicabile e foro competente.]"
+        ]
+      }
+    ]
+  },
+  "certificato": {
+    "titolo": "Cerca un certificato",
+    "intro": "Trova una carta graduata dal numero di certificato, dove la piattaforma lo rende disponibile.",
+    "campo": "Numero di certificato",
+    "aiuto": "Numero PSA: solo cifre (da 5 a 12), come sull'etichetta della carta.",
+    "azione": "Cerca",
+    "vuoto": {
+      "titolo": "Nessuna carta con questo certificato",
+      "testo": "Controlla il numero. Il certificato è sempre disponibile solo per Courtyard; sulle altre piattaforme dipende dai dati pubblicati."
+    },
+    "risultati": "Carte trovate",
+    "psa": {
+      "titolo": "Dati del certificato PSA",
+      "soggetto": "Carta",
+      "anno": "Anno",
+      "marca": "Serie",
+      "voto": "Voto",
+      "popolazione": "Esemplari con questo voto"
+    },
+    "nessunaPiattaforma": "Nessuna delle piattaforme che seguiamo ha questa carta."
+  },
+  "carta": {
+    "titoloSenzaNome": "Carta senza nome",
+    "certificato": "Certificato {grader} {numero}",
+    "voto": "Voto {voto}",
+    "proprietario": "Proprietario attuale",
+    "storia": "Passaggi di mano",
+    "nessunPassaggio": "Nessun passaggio registrato per questa carta.",
+    "colonne": {
+      "data": "Data",
+      "tipo": "Operazione",
+      "da": "Da",
+      "a": "A",
+      "prezzo": "Prezzo"
+    },
+    "valoreDichiarato": "Valore dichiarato",
+    "ultimaVendita": "Ultima vendita",
+    "nonTrovata": {
+      "titolo": "Carta non trovata",
+      "testo": "Il collegamento potrebbe essere sbagliato. Prova a cercarla dal numero di certificato."
+    },
+    "apri": "Apri la storia della carta"
+  },
+  "costoAtteso": {
+    "titolo": "Prezzo e costo atteso",
+    "prezzo": "Prezzo per comprarla",
+    "prezzoNota": "ultima vendita sulla blockchain",
+    "costo": "Costo atteso aprendo pack",
+    "costoNota": "in media {aperture} aperture; al netto dei buyback medi: {netto}",
+    "nonDisponibile": "Non calcolabile: mancano le probabilità pubblicate per questo pack.",
+    "spiegazione": "Il costo atteso è una media: si può spendere molto di più. Non è un consiglio."
+  },
+  "regole": {
+    "titolo": "Regole dei pack",
+    "intro": "Le regole pubblicate dalle piattaforme, salvate con la data di lettura. Ordinate per piattaforma e nome.",
+    "prezzo": "Prezzo del pack",
+    "buyback": "Buyback",
+    "finestra": "Finestra",
+    "ultimaModifica": "Ultima modifica: {data}",
+    "versioni": "Versioni ({numero})",
+    "differenze": "Cosa è cambiato rispetto alla versione precedente",
+    "nessunaDifferenza": "Nessuna differenza nei campi principali.",
+    "versioniPro": "Le versioni precedenti e le differenze sono incluse nel Pro.",
+    "distribuzione": "Distribuzione dei valori",
+    "campi": {
+      "prezzo": "Prezzo",
+      "quotaBuyback": "Buyback",
+      "finestraBuyback": "Finestra del buyback",
+      "distribuzione": "Distribuzione"
+    },
+    "fascia": "{min} – {max}",
+    "fasciaAperta": "da {min}",
+    "vuoto": {
+      "titolo": "Archivio ancora vuoto",
+      "testo": "Le regole si aggiungono quando il lettore delle pagine pubbliche è attivo. Torna più avanti."
+    }
+  },
+  "ritiro": {
+    "titolo": "Costo di ritiro in Italia",
+    "intro": "Quanto costa farsi spedire una carta in Italia: spedizione, commissioni, sdoganamento, dazio e IVA.",
+    "valore": "Valore della carta (€)",
+    "piattaforma": "Piattaforma",
+    "azione": "Calcola",
+    "totale": "Costo totale del ritiro",
+    "voci": {
+      "spedizione": "Spedizione",
+      "commissioni": "Commissioni",
+      "sdoganamento": "Sdoganamento",
+      "dazio": "Dazio",
+      "iva": "IVA all'importazione"
+    },
+    "manuale": "Inserisci le tariffe a mano",
+    "campi": {
+      "spedizione": "Spedizione (€)",
+      "commissioni": "Commissioni (€)",
+      "sdoganamento": "Sdoganamento (€)",
+      "dazio": "Dazio (%)",
+      "iva": "IVA (%)",
+      "ue": "Spedita da un paese UE (niente dazio né IVA all'importazione)"
+    },
+    "vuoto": {
+      "titolo": "Nessuna tariffa nell'archivio",
+      "testo": "Non abbiamo ancora le tariffe pubblicate dalle piattaforme. Inserisci quelle che conosci qui sotto."
+    },
+    "confronto": "Confronto tra piattaforme",
+    "confrontoPro": "Il confronto tra tutte le piattaforme è incluso nel Pro.",
+    "tariffaDel": "Tariffa del {data}"
+  },
+  "prezzi": {
+    "titolo": "Prezzi tra piattaforme",
+    "intro": "La stessa carta graduata su più piattaforme. Cerca il numero di certificato.",
+    "differenza": "Differenza tra il valore più alto e il più basso: {importo}",
+    "unaSola": "Questa carta compare su una sola piattaforma.",
+    "colonne": {
+      "piattaforma": "Piattaforma",
+      "valore": "Valore dichiarato",
+      "vendita": "Ultima vendita"
+    }
+  },
+  "wallet": {
+    "titolo": "Wallet",
+    "conteggio": "{numero} di {massimo} wallet",
+    "sicurezza": "Non ti chiederemo mai la chiave privata o la frase di recupero. Per collegare un wallet basta firmare un messaggio o incollare l'indirizzo.",
+    "verificato": "Verificato",
+    "solaLettura": "Sola lettura",
+    "senzaNome": "Wallet senza nome",
+    "copia": "Copia l'indirizzo",
+    "copiato": "Indirizzo copiato",
+    "rinomina": "Rinomina",
+    "nome": "Nome",
+    "rimuoviTitolo": "Rimuovere questo wallet?",
+    "rimuoviTesto": "Il riepilogo non conterà più i suoi movimenti. Puoi ricollegarlo quando vuoi.",
+    "rimosso": "Wallet rimosso",
+    "rinominato": "Nome salvato",
+    "aggiunto": "Wallet aggiunto",
+    "collegato": "Wallet verificato e collegato",
+    "vuoto": {
+      "titolo": "Nessun wallet collegato",
+      "testo": "Collega il primo wallet per vedere spese, buyback e carte."
+    },
+    "firma": {
+      "titolo": "Collega con una firma",
+      "testo": "Firmi un messaggio di testo: nessuna transazione, nessun costo.",
+      "phantom": "Firma con Phantom",
+      "evm": "Firma con MetaMask",
+      "inCorso": "Conferma la firma nel wallet"
+    },
+    "aggiungi": {
+      "titolo": "Aggiungi in sola lettura",
+      "testo": "Per i wallet che non possono firmare, come quello integrato di Courtyard con l'email.",
+      "campo": "Indirizzo del wallet",
+      "nome": "Nome del wallet",
+      "nomeAiuto": "Per riconoscerlo, ad esempio «Courtyard».",
+      "azione": "Aggiungi"
+    },
+    "dove": "Dove trovo l'indirizzo?",
+    "limitePiano": "Hai raggiunto i {massimo} wallet del tuo piano."
+  },
+  "limiti": {
+    "titolo": "Limiti",
+    "intro": "Ti avvisiamo una volta per periodo quando la spesa raggiunge il limite.",
+    "nuovo": "Nuovo limite",
+    "modifica": "Modifica il limite",
+    "importo": "Importo (€)",
+    "periodo": "Periodo",
+    "piattaforma": "Piattaforma",
+    "tutte": "Tutte le piattaforme",
+    "canale": "Avviso via",
+    "attivo": "Avviso attivo",
+    "salvato": "Limite salvato",
+    "eliminato": "Limite eliminato",
+    "eliminaTitolo": "Eliminare questo limite?",
+    "eliminaTesto": "Non riceverai più avvisi per questo limite.",
+    "freeNota": "Nel Free hai un limite mensile complessivo. Limiti per piattaforma, settimanali e giornalieri sono nel Pro.",
+    "pushNota": "Per ricevere notifiche push attivale in Impostazioni.",
+    "vuoto": {
+      "titolo": "Nessun limite",
+      "testo": "Imposta un tetto di spesa: ti avvisiamo quando lo raggiungi."
+    }
+  },
+  "carte": {
+    "titolo": "Carte",
+    "totale": "Valore dichiarato totale",
+    "ultimeVendite": "Somma delle ultime vendite",
+    "numero": "{numero} carte",
+    "vuoto": {
+      "titolo": "Nessuna carta sui tuoi wallet",
+      "testo": "Qui compaiono le carte possedute dai wallet collegati, su Solana, Polygon e Base."
+    }
+  },
+  "report": {
+    "titolo": "Report",
+    "intro": "Le operazioni di un anno per il commercialista.",
+    "anno": "Anno",
+    "csv": "Scarica CSV",
+    "koinly": "Scarica per Koinly",
+    "operazioni": "{numero} operazioni nell'anno",
+    "stimateEscluse": "I pagamenti con carta stimati non sono nel file per Koinly.",
+    "scaricato": "File scaricato",
+    "vuoto": {
+      "titolo": "Nessuna operazione in quest'anno",
+      "testo": "Scegli un altro anno o collega i wallet che hai usato."
+    },
+    "free": {
+      "titolo": "Il report fiscale è incluso nel Pro",
+      "testo": "Con il Pro scarichi le operazioni dell'anno in CSV e in un formato che Koinly importa. Riepilogo, limite e avviso restano gratuiti."
+    }
+  },
+  "impostazioni": {
+    "titolo": "Impostazioni",
+    "aspetto": "Aspetto",
+    "avvisi": "Avvisi",
+    "consensoEmail": "Avvisi via email",
+    "consensoEmailAiuto": "Ricevi all'indirizzo dell'account l'avviso quando raggiungi un limite.",
+    "consensoPush": "Notifiche push su questo dispositivo",
+    "consensoPushAiuto": "Il browser ti chiederà il permesso.",
+    "pushProva": "Invia una notifica di prova",
+    "pushInviata": "Notifica di prova inviata",
+    "salvato": "Preferenze salvate",
+    "piano": "Piano",
+    "pianoAttuale": "Piano attuale: {piano}",
+    "provaFino": "Prova gratuita fino al {data}",
+    "rinnovo": "Rinnovo il {data}",
+    "proNonAttivo": "Il Pro non è ancora disponibile: oggi tutte le funzioni attive sono incluse nel Free.",
+    "avviaProva": "Prova il Pro per {giorni} giorni",
+    "provaAvviata": "Prova attivata fino al {data}",
+    "abbonatiMese": "Abbonati: {prezzo} al mese",
+    "abbonatiAnno": "Abbonati: {prezzo} all'anno",
+    "gestisci": "Gestisci l'abbonamento",
+    "dati": "I tuoi dati",
+    "esporta": "Scarica i miei dati",
+    "esportaAiuto": "Un file JSON con account, wallet, limiti, preferenze e movimenti.",
+    "esportato": "Dati scaricati",
+    "account": "Account",
+    "email": "Accesso come {email}",
+    "esci": "Esci",
+    "elimina": "Elimina l'account",
+    "eliminaTesto": "Cancelliamo account, wallet, limiti, preferenze e iscrizioni alle notifiche. Non si può annullare.",
+    "eliminaConferma": "Per confermare scrivi {parola}",
+    "eliminaParola": "ELIMINA",
+    "eliminaAzione": "Elimina definitivamente",
+    "eliminato": "Account eliminato"
+  },
+  "nonTrovata": {
+    "titolo": "Pagina non trovata",
+    "testo": "L'indirizzo non corrisponde a nessuna pagina.",
+    "azione": "Torna alla pagina iniziale"
+  }
+}

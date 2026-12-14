@@ -1,0 +1,975 @@
+{
+  "app": {
+    "nome": "HoloTally",
+    "descrizione": "Spending, buybacks, cards and prices of your digital packs in one place, from public blockchain data."
+  },
+  "nav": {
+    "saltaAlContenuto": "Skip to content",
+    "home": "HoloTally, home page",
+    "principale": "Main navigation",
+    "areaPersonale": "Your account sections",
+    "guida": "Guide",
+    "apriGuida": "Open the Guide",
+    "piani": "Plans",
+    "accedi": "Sign in",
+    "esci": "Sign out",
+    "mioRiepilogo": "My summary",
+    "riepilogo": "Summary",
+    "wallet": "Wallets",
+    "limiti": "Limits",
+    "carte": "Cards",
+    "report": "Report",
+    "impostazioni": "Settings"
+  },
+  "tema": {
+    "etichetta": "Theme",
+    "passaAScuro": "Switch to dark theme",
+    "passaAChiaro": "Switch to light theme",
+    "scelte": {
+      "light": "Light",
+      "dark": "Dark",
+      "sistema": "Same as system"
+    }
+  },
+  "lingua": {
+    "etichetta": "Language",
+    "it": "Italiano",
+    "en": "English"
+  },
+  "piattaforme": {
+    "collector_crypt": "Collector Crypt",
+    "courtyard": "Courtyard",
+    "phygitals": "Phygitals",
+    "beezie": "Beezie"
+  },
+  "chain": {
+    "solana": "Solana",
+    "polygon": "Polygon",
+    "base": "Base"
+  },
+  "famiglie": {
+    "solana": "Solana",
+    "evm": "Ethereum (Polygon, Base)"
+  },
+  "tipiMovimento": {
+    "acquisto_pack": "Pack purchase",
+    "buyback": "Buyback",
+    "vendita": "Sale",
+    "acquisto_mercato": "Marketplace purchase",
+    "trasferimento_in": "Received",
+    "trasferimento_out": "Sent",
+    "ritiro": "Physical redemption"
+  },
+  "periodi": {
+    "giorno": "Daily",
+    "settimana": "Weekly",
+    "mese": "Monthly"
+  },
+  "canali": {
+    "email": "Email",
+    "push": "Push notification"
+  },
+  "comuni": {
+    "esempio": "Example",
+    "stimato": "estimated",
+    "valoreDichiarato": "declared value",
+    "pro": "Pro",
+    "annulla": "Cancel",
+    "salva": "Save",
+    "rimuovi": "Remove",
+    "elimina": "Delete",
+    "modifica": "Edit",
+    "chiudi": "Close",
+    "cerca": "Search",
+    "tutte": "All",
+    "facoltativo": "optional",
+    "aggiornatoIl": "Updated on {data}",
+    "fonte": "Source: {fonte}",
+    "nonDisponibile": "Not available",
+    "comeFunziona": "How does it work?",
+    "scopriPro": "Explore Pro",
+    "soloPro": "Available with Pro",
+    "circa": "about {importo}"
+  },
+  "stati": {
+    "caricamento": "Loading",
+    "riprova": "Try again",
+    "nonConfigurato": {
+      "titolo": "Service not configured yet",
+      "testo": "This section needs the database, which is not connected in this installation. Information pages and the Guide still work."
+    }
+  },
+  "errori": {
+    "titolo": "Something went wrong",
+    "non_autenticato": "Your session has expired. Sign in again.",
+    "input_non_valido": "The data you entered is not valid. Check it and try again.",
+    "limite_wallet": "You have reached the maximum number of wallets for your plan. Remove one or upgrade to Pro.",
+    "firma_non_valida": "The signature does not match the address. Sign with the same wallet you want to connect.",
+    "nonce_scaduto": "The message to sign has expired. Start the connection again.",
+    "troppe_richieste": "Too many requests in a short time. Wait a minute and try again.",
+    "servizio_non_configurato": "The service is not configured yet.",
+    "pro_non_attivo": "The Pro plan is not available yet: everything is included in Free for now.",
+    "non_trovato": "We could not find what you are looking for.",
+    "errore_interno": "Service error. Try again shortly.",
+    "numero_limiti": "You already have the maximum number of limits for your plan. Edit the existing one.",
+    "limite_solo_pro": "Daily, weekly and per-platform limits are included in Pro.",
+    "prova_gia_usata": "You have already used the free trial.",
+    "wallet_duplicato": "This wallet is already connected to your account.",
+    "wallet_assente": "We cannot find a wallet in this browser. Install the extension or open the page from the wallet app.",
+    "firma_rifiutata": "You cancelled the signature. No wallet was connected.",
+    "cambi_mancanti": "Euro/dollar exchange rates are missing, so amounts cannot be calculated. Try again later.",
+    "push_non_supportate": "This browser does not support push notifications. Use email or install the app.",
+    "push_negate": "Notifications are blocked in the browser settings. Unblock them and try again.",
+    "rete": "No connection or a slow one. Check your network and try again."
+  },
+  "piede": {
+    "strumenti": "Tools",
+    "informazioni": "Information",
+    "privacy": "Privacy",
+    "termini": "Terms of use",
+    "indipendenza": "HoloTally is an independent, read-only service. It is not affiliated with Collector Crypt, Courtyard, Phygitals or Beezie, does not sell packs and receives no compensation from the platforms.",
+    "gioco": "Gambling can be addictive. If you are worried, call the Italian National Institute of Health (ISS) free helpline: {numero}. It is free and anonymous.",
+    "chiamaIss": "Call the ISS helpline"
+  },
+  "strumenti": {
+    "prova": "Try without signing in",
+    "certificato": "Look up a certificate",
+    "regole": "Pack rules",
+    "ritiro": "Redemption cost",
+    "prezzi": "Prices across platforms"
+  },
+  "riepilogo": {
+    "titolo": "Summary",
+    "speso": "Spent",
+    "rientrato": "Returned through buybacks",
+    "valoreCarte": "Cards held",
+    "ultimaVendita": "last sale: {importo}",
+    "netto": "Net result",
+    "quotaStimata": "{quota} of spending is estimated: card payments calculated as pulls times pack price.",
+    "acquisti": "Pack purchases: {numero}",
+    "perMese": "By month",
+    "perPiattaforma": "By platform",
+    "mese": "Month",
+    "piattaforma": "Platform",
+    "storicoFree": "On the Free plan you see the last 12 months.",
+    "perPiattaformaPro": "The breakdown by platform and by pack is included in Pro.",
+    "importiNota": "Amounts in euro at the exchange rate of each transaction's day.",
+    "nessunWallet": {
+      "titolo": "Connect your first wallet",
+      "testo": "The summary comes from your wallets' activity. Sign a message or paste the address.",
+      "azione": "Connect a wallet"
+    },
+    "nessunMovimento": {
+      "titolo": "No activity yet",
+      "testo": "We found no pack purchases on your wallets. If you just connected them, the first read can take a few minutes."
+    },
+    "limiteTitolo": "Spending limits",
+    "nessunLimite": "No limit set.",
+    "impostaLimite": "Set a limit"
+  },
+  "limite": {
+    "nomeMese": "Monthly limit",
+    "nomeSettimana": "Weekly limit",
+    "nomeGiorno": "Daily limit",
+    "conPiattaforma": "{nome} · {piattaforma}",
+    "restano": "{importo} left",
+    "superato": "Exceeded by {importo}",
+    "spesoSu": "{speso} of {totale}",
+    "inPausa": "Paused"
+  },
+  "landing": {
+    "meta": "Spending, buybacks, cards and prices of your digital packs on Collector Crypt, Courtyard, Phygitals and Beezie, from public blockchain data. Read only.",
+    "hero": {
+      "titolo": "All your digital packs, in one place",
+      "testo": "How much you spent, how much came back through buybacks and what the cards you hold are worth, on Collector Crypt, Courtyard, Phygitals and Beezie. From public blockchain data.",
+      "accedi": "Sign in with email or Google",
+      "prova": "Try without signing in",
+      "nota": "Read only: no transactions, no access to funds.",
+      "anteprimaEtichetta": "Summary preview with example numbers",
+      "anteprimaMese": "December"
+    },
+    "funzioni": {
+      "titolo": "What you can do",
+      "f1": {
+        "titolo": "Spending and limits",
+        "testo": "Spent, returned and net result by month and by platform. A spending limit with an alert, on the free plan too."
+      },
+      "f5": {
+        "titolo": "Multi-chain portfolio",
+        "testo": "The cards you own on Solana, Polygon and Base in a single view, with declared value and last sale."
+      },
+      "f2": {
+        "titolo": "A card's history",
+        "testo": "Pull, sell-backs, changes of hands and prices paid. Search by certificate number."
+      },
+      "f6": {
+        "titolo": "Prices across platforms",
+        "testo": "The same graded card on several marketplaces, with the price differences."
+      },
+      "f7": {
+        "titolo": "Expected cost",
+        "testo": "What it costs on average to get a card by opening packs, always next to the price to buy it."
+      },
+      "f8": {
+        "titolo": "Tax report",
+        "testo": "The year's transactions for your accountant, with CSV and Koinly export."
+      }
+    },
+    "come": {
+      "titolo": "How it works",
+      "passi": [
+        {
+          "titolo": "Sign in",
+          "testo": "With email you get a 6-digit code; or use Google. No passwords."
+        },
+        {
+          "titolo": "Connect your wallets",
+          "testo": "Sign a message with Phantom, MetaMask or another wallet, or paste the address."
+        },
+        {
+          "titolo": "Read the numbers",
+          "testo": "Spending, buybacks and cards update on their own from blockchain data."
+        }
+      ]
+    },
+    "sicurezza": {
+      "titolo": "It only reads",
+      "testo": "HoloTally does not touch your funds and cannot do so.",
+      "punti": [
+        "To connect a wallet you only sign a text message, or paste the address.",
+        "Signing sends no transactions, costs nothing and grants no permission over funds.",
+        "We will never ask for your private key or recovery phrase.",
+        "Export or delete your data whenever you want, from Settings."
+      ]
+    },
+    "prezzi": {
+      "titolo": "Pricing"
+    },
+    "faq": {
+      "titolo": "Frequently asked questions",
+      "voci": [
+        {
+          "domanda": "Is HoloTally connected to the platforms?",
+          "risposta": "No. It is an independent service: it reads public blockchain data and receives no compensation from Collector Crypt, Courtyard, Phygitals or Beezie."
+        },
+        {
+          "domanda": "I use Courtyard with email: how do I connect my wallet?",
+          "risposta": "Courtyard creates an embedded wallet for you, managed by Privy, which usually cannot sign on other sites. Copy the wallet address (it starts with 0x) from your Courtyard profile and add it as read-only. The Guide explains where to find it."
+        },
+        {
+          "domanda": "Is signing a message risky?",
+          "risposta": "No. The signature proves the wallet is yours: it sends no transactions and costs nothing. Before signing, check that the text mentions HoloTally and wallet verification."
+        },
+        {
+          "domanda": "How do you count credit card payments?",
+          "risposta": "They are not on the blockchain: we estimate them as number of pulls times pack price and always mark them as estimated."
+        },
+        {
+          "domanda": "How fresh is the data?",
+          "risposta": "Every hour on the Free plan, every 5 minutes on Pro."
+        },
+        {
+          "domanda": "Can I delete my account?",
+          "risposta": "Yes, from Settings. We delete account, wallets, limits and preferences. You can export your data first."
+        }
+      ]
+    }
+  },
+  "piani": {
+    "titolo": "Plans",
+    "intro": "Basic protection stays free: summary, one limit and its alert. The Pro price is fixed and does not depend on how much you spend.",
+    "free": {
+      "nome": "Free",
+      "prezzo": "€0",
+      "periodo": "forever",
+      "punti": [
+        "2 wallets, verified or read-only",
+        "Monthly summary, last 12 months",
+        "1 monthly limit with alert",
+        "Card history, pack rules and redemption cost",
+        "Expected cost included"
+      ],
+      "azione": "Start for free"
+    },
+    "pro": {
+      "nome": "Pro",
+      "periodo": "per year",
+      "alternativa": "or {mensile} per month. Yearly saves you {percentuale}%.",
+      "prova": "{giorni}-day free trial, no card required.",
+      "punti": [
+        "Up to 20 wallets",
+        "Full history, by platform and by pack",
+        "Per-platform, weekly and daily limits",
+        "Tax report with CSV and Koinly export",
+        "Alerts on followed cards and packs"
+      ],
+      "azione": "Upgrade to Pro"
+    },
+    "confronto": {
+      "titolo": "Full comparison",
+      "funzione": "Feature",
+      "righe": [
+        {
+          "funzione": "Preview without signing in",
+          "free": "1 address, not saved",
+          "pro": "Included"
+        },
+        {
+          "funzione": "Monitored wallets",
+          "free": "2, verified or read-only",
+          "pro": "Up to 20"
+        },
+        {
+          "funzione": "Spending summary",
+          "free": "By month, last 12 months",
+          "pro": "Full history, by platform and by pack"
+        },
+        {
+          "funzione": "Spending limits",
+          "free": "1 overall monthly limit",
+          "pro": "Per platform, weekly and daily"
+        },
+        {
+          "funzione": "Limit alerts",
+          "free": "Email or push notification",
+          "pro": "Push and email, for every limit"
+        },
+        {
+          "funzione": "Data refresh",
+          "free": "Every hour",
+          "pro": "Every 5 minutes"
+        },
+        {
+          "funzione": "Slab history",
+          "free": "Card pages and certificate search",
+          "pro": "Followed cards, with alerts on owner changes and sales"
+        },
+        {
+          "funzione": "Rules archive",
+          "free": "Current rules and last change date",
+          "pro": "All versions; alerts on followed packs"
+        },
+        {
+          "funzione": "Redemption cost in Italy",
+          "free": "Calculator for one card",
+          "pro": "Comparison across platforms"
+        },
+        {
+          "funzione": "Multi-chain portfolio",
+          "free": "On the 2 wallets",
+          "pro": "Up to 20 wallets"
+        },
+        {
+          "funzione": "Prices across platforms",
+          "free": "Lookup",
+          "pro": "Alerts on price differences of followed cards"
+        },
+        {
+          "funzione": "Expected cost",
+          "free": "Included",
+          "pro": "Included"
+        },
+        {
+          "funzione": "Tax report and export",
+          "free": "No",
+          "pro": "CSV, Koinly, yearly PDF"
+        }
+      ]
+    },
+    "stato": "At launch everything is on the Free plan; Pro is switched on later. Subscriptions only from the website, paid with Stripe."
+  },
+  "prova": {
+    "titolo": "Try without signing in",
+    "intro": "Paste a Solana or Ethereum (Polygon, Base) wallet address and see the summary.",
+    "avviso": "We do not save the address. The summary may be partial: the preview reads only part of the history.",
+    "campo": "Wallet address",
+    "aiuto": "Starts with 0x for Polygon and Base; for Solana it is a string of 32-44 letters and numbers.",
+    "dove": "Where do I find the address?",
+    "azione": "Show the summary",
+    "riconosciuto": "{famiglia} address",
+    "parziale": "Partial summary: the full history arrives when you connect the wallet to your account.",
+    "vuoto": {
+      "titolo": "No pack purchases found",
+      "testo": "This address has no purchases on the platforms we follow. Check that you pasted the right wallet."
+    },
+    "salva": "Sign in to save it and get the full history"
+  },
+  "validazione": {
+    "indirizzoVuoto": "Paste the wallet address.",
+    "indirizzoNonValido": "Invalid address: it must start with 0x followed by 40 characters, or be a Solana address.",
+    "indirizzoChecksum": "Invalid address: check upper and lower case, or paste it all in lower case.",
+    "emailNonValida": "Invalid email: check that it has the at sign and a domain.",
+    "codiceNonValido": "The code has 6 digits.",
+    "importoNonValido": "Enter an amount greater than zero.",
+    "etichettaLunga": "The name can have at most 40 characters."
+  },
+  "accedi": {
+    "titolo": "Sign in",
+    "intro": "Get a 6-digit code by email. No passwords.",
+    "email": "Email",
+    "invia": "Get the code",
+    "oppure": "or",
+    "google": "Continue with Google",
+    "codice": "6-digit code",
+    "codiceInviato": "We sent the code to {email}. Check your spam folder too.",
+    "verifica": "Sign in",
+    "reinvia": "Send a new code",
+    "reinviaTra": "New code in {secondi} s",
+    "cambiaEmail": "Change email",
+    "codiceErrato": "Wrong or expired code. Check the digits or request a new one.",
+    "inviato": "Code sent",
+    "consenso": "By signing in you accept the Terms of use and confirm you have read the Privacy notice.",
+    "giaDentro": "You are already signed in.",
+    "benvenuto": "Signed in"
+  },
+  "guida": {
+    "titolo": "Guide",
+    "intro": "How to use HoloTally, step by step.",
+    "indice": "On this page",
+    "cerca": "Search the Guide",
+    "nessunRisultato": "No section contains “{testo}”. Try another word.",
+    "contatti": "Write to {email}. We reply on working days.",
+    "sezioni": [
+      {
+        "id": "panoramica",
+        "titolo": "Overview",
+        "testo": [
+          "HoloTally shows in one place how much you spent on digital packs, how much came back through buybacks, the cards you own and their prices, on Collector Crypt, Courtyard, Phygitals and Beezie.",
+          "The numbers come from public blockchain data. HoloTally is read-only: it does not open packs, does not hold funds and does not recommend purchases."
+        ]
+      },
+      {
+        "id": "primi-passi",
+        "titolo": "Getting started",
+        "testo": [
+          "To start you only need an email and the address of at least one wallet."
+        ],
+        "passi": [
+          "Open Sign in and enter your email, or choose Continue with Google.",
+          "Enter the 6-digit code you receive by email.",
+          "Go to Wallets and connect your first wallet: by signing a message or pasting the address.",
+          "Wait for the first read (usually a few minutes) and open the Summary.",
+          "If you like, set a monthly spending limit in Limits."
+        ]
+      },
+      {
+        "id": "wallet",
+        "titolo": "Connecting a wallet",
+        "testo": [
+          "Verified: you sign a text message with Phantom (Solana) or with MetaMask or another Ethereum wallet. The signature proves the wallet is yours, sends no transactions and costs nothing.",
+          "Read-only: you paste the address. It works for embedded wallets, like Courtyard's when you sign in with email, which usually cannot sign on other sites.",
+          "An Ethereum address covers both Polygon and Base. On Free you can connect 2 wallets, on Pro up to 20.",
+          "We will never ask for your private key or recovery phrase (12 or 24 words). If someone asks for them on our behalf, it is a scam."
+        ],
+        "passi": [
+          "Open Wallets.",
+          "Choose Sign with Phantom or Sign with MetaMask, or paste the address under Add as read-only.",
+          "If you sign, check that the message mentions HoloTally and confirm in the wallet.",
+          "Give the wallet a name, if you like, to recognise it in the summary."
+        ]
+      },
+      {
+        "id": "riepilogo",
+        "titolo": "Spending summary",
+        "testo": [
+          "Spent: pack payments on the blockchain, plus estimated card payments (pulls times pack price), always marked as estimated.",
+          "Returned: buybacks received from the platforms.",
+          "Cards held: the value declared by the platform; next to it you find the last sale on the blockchain.",
+          "Net result: returned plus cards held minus spent. The sign is always written: + if you are above, − if you are below.",
+          "Amounts are in euro at the exchange rate of each transaction's day. On Free you see the last 12 months; on Pro the full history, by platform and by pack."
+        ]
+      },
+      {
+        "id": "limiti",
+        "titolo": "Spending limits and alerts",
+        "testo": [
+          "A limit alerts you when spending in the period reaches it. On Free you have one overall monthly limit; on Pro also per-platform, weekly and daily limits.",
+          "The alert arrives once per period, by email or push notification, as you choose."
+        ],
+        "passi": [
+          "Open Limits.",
+          "Enter the amount in euro and choose how to receive the alert.",
+          "Press Save. The bar shows how much you spent and how much is left.",
+          "For push notifications, turn them on first in Settings."
+        ]
+      },
+      {
+        "id": "carte",
+        "titolo": "Your cards",
+        "testo": [
+          "In Cards you find the cards owned by your wallets on Solana, Polygon and Base, with declared value and last sale. Tap a card to see its history."
+        ]
+      },
+      {
+        "id": "storia",
+        "titolo": "Card history and certificates",
+        "testo": [
+          "A card's page shows the pull, sell-backs to the platform, changes of hands and prices paid.",
+          "With Look up a certificate you find a graded card by its certificate number, where the platform makes it available.",
+          "Next to the price to buy the card you always find the expected cost of getting it by opening packs, with no verdicts."
+        ]
+      },
+      {
+        "id": "regole",
+        "titolo": "Pack rules",
+        "testo": [
+          "The archive saves the rules published by the platforms: pack price, value distribution, buyback percentage and window.",
+          "On Free you see the current rules and the date of the last change; on Pro all versions and what changed."
+        ]
+      },
+      {
+        "id": "ritiro",
+        "titolo": "Redemption cost in Italy",
+        "testo": [
+          "The calculator adds up shipping, fees, customs clearance, duty and VAT to have a card shipped to Italy.",
+          "Choose the platform and enter the card value. If a rate is not in the archive yet, you can enter it by hand."
+        ]
+      },
+      {
+        "id": "prezzi",
+        "titolo": "Prices across platforms",
+        "testo": [
+          "Look up a certificate number to see the same graded card on several platforms, with declared value, last sale and the difference between prices."
+        ]
+      },
+      {
+        "id": "costo-atteso",
+        "titolo": "Expected cost",
+        "testo": [
+          "It is what it costs on average to get a card in that value range by opening packs: pack price divided by the probability of pulling it, also net of average buybacks.",
+          "It is an average: people who open packs can spend much more. We always show it next to the price to buy the card directly."
+        ]
+      },
+      {
+        "id": "report",
+        "titolo": "Tax report (Pro)",
+        "testo": [
+          "In Report you download a year's transactions as CSV, or as a CSV that Koinly imports directly.",
+          "Estimated card payments are left out of the Koinly file: they are not blockchain transactions."
+        ]
+      },
+      {
+        "id": "indirizzi",
+        "titolo": "Where to find your wallet address",
+        "testo": [
+          "A Solana address is a string of 32-44 letters and numbers. An Ethereum address (Polygon and Base) starts with 0x and is 42 characters long. Copy only the address: never the private key or the recovery words."
+        ],
+        "voci": [
+          {
+            "titolo": "Collector Crypt (Solana)",
+            "testo": "If you sign in with Phantom or another Solana wallet, the address is that wallet's: copy it from the extension. If you sign in with email, open your profile on Collector Crypt and look for the wallet or deposit section."
+          },
+          {
+            "titolo": "Courtyard (Polygon)",
+            "testo": "With email, Courtyard creates an embedded wallet managed by Privy. Open your profile or account settings on Courtyard and copy the wallet address starting with 0x. Add it as read-only: the embedded wallet usually cannot sign on other sites. If you use MetaMask, the address is your MetaMask account's."
+          },
+          {
+            "titolo": "Phygitals (Solana)",
+            "testo": "The address is that of the Solana wallet you sign in with; with email, look for it in your profile or wallet page on Phygitals."
+          },
+          {
+            "titolo": "Beezie (Base and Solana)",
+            "testo": "It depends on the network you use: on Base the address starts with 0x, on Solana it does not. You find it in your profile or in the wallet connected to Beezie."
+          }
+        ]
+      },
+      {
+        "id": "dati",
+        "titolo": "Your data",
+        "testo": [
+          "We only keep your account email, wallet addresses and preferences. We never write addresses, emails or amounts to technical logs.",
+          "In Settings you can download all your data as a file or delete your account permanently."
+        ]
+      },
+      {
+        "id": "faq",
+        "titolo": "Frequently asked questions",
+        "testo": [],
+        "voci": [
+          {
+            "titolo": "I don't see my purchases.",
+            "testo": "The first read of a wallet can take a few minutes. Check that you connected the wallet you paid for packs with; for Courtyard with email you need the embedded wallet's address."
+          },
+          {
+            "titolo": "Why are some amounts estimated?",
+            "testo": "Credit card payments are not on the blockchain: we calculate them as pulls times pack price."
+          },
+          {
+            "titolo": "Is the card value the selling price?",
+            "testo": "No: it is the value declared by the platform. Next to it you find the last sale on the blockchain, which may differ."
+          },
+          {
+            "titolo": "I don't receive the sign-in code.",
+            "testo": "Check your spam folder and that the email is spelled correctly. After a minute you can request a new code."
+          },
+          {
+            "titolo": "Wallet signing does not start.",
+            "testo": "Open the page in the browser where the wallet is installed, or in the wallet app's built-in browser. Alternatively add the address as read-only."
+          }
+        ]
+      },
+      {
+        "id": "contatti",
+        "titolo": "Contact",
+        "testo": []
+      }
+    ]
+  },
+  "legale": {
+    "bozza": "Draft to be reviewed by a lawyer before publication.",
+    "aggiornata": "Last updated: {data}"
+  },
+  "privacy": {
+    "titolo": "Privacy notice",
+    "sezioni": [
+      {
+        "titolo": "Data controller",
+        "testo": [
+          "[To be completed: name, address and contacts of the controller.]"
+        ]
+      },
+      {
+        "titolo": "Data we process",
+        "testo": [
+          "Account email; from Google we keep only the email.",
+          "Addresses of the wallets you connect and the related public blockchain activity.",
+          "Preferences (language, consents), spending limits and, if you turn them on, the technical data of push notifications.",
+          "For the Pro plan: subscription status; payment data is processed by Stripe."
+        ]
+      },
+      {
+        "titolo": "Why we process it",
+        "testo": [
+          "To show you the spending summary, cards and limits (performance of the service).",
+          "To send you alerts by email or push only if you consent.",
+          "To manage the subscription and tax obligations."
+        ]
+      },
+      {
+        "titolo": "Blockchain data",
+        "testo": [
+          "On-chain activity is public. Linked to your account it can reveal spending habits: we handle it with particular care and do not share it."
+        ]
+      },
+      {
+        "titolo": "Retention",
+        "testo": [
+          "We keep data while the account is active. If you delete the account we erase email, wallets, limits and preferences; subscription tax records are kept for the period required by law."
+        ]
+      },
+      {
+        "titolo": "Providers",
+        "testo": [
+          "Supabase (database and sign-in), Stripe (payments), the alert email provider and Google for Google sign-in. [To be completed with locations and safeguards for transfers outside the EU.]"
+        ]
+      },
+      {
+        "titolo": "Cookies",
+        "testo": [
+          "We only use technical storage, needed for sign-in and to remember theme and language. No profiling or analytics cookies."
+        ]
+      },
+      {
+        "titolo": "Your rights",
+        "testo": [
+          "You can access, export, correct and delete your data and withdraw consent at any time from Settings, and lodge a complaint with the Italian Data Protection Authority."
+        ]
+      }
+    ]
+  },
+  "termini": {
+    "titolo": "Terms of use",
+    "sezioni": [
+      {
+        "titolo": "The service",
+        "testo": [
+          "HoloTally shows information read from public blockchain data and the platforms' public pages. It is read-only: it does not sell packs, hold funds or execute transactions."
+        ]
+      },
+      {
+        "titolo": "No advice",
+        "testo": [
+          "The information is not purchase, investment or tax advice. The expected cost is a statistical average, not a forecast."
+        ]
+      },
+      {
+        "titolo": "Data accuracy",
+        "testo": [
+          "Data may be incomplete or delayed; some amounts are estimates and are marked as such. Always check important information."
+        ]
+      },
+      {
+        "titolo": "Account",
+        "testo": [
+          "You sign in with email or Google. You are responsible for the wallets you connect: connect only wallets that are yours or that you are allowed to use."
+        ]
+      },
+      {
+        "titolo": "Pro plan",
+        "testo": [
+          "Pro costs €2.99 per month or €24.99 per year, with a 14-day free trial. It renews automatically and can be cancelled at any time from the Stripe portal. [To be completed: right of withdrawal and VAT.]"
+        ]
+      },
+      {
+        "titolo": "Responsible gambling",
+        "testo": [
+          "HoloTally does not promote opening packs. If gambling is causing you problems, call the Italian National Institute of Health free helpline, 800 558 822."
+        ]
+      },
+      {
+        "titolo": "Liability",
+        "testo": [
+          "[To be completed: limitations of liability, governing law and jurisdiction.]"
+        ]
+      }
+    ]
+  },
+  "certificato": {
+    "titolo": "Look up a certificate",
+    "intro": "Find a graded card by its certificate number, where the platform makes it available.",
+    "campo": "Certificate number",
+    "aiuto": "PSA number: digits only (5 to 12), as on the card's label.",
+    "azione": "Search",
+    "vuoto": {
+      "titolo": "No card with this certificate",
+      "testo": "Check the number. The certificate is always available only for Courtyard; on other platforms it depends on the published data."
+    },
+    "risultati": "Cards found",
+    "psa": {
+      "titolo": "PSA certificate data",
+      "soggetto": "Card",
+      "anno": "Year",
+      "marca": "Set",
+      "voto": "Grade",
+      "popolazione": "Copies with this grade"
+    },
+    "nessunaPiattaforma": "None of the platforms we follow has this card."
+  },
+  "carta": {
+    "titoloSenzaNome": "Untitled card",
+    "certificato": "Certificate {grader} {numero}",
+    "voto": "Grade {voto}",
+    "proprietario": "Current owner",
+    "storia": "Changes of hands",
+    "nessunPassaggio": "No transfers recorded for this card.",
+    "colonne": {
+      "data": "Date",
+      "tipo": "Operation",
+      "da": "From",
+      "a": "To",
+      "prezzo": "Price"
+    },
+    "valoreDichiarato": "Declared value",
+    "ultimaVendita": "Last sale",
+    "nonTrovata": {
+      "titolo": "Card not found",
+      "testo": "The link may be wrong. Try looking it up by certificate number."
+    },
+    "apri": "Open the card's history"
+  },
+  "costoAtteso": {
+    "titolo": "Price and expected cost",
+    "prezzo": "Price to buy it",
+    "prezzoNota": "last sale on the blockchain",
+    "costo": "Expected cost opening packs",
+    "costoNota": "on average {aperture} openings; net of average buybacks: {netto}",
+    "nonDisponibile": "Cannot be calculated: the published probabilities for this pack are missing.",
+    "spiegazione": "The expected cost is an average: you can spend much more. It is not advice."
+  },
+  "regole": {
+    "titolo": "Pack rules",
+    "intro": "The rules published by the platforms, saved with the date they were read. Sorted by platform and name.",
+    "prezzo": "Pack price",
+    "buyback": "Buyback",
+    "finestra": "Window",
+    "ultimaModifica": "Last change: {data}",
+    "versioni": "Versions ({numero})",
+    "differenze": "What changed from the previous version",
+    "nessunaDifferenza": "No difference in the main fields.",
+    "versioniPro": "Previous versions and differences are included in Pro.",
+    "distribuzione": "Value distribution",
+    "campi": {
+      "prezzo": "Price",
+      "quotaBuyback": "Buyback",
+      "finestraBuyback": "Buyback window",
+      "distribuzione": "Distribution"
+    },
+    "fascia": "{min} – {max}",
+    "fasciaAperta": "from {min}",
+    "vuoto": {
+      "titolo": "Archive still empty",
+      "testo": "Rules are added once the public page reader is active. Come back later."
+    }
+  },
+  "ritiro": {
+    "titolo": "Redemption cost in Italy",
+    "intro": "What it costs to have a card shipped to Italy: shipping, fees, customs clearance, duty and VAT.",
+    "valore": "Card value (€)",
+    "piattaforma": "Platform",
+    "azione": "Calculate",
+    "totale": "Total redemption cost",
+    "voci": {
+      "spedizione": "Shipping",
+      "commissioni": "Fees",
+      "sdoganamento": "Customs clearance",
+      "dazio": "Duty",
+      "iva": "Import VAT"
+    },
+    "manuale": "Enter rates by hand",
+    "campi": {
+      "spedizione": "Shipping (€)",
+      "commissioni": "Fees (€)",
+      "sdoganamento": "Customs clearance (€)",
+      "dazio": "Duty (%)",
+      "iva": "VAT (%)",
+      "ue": "Shipped from an EU country (no duty or import VAT)"
+    },
+    "vuoto": {
+      "titolo": "No rates in the archive",
+      "testo": "We do not have the platforms' published rates yet. Enter the ones you know below."
+    },
+    "confronto": "Comparison across platforms",
+    "confrontoPro": "The comparison across all platforms is included in Pro.",
+    "tariffaDel": "Rate of {data}"
+  },
+  "prezzi": {
+    "titolo": "Prices across platforms",
+    "intro": "The same graded card on several platforms. Look up the certificate number.",
+    "differenza": "Difference between the highest and lowest value: {importo}",
+    "unaSola": "This card appears on one platform only.",
+    "colonne": {
+      "piattaforma": "Platform",
+      "valore": "Declared value",
+      "vendita": "Last sale"
+    }
+  },
+  "wallet": {
+    "titolo": "Wallets",
+    "conteggio": "{numero} of {massimo} wallets",
+    "sicurezza": "We will never ask for your private key or recovery phrase. To connect a wallet you only sign a message or paste the address.",
+    "verificato": "Verified",
+    "solaLettura": "Read-only",
+    "senzaNome": "Unnamed wallet",
+    "copia": "Copy the address",
+    "copiato": "Address copied",
+    "rinomina": "Rename",
+    "nome": "Name",
+    "rimuoviTitolo": "Remove this wallet?",
+    "rimuoviTesto": "The summary will no longer count its activity. You can reconnect it whenever you want.",
+    "rimosso": "Wallet removed",
+    "rinominato": "Name saved",
+    "aggiunto": "Wallet added",
+    "collegato": "Wallet verified and connected",
+    "vuoto": {
+      "titolo": "No wallets connected",
+      "testo": "Connect your first wallet to see spending, buybacks and cards."
+    },
+    "firma": {
+      "titolo": "Connect with a signature",
+      "testo": "You sign a text message: no transactions, no cost.",
+      "phantom": "Sign with Phantom",
+      "evm": "Sign with MetaMask",
+      "inCorso": "Confirm the signature in your wallet"
+    },
+    "aggiungi": {
+      "titolo": "Add as read-only",
+      "testo": "For wallets that cannot sign, like Courtyard's embedded wallet when you sign in with email.",
+      "campo": "Wallet address",
+      "nome": "Wallet name",
+      "nomeAiuto": "To recognise it, for example “Courtyard”.",
+      "azione": "Add"
+    },
+    "dove": "Where do I find the address?",
+    "limitePiano": "You have reached the {massimo} wallets of your plan."
+  },
+  "limiti": {
+    "titolo": "Limits",
+    "intro": "We alert you once per period when spending reaches the limit.",
+    "nuovo": "New limit",
+    "modifica": "Edit the limit",
+    "importo": "Amount (€)",
+    "periodo": "Period",
+    "piattaforma": "Platform",
+    "tutte": "All platforms",
+    "canale": "Alert via",
+    "attivo": "Alert on",
+    "salvato": "Limit saved",
+    "eliminato": "Limit deleted",
+    "eliminaTitolo": "Delete this limit?",
+    "eliminaTesto": "You will no longer receive alerts for this limit.",
+    "freeNota": "On Free you have one overall monthly limit. Per-platform, weekly and daily limits are in Pro.",
+    "pushNota": "To receive push notifications, turn them on in Settings.",
+    "vuoto": {
+      "titolo": "No limits",
+      "testo": "Set a spending cap: we alert you when you reach it."
+    }
+  },
+  "carte": {
+    "titolo": "Cards",
+    "totale": "Total declared value",
+    "ultimeVendite": "Sum of last sales",
+    "numero": "{numero} cards",
+    "vuoto": {
+      "titolo": "No cards on your wallets",
+      "testo": "Cards owned by your connected wallets on Solana, Polygon and Base appear here."
+    }
+  },
+  "report": {
+    "titolo": "Report",
+    "intro": "A year's transactions for your accountant.",
+    "anno": "Year",
+    "csv": "Download CSV",
+    "koinly": "Download for Koinly",
+    "operazioni": "{numero} transactions in the year",
+    "stimateEscluse": "Estimated card payments are not in the Koinly file.",
+    "scaricato": "File downloaded",
+    "vuoto": {
+      "titolo": "No transactions this year",
+      "testo": "Choose another year or connect the wallets you used."
+    },
+    "free": {
+      "titolo": "The tax report is included in Pro",
+      "testo": "With Pro you download the year's transactions as CSV and in a format Koinly imports. Summary, limit and alert stay free."
+    }
+  },
+  "impostazioni": {
+    "titolo": "Settings",
+    "aspetto": "Appearance",
+    "avvisi": "Alerts",
+    "consensoEmail": "Email alerts",
+    "consensoEmailAiuto": "Get the alert at your account address when you reach a limit.",
+    "consensoPush": "Push notifications on this device",
+    "consensoPushAiuto": "The browser will ask for permission.",
+    "pushProva": "Send a test notification",
+    "pushInviata": "Test notification sent",
+    "salvato": "Preferences saved",
+    "piano": "Plan",
+    "pianoAttuale": "Current plan: {piano}",
+    "provaFino": "Free trial until {data}",
+    "rinnovo": "Renews on {data}",
+    "proNonAttivo": "Pro is not available yet: all active features are included in Free for now.",
+    "avviaProva": "Try Pro for {giorni} days",
+    "provaAvviata": "Trial active until {data}",
+    "abbonatiMese": "Subscribe: {prezzo} per month",
+    "abbonatiAnno": "Subscribe: {prezzo} per year",
+    "gestisci": "Manage subscription",
+    "dati": "Your data",
+    "esporta": "Download my data",
+    "esportaAiuto": "A JSON file with account, wallets, limits, preferences and activity.",
+    "esportato": "Data downloaded",
+    "account": "Account",
+    "email": "Signed in as {email}",
+    "esci": "Sign out",
+    "elimina": "Delete account",
+    "eliminaTesto": "We delete account, wallets, limits, preferences and notification subscriptions. This cannot be undone.",
+    "eliminaConferma": "To confirm, type {parola}",
+    "eliminaParola": "DELETE",
+    "eliminaAzione": "Delete permanently",
+    "eliminato": "Account deleted"
+  },
+  "nonTrovata": {
+    "titolo": "Page not found",
+    "testo": "The address does not match any page.",
+    "azione": "Back to the home page"
+  }
+}
