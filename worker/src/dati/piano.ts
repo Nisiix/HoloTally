@@ -47,3 +47,8 @@ export async function avviaProva(db: D1Database, utenteId: string, ora: Date = n
   if (riga === null) throw new ErroreDati('prova_gia_usata');
   return riga;
 }
+
+/** Funzioni riservate al Pro: `limite_solo_pro` (403) per gli altri piani. */
+export async function richiediPro(db: D1Database, utenteId: string): Promise<void> {
+  if ((await leggiPiano(db, utenteId)) !== 'pro') throw new ErroreDati('limite_solo_pro');
+}

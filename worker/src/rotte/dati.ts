@@ -9,7 +9,9 @@ import {
   FAMIGLIE,
   PERIODI_LIMITE,
   PIATTAFORME,
+  SOGLIA_DIFFERENZA_PCT,
   type FamigliaIndirizzo,
+  type Piattaforma,
 } from '@holotally/core';
 import { ErroreApi } from '../../../supabase/functions/_shared/http.ts';
 import * as dati from '../dati/index.ts';
@@ -40,6 +42,43 @@ function idCarta(valore: string | undefined): number {
 
 function nonTrovato(): never {
   throw new ErroreApi('non_trovato');
+}
+
+const FORMATO_PACK = /^[A-Za-z0-9._-]{1,100}$/;
+
+function slugPack(valore: unknown, campo = 'pack'): string {
+  if (typeof valore !== 'string' || !FORMATO_PACK.test(valore)) nonValido(campo);
+  return valore;
+}
+
+function paese(url: URL): string {
+  const p = url.searchParams.get('paese') ?? 'IT';
+  if (!/^[A-Z]{2}$/.test(p)) nonValido('paese');
+  return p;
+}
+
+/** Soglia in punti percentuali: assente = predefinita, null = avviso spento. */
+function sogliaDifferenza(corpo: Corpo, obbligatoria: boolean): number | null {
+  const v = corpo.sogliaDifferenzaPct;
+  if (v === undefined) {
+    if (obbligatoria) nonValido('sogliaDifferenzaPct');
+    return SOGLIA_DIFFERENZA_PCT.predefinita;
+  }
+  if (v === null) return null;
+  return numeroIntero(v, 'sogliaDifferenzaPct', SOGLIA_DIFFERENZA_PCT.minima, SOGLIA_DIFFERENZA_PCT.massima);
+}
+
+/** Valore in euro nella query (es. `150` o `150.5`), tra 0 e 1.000.000. */
+function valoreEurQuery(valore: string | null): number {
+  if (valore === null || !/^\d{1,7}(\.\d{1,2})?$/.test(valore)) nonValido('valoreEur');
+  return numeroDecimale(Number(valore), 'valoreEur', 0, 1_000_000);
+}
+
+function datiCartaRitiro(corpo: Corpo): dati.DatiCartaRitiro {
+  const cartaId = corpo.cartaId === undefined || corpo.cartaId === null ? null : numeroIntero(corpo.cartaId, 'cartaId', 1, Number.MAX_SAFE_INTEGER);
+  const etichetta = testoFacoltativo(corpo, 'etichetta', { max: 80 });
+  if (cartaId === null && etichetta === null) nonValido('etichetta');
+  return { cartaId, etichetta, valoreEur: numeroDecimale(corpo.valoreEur, 'valoreEur', 0, 1_000_000) };
 }
 
 function datiLimite(corpo: Corpo): dati.DatiLimite {
@@ -86,15 +125,9 @@ export function rotteDati(r: Router<Ctx>): Router<Ctx> {
       })
       .get(`${BASE}/regole/:piattaforma/:pack`, async ({ c, parametri }) => {
         const piattaforma = scelta(parametri.piattaforma, 'piattaforma', PIATTAFORME);
-        const pack = parametri.pack ?? '';
-        if (!/^[A-Za-z0-9._-]{1,100}$/.test(pack)) nonValido('pack');
-        return json(await dati.regolaAttuale(c.env.DB, piattaforma, pack));
+        return json(await dati.regolaAttuale(c.env.DB, piattaforma, slugPack(parametri.pack)));
       })
-      .get(`${BASE}/tariffe-ritiro`, async ({ c, url }) => {
-        const paese = url.searchParams.get('paese') ?? 'IT';
-        if (!/^[A-Z]{2}$/.test(paese)) nonValido('paese');
-        return json(await dati.leggiTariffe(c.env.DB, paese));
-      })
+      .get(`${BASE}/tariffe-ritiro`, async ({ c, url }) => json(await dati.leggiTariffe(c.env.DB, paese(url))))
 
       // ── Piano e abbonamento ──
       .get(`${BASE}/piano`, async ({ c }) => json({ piano: await dati.leggiPiano(c.env.DB, (await c.utente()).id) }))
@@ -177,6 +210,76 @@ export function rotteDati(r: Router<Ctx>): Router<Ctx> {
         const endpoint = testoObbligatorio(await leggiCorpoJson(req, MAX_CORPO), 'endpoint', { max: 1000 });
         await dati.rimuoviIscrizionePush(c.env.DB, id, endpoint);
         return vuota();
+      })
+
+      // ── Carte seguite (aggiungere e cambiare la soglia: Pro; vedere e togliere: ogni piano) ──
+      .get(`${BASE}/carte-seguite`, async ({ c }) => json(await dati.elencaCarteSeguiteDettaglio(c.env.DB, (await c.utente()).id, c.d.ora())))
+      .post(`${BASE}/carte-seguite`, async ({ c, req }) => {
+        const { id } = await c.utente();
+        const corpo = await leggiCorpoJson(req, MAX_CORPO);
+        const cartaId = numeroIntero(corpo.cartaId, 'cartaId', 1, Number.MAX_SAFE_INTEGER);
+        await dati.seguiCarta(c.env.DB, id, cartaId, sogliaDifferenza(corpo, false));
+        const [riga] = await dati.elencaCarteSeguiteDettaglio(c.env.DB, id, c.d.ora(), cartaId);
+        return json(riga ?? null, 201);
+      })
+      .put(`${BASE}/carte-seguite/:id`, async ({ c, req, parametri }) => {
+        const utente = await c.utente();
+        const cartaId = idCarta(parametri.id);
+        const soglia = sogliaDifferenza(await leggiCorpoJson(req, MAX_CORPO), true);
+        if (!(await dati.impostaSogliaCarta(c.env.DB, utente.id, cartaId, soglia))) nonTrovato();
+        return vuota();
+      })
+      .delete(`${BASE}/carte-seguite/:id`, async ({ c, parametri }) => {
+        const utente = await c.utente();
+        await dati.smettiDiSeguireCarta(c.env.DB, utente.id, idCarta(parametri.id));
+        return vuota();
+      })
+
+      // ── Pack seguiti (aggiungere: Pro; vedere e togliere: ogni piano) ──
+      .get(`${BASE}/pack-seguiti`, async ({ c }) => json(await dati.elencaPackSeguiti(c.env.DB, (await c.utente()).id)))
+      .post(`${BASE}/pack-seguiti`, async ({ c, req }) => {
+        const { id } = await c.utente();
+        const corpo = await leggiCorpoJson(req, MAX_CORPO);
+        const piattaforma: Piattaforma = scelta(corpo.piattaforma, 'piattaforma', PIATTAFORME);
+        const packSlug = slugPack(corpo.packSlug, 'packSlug');
+        await dati.seguiPack(c.env.DB, id, piattaforma, packSlug);
+        const [riga] = await dati.elencaPackSeguiti(c.env.DB, id, { piattaforma, packSlug });
+        return json(riga ?? null, 201);
+      })
+      .delete(`${BASE}/pack-seguiti/:piattaforma/:pack`, async ({ c, parametri }) => {
+        const utente = await c.utente();
+        const piattaforma = scelta(parametri.piattaforma, 'piattaforma', PIATTAFORME);
+        await dati.smettiDiSeguirePack(c.env.DB, utente.id, piattaforma, slugPack(parametri.pack));
+        return vuota();
+      })
+
+      // ── Costo di ritiro: confronto tra piattaforme e carte salvate (Pro; elenco ed eliminazione in ogni piano) ──
+      .get(`${BASE}/ritiro/confronto`, async ({ c, url }) => {
+        const { id } = await c.utente();
+        return json(await dati.confrontoRitiro(c.env.DB, id, valoreEurQuery(url.searchParams.get('valoreEur')), paese(url)));
+      })
+      .get(`${BASE}/carte-ritiro`, async ({ c }) => json(await dati.elencaCarteRitiro(c.env.DB, (await c.utente()).id)))
+      .post(`${BASE}/carte-ritiro`, async ({ c, req }) => {
+        const { id } = await c.utente();
+        return json(await dati.salvaCartaRitiro(c.env.DB, id, datiCartaRitiro(await leggiCorpoJson(req, MAX_CORPO)), c.d.ora()), 201);
+      })
+      .put(`${BASE}/carte-ritiro/:id`, async ({ c, req, parametri }) => {
+        const utente = await c.utente();
+        const id = uuid(parametri.id);
+        const d = datiCartaRitiro(await leggiCorpoJson(req, MAX_CORPO));
+        if (!(await dati.aggiornaCartaRitiro(c.env.DB, utente.id, id, d, c.d.ora()))) nonTrovato();
+        return vuota();
+      })
+      .delete(`${BASE}/carte-ritiro/:id`, async ({ c, parametri }) => {
+        const utente = await c.utente();
+        await dati.eliminaCartaRitiro(c.env.DB, utente.id, uuid(parametri.id));
+        return vuota();
+      })
+      .get(`${BASE}/carte-ritiro/:id/confronto`, async ({ c, url, parametri }) => {
+        const utente = await c.utente();
+        const confronto = await dati.confrontoCartaRitiro(c.env.DB, utente.id, uuid(parametri.id), paese(url));
+        if (!confronto) nonTrovato();
+        return json(confronto);
       })
   );
 }

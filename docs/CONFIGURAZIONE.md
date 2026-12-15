@@ -46,8 +46,8 @@ segreti stanno solo su Cloudflare: `npx wrangler secret put <NOME> --config work
 | `PSA_API_TOKEN` | segreto | PSA Public API (certificati) |
 | `SOLANA_RPC_URL`, `POLYGON_RPC_URL`, `BASE_RPC_URL` | segreto | RPC per l'anteprima senza accesso (gli URL contengono la chiave del provider) |
 
-Binding: `DB` (D1 `holotally`), `ASSETS` (sito statico `app/dist`). Cron Trigger: avvisi ogni 15 minuti, pulizia dei
-nonce alle 03:17 UTC. In locale gli stessi nomi vanno in `worker/.dev.vars` ([worker/README.md](../worker/README.md)).
+Binding: `DB` (D1 `holotally`), `ASSETS` (sito statico `app/dist`). Cron Trigger: avvisi dei limiti ogni 15 minuti, avvisi di
+carte e pack seguiti ogni 15 minuti sfasati di 7 (`7,22,37,52 * * * *`), pulizia dei nonce alle 03:17 UTC. In locale gli stessi nomi vanno in `worker/.dev.vars` ([worker/README.md](../worker/README.md)).
 
 ## GitHub Actions
 

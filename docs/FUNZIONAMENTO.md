@@ -37,13 +37,19 @@ HoloTally: l'utente accede, collega i propri wallet e vede in un solo posto spes
 | Limiti di spesa | 1 limite mensile complessivo | Per piattaforma, settimanali e giornalieri |
 | Avvisi sui limiti | Email o notifica push | Push ed email, per ogni limite |
 | Aggiornamento dei dati | Ogni ora | Ogni 5 minuti |
-| Storia dello slab | Pagine delle carte e ricerca per certificato | Carte seguite, con avviso su cambi di proprietario e vendite |
-| Archivio delle regole | Regole attuali e data dell'ultima modifica | Tutte le versioni; avviso sui pack seguiti |
-| Costo di ritiro in Italia | Calcolatore per una carta | Confronto tra piattaforme e carte salvate |
+| Storia dello slab | Pagine delle carte e ricerca per certificato | Fino a 100 carte seguite, con avviso su cambi di proprietario e vendite |
+| Archivio delle regole | Regole attuali e data dell'ultima modifica | Tutte le versioni; avviso sui cambi di prezzo, buyback e distribuzione di fino a 50 pack seguiti |
+| Costo di ritiro in Italia | Calcolatore per una carta | Confronto tra piattaforme e fino a 50 carte salvate |
 | Portfolio multi-chain | Sui 2 wallet | Fino a 20 wallet |
-| Prezzi tra piattaforme | Consultazione | Avvisi sulle differenze di prezzo delle carte seguite |
+| Prezzi tra piattaforme | Consultazione | Avvisi sulle differenze di prezzo delle carte seguite, con soglia scelta (5-200%, predefinita 20%) |
 | Costo atteso | Incluso | Incluso |
 | Report fiscale ed export | No | CSV, Koinly, PDF annuale |
+
+**Avvisi Pro su carte e pack seguiti:** un solo messaggio per giro (ogni 15 minuti) con tutti gli eventi, via email e/o
+push secondo i consensi; mai due volte lo stesso evento. Chi torna al Free vede e toglie carte, pack e carte salvate, ma
+non ne aggiunge e non riceve avvisi. La differenza di prezzo confronta la stessa carta graduata (stesso certificato) tra
+piattaforme con l'ultima vendita on-chain degli ultimi 90 giorni o, in mancanza, il valore dichiarato: gli annunci in
+vendita non sono indicizzati. Dettagli in [API.md](API.md#avvisi-di-carte-e-pack-seguiti-pro).
 
 **Prezzo Pro:** 2,99 € al mese o 24,99 € all'anno (risparmio del 30%). Prova gratuita di 14 giorni senza carta.
 

@@ -13,6 +13,7 @@ export const STATO_ERRORE: Readonly<Record<string, number>> = {
   limite_solo_pro: 403,
   prova_gia_usata: 409,
   wallet_duplicato: 409,
+  numero_massimo: 409,
 } satisfies Record<CodiceErroreDati | keyof typeof STATO_HTTP, number>;
 
 /** Intestazioni di sicurezza di tutte le risposte dell'API (le pagine statiche usano app/public/_headers). */

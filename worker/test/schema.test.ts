@@ -3,7 +3,7 @@
  * più i controlli propri di SQLite (formato degli istanti, tabelle di Better Auth, cascata).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { pianoEffettivo } from '@holotally/core';
+import { pianoEffettivo, REGOLE_PIANO, SOGLIA_DIFFERENZA_PCT } from '@holotally/core';
 import { attivaPro, creaUtente, rendiPro } from './d1.ts';
 import { A, ADESSO, B, conta, databaseConUtenti, EVM_1, inserisciCarta, inserisciMovimento, SOL_1, SOL_2 } from './aiuti.ts';
 
@@ -235,14 +235,42 @@ describe('cancellazione dell\'utente', () => {
       db.prepare(`insert into nonce_firma (utente, famiglia, indirizzo, messaggio, scade) values (?1, 'solana', ?2, 'm', ?3)`).bind(C, SOL_1, ora),
       db.prepare('insert into carte_seguite (utente, carta_id) values (?1, ?2)').bind(C, carta),
       db.prepare(`insert into pack_seguiti (utente, piattaforma, pack_slug) values (?1, 'courtyard', 'p')`).bind(C),
+      db.prepare('insert into carte_ritiro (utente, carta_id, valore_eur) values (?1, ?2, 10)').bind(C, carta),
     ]);
     await db.prepare('delete from "user" where id = ?1').bind(C).run();
-    for (const tabella of ['wallet_utente', 'limiti', 'abbonamenti', 'preferenze', 'iscrizioni_push', 'nonce_firma', 'carte_seguite', 'pack_seguiti']) {
+    for (const tabella of [
+      'wallet_utente', 'limiti', 'abbonamenti', 'preferenze', 'iscrizioni_push', 'nonce_firma', 'carte_seguite', 'pack_seguiti', 'carte_ritiro',
+    ]) {
       expect(await conta(db, tabella, 'utente = ?1', C)).toBe(0);
     }
     expect(await conta(db, '"session"')).toBe(0);
     expect(await conta(db, '"account"')).toBe(0);
     expect(await conta(db, 'wallet_utente', 'utente = ?1', A)).toBe(1);
     expect(await conta(db, 'carte')).toBe(1);
+  });
+});
+
+describe('carte e pack seguiti, carte salvate per il ritiro (0004)', () => {
+  it('i trigger usano i massimi di REGOLE_PIANO.pro', async () => {
+    const sql = (nome: string) => db.prepare(`select sql from sqlite_master where type = 'trigger' and name = ?1`).bind(nome).first<string>('sql');
+    expect(await sql('carte_seguite_limite')).toContain(`>= ${REGOLE_PIANO.pro.maxCarteSeguite}`);
+    expect(await sql('pack_seguiti_limite')).toContain(`>= ${REGOLE_PIANO.pro.maxPackSeguiti}`);
+    expect(await sql('carte_ritiro_limite')).toContain(`>= ${REGOLE_PIANO.pro.maxCarteRitiro}`);
+  });
+  it('vincoli: soglia tra i limiti di SOGLIA_DIFFERENZA_PCT, valore in euro non negativo, etichetta corta', async () => {
+    const carta = await inserisciCarta(db, { tokenId: '1' });
+    const segui = (soglia: number | null) =>
+      db.prepare('insert into carte_seguite (utente, carta_id, soglia_differenza_pct) values (?1, ?2, ?3)').bind(A, carta, soglia).run();
+    await expect(segui(SOGLIA_DIFFERENZA_PCT.minima - 1)).rejects.toThrow(/CHECK/);
+    await expect(segui(SOGLIA_DIFFERENZA_PCT.massima + 1)).rejects.toThrow(/CHECK/);
+    await expect(segui(SOGLIA_DIFFERENZA_PCT.massima)).resolves.toBeTruthy();
+    await expect(db.prepare('insert into carte_ritiro (utente, valore_eur) values (?1, -1)').bind(A).run()).rejects.toThrow(/CHECK/);
+    await expect(db.prepare(`insert into carte_ritiro (utente, etichetta, valore_eur) values (?1, '', 1)`).bind(A).run()).rejects.toThrow(/CHECK/);
+  });
+  it('la carta eliminata lascia la carta salvata senza collegamento', async () => {
+    const carta = await inserisciCarta(db, { tokenId: '1' });
+    await db.prepare('insert into carte_ritiro (utente, carta_id, etichetta, valore_eur) values (?1, ?2, ?3, 1)').bind(A, carta, 'x').run();
+    await db.prepare('delete from carte where id = ?1').bind(carta).run();
+    expect(await db.prepare('select carta_id from carte_ritiro').first('carta_id')).toBeNull();
   });
 });

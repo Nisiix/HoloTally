@@ -27,11 +27,21 @@ import {
   salvaPreferenze,
   smettiDiSeguireCarta,
   smettiDiSeguirePack,
+  aggiornaCartaRitiro,
+  confrontoCartaRitiro,
+  elencaCarteRitiro,
+  elencaCarteSeguiteDettaglio,
+  eliminaCartaRitiro,
+  impostaSogliaCarta,
+  leggiCartaRitiro,
+  salvaCartaRitiro,
+  seguiCarta,
+  seguiPack,
   type RigaLimite,
   type RigaWallet,
 } from '../src/dati/index.ts';
 import { attivaPro, rendiPro } from './d1.ts';
-import { A, B, conta, databaseConUtenti, EVM_1, inserisciCarta, inserisciMovimento, SOL_1, SOL_2 } from './aiuti.ts';
+import { A, B, conta, databaseConUtenti, EVM_1, inserisciCarta, inserisciMovimento, inserisciRegola, SOL_1, SOL_2 } from './aiuti.ts';
 
 let db: D1Database;
 let walletB: RigaWallet;
@@ -116,6 +126,45 @@ describe('isolamento tra utenti', () => {
     expect(await smettiDiSeguireCarta(db, A, carta)).toBe(false);
     expect(await smettiDiSeguirePack(db, A, 'courtyard', 'p')).toBe(false);
     expect(await elencaCarteSeguite(db, B)).toEqual([carta]);
+  });
+
+  it('carte seguite (Pro): A non vede il dettaglio né cambia la soglia di quelle di B', async () => {
+    await attivaPro(db, true);
+    await rendiPro(db, A);
+    await rendiPro(db, B);
+    const carta = await inserisciCarta(db, { tokenId: '9', certificato: '1' });
+    await seguiCarta(db, B, carta, 30);
+    expect(await elencaCarteSeguiteDettaglio(db, A)).toEqual([]);
+    expect(await elencaCarteSeguiteDettaglio(db, A, new Date(), carta)).toEqual([]);
+    expect(await impostaSogliaCarta(db, A, carta, 50)).toBe(false);
+    expect((await elencaCarteSeguiteDettaglio(db, B))[0]?.soglia_differenza_pct).toBe(30);
+    // I seguiti di B non contano nel massimo di A.
+    await expect(seguiCarta(db, A, carta)).resolves.toBeUndefined();
+  });
+
+  it('pack seguiti (Pro): l\'elenco di A non contiene quelli di B', async () => {
+    await attivaPro(db, true);
+    await rendiPro(db, A);
+    await rendiPro(db, B);
+    await inserisciRegola(db, { packSlug: 'base', hash: 'h', lettoIl: '2026-12-01T00:00:00.000Z' });
+    await seguiPack(db, B, 'courtyard', 'base');
+    expect(await elencaPackSeguiti(db, A)).toEqual([]);
+    expect(await elencaPackSeguiti(db, A, { piattaforma: 'courtyard', packSlug: 'base' })).toEqual([]);
+    expect(await smettiDiSeguirePack(db, A, 'courtyard', 'base')).toBe(false);
+    expect(await elencaPackSeguiti(db, B)).toHaveLength(1);
+  });
+
+  it('carte salvate per il ritiro: A non legge, modifica, confronta né elimina quelle di B', async () => {
+    await attivaPro(db, true);
+    await rendiPro(db, A);
+    await rendiPro(db, B);
+    const diB = await salvaCartaRitiro(db, B, { cartaId: null, etichetta: 'di B', valoreEur: 10 });
+    expect(await elencaCarteRitiro(db, A)).toEqual([]);
+    expect(await leggiCartaRitiro(db, A, diB.id)).toBeNull();
+    expect(await aggiornaCartaRitiro(db, A, diB.id, { cartaId: null, etichetta: 'rubata', valoreEur: 1 })).toBe(false);
+    expect(await confrontoCartaRitiro(db, A, diB.id)).toBeNull();
+    expect(await eliminaCartaRitiro(db, A, diB.id)).toBe(false);
+    expect(await elencaCarteRitiro(db, B)).toEqual([diB]);
   });
 
   it('esportazione: nessun dato di B in quella di A', async () => {

@@ -138,6 +138,7 @@ Gli indirizzi stanno **solo** in `indirizzi_piattaforma`, mai nel codice. Nuova 
 - **NFT Solana:** attribuiti a Collector Crypt solo nelle transazioni che coinvolgono indirizzi del registro.
 - **Base:** USDC su Base non è nel registro iniziale; finché manca come `token_pagamento`, gli acquisti `Paid` di Collector Crypt sono scartati (e segnalati) e il buyback Beezie non ha token da leggere.
 - **Regole che tornano a una versione vecchia:** con la chiave univoca `(piattaforma, pack_slug, hash)` la riga vecchia viene aggiornata (nuova `letto_il`) invece di crearne una nuova.
+- **Carte seguite e prezzi tra piattaforme (Pro):** l'indicizzatore legge solo i wallet collegati dagli utenti, quindi i passaggi e le vendite di una carta seguita entrano in `passaggi_carta` solo se una delle due parti è uno di quei wallet; non legge gli annunci in vendita né i trasferimenti dei singoli NFT. Gli avvisi del Worker (`worker/src/servizi/avvisi-seguiti.ts`) usano solo queste righe, senza modifiche all'indicizzatore. Leggere i trasferimenti delle carte seguite (log `Transfer` per token su EVM, firme del mint su Solana) è un'estensione possibile.
 - GitHub Actions può ritardare o saltare esecuzioni schedulate nei momenti di carico.
 
 ## Da verificare in Fase 0

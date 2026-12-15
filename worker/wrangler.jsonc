@@ -27,8 +27,9 @@
     }
   ],
 
-  // Avvisi dei limiti ogni 15 minuti (a lotti piccoli) e pulizia dei nonce una volta al giorno.
-  "triggers": { "crons": ["*/15 * * * *", "17 3 * * *"] },
+  // Avvisi dei limiti ogni 15 minuti (a lotti piccoli), avvisi di carte e pack seguiti ogni 15 minuti
+  // sfasati di 7 (CRON_SEGUITI in src/app.ts) e pulizia dei nonce una volta al giorno. Il piano gratuito ne concede 5.
+  "triggers": { "crons": ["*/15 * * * *", "7,22,37,52 * * * *", "17 3 * * *"] },
 
   // Configurazione non segreta. Vuoto = servizio non configurato. Il repository è pubblico: qui restano
   // vuote; i valori stanno nelle variabili di GitHub Actions e il workflow .github/workflows/cloudflare.yml

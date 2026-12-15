@@ -274,6 +274,7 @@ describe('preferenze e notifiche push', () => {
 describe('carte e pack seguiti', () => {
   it('Free: non se ne aggiungono; Pro sì; si tolgono in ogni piano', async () => {
     const carta = await inserisciCarta(db, { tokenId: '1' });
+    await db.prepare(`insert into sorgenti_regole (url, piattaforma, pack_slug) values ('https://esempio/p', 'courtyard', 'p')`).run();
     await erroreDati(seguiCarta(db, A, carta), 'limite_solo_pro');
     await erroreDati(seguiPack(db, A, 'courtyard', 'p'), 'limite_solo_pro');
     await attivaPro(db, true);

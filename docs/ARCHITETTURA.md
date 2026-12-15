@@ -52,6 +52,8 @@ flowchart TD
 | `limiti` | Utente, periodo, importo, canale di avviso, ultimo avviso inviato | Base degli avvisi di F1 |
 | `regole_pack` | Piattaforma, pack, data di lettura, prezzo, distribuzione, buyback, hash della pagina | Nuova riga solo quando l'hash cambia |
 | `tariffe_ritiro` | Piattaforma, paese, spedizione, commissioni, data | Base del calcolatore di F4 |
+| `carte_seguite`, `pack_seguiti` | Utente, carta o pack seguito, soglia della differenza di prezzo, indicatori dell'ultimo evento notificato | Avvisi Pro (Cron Trigger dedicato); mai lo stesso evento due volte |
+| `carte_ritiro` | Utente, carta indicizzata o etichetta, valore in euro | Carte salvate per il calcolatore di F4 (Pro) |
 | `abbonamenti` | Utente, piano, stato, scadenza, cliente Stripe | Aggiornata dai webhook Stripe |
 | `stato_indicizzatore` | Wallet, chain, ultimo blocco o firma letta | Per le letture incrementali |
 

@@ -12,6 +12,8 @@ export * from './pubblici.ts';
 export * from './limiti.ts';
 export * from './preferenze.ts';
 export * from './seguiti.ts';
+export * from './ritiro.ts';
+export * from './avvisi-seguiti.ts';
 export * from './account.ts';
 export * from './servizio.ts';
 export * from './repository.ts';

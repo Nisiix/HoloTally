@@ -11,7 +11,7 @@ Versioni installate (14/12/2026): Node.js 22.18+, TypeScript 5.9.3, Vue 3.5.47, 
 | Hosting e API | Un Worker Cloudflare (piano gratuito): file statici di `app/dist` e API `/api` sullo stesso dominio | Un solo fornitore, niente CORS né token nel browser, nessuna pausa per inattività |
 | Database | Cloudflare D1 (SQLite) | Incluso nel piano gratuito; l'isolamento tra utenti è nel codice di `worker/src/dati` (D1 non ha RLS) |
 | Accesso | Better Auth su D1: codice via email e Google, cookie httpOnly | Libreria che gira nel Worker; niente password, che costerebbero troppa CPU nel piano gratuito |
-| Avvisi | Cron Trigger del Worker ogni 15 minuti, a lotti | Nessun servizio in più |
+| Avvisi | Cron Trigger del Worker ogni 15 minuti, a lotti (limiti; carte e pack seguiti in un trigger sfasato) | Nessun servizio in più |
 | Indicizzatore | Lavori TypeScript su GitHub Actions che scrivono attraverso l'API interna del Worker | Il piano gratuito dei Worker concede 10 ms di CPU per richiesta; Actions è gratuito per i repository pubblici |
 | Letture on-chain | Provider RPC con chiave self-service per Solana e Polygon/Base | Nessuna approvazione richiesta; limiti più larghi dei nodi pubblici |
 | Storico e controlli | Dune (facoltativo), DefiLlama (API pubblica) | Recupero dello storico e confronto dei totali |

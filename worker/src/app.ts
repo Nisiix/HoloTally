@@ -14,9 +14,14 @@ import { rotteDati } from './rotte/dati.ts';
 import { rotteFunzioni } from './rotte/funzioni.ts';
 import { rotteIndicizzatore } from './rotte/indicizzatore.ts';
 import { eseguiAvvisi } from './servizi/avvisi.ts';
+import { eseguiAvvisiSeguitiDaEnv } from './servizi/avvisi-seguiti.ts';
 
-/** Cron Trigger (wrangler.jsonc): avvisi ogni 15 minuti, pulizia dei nonce una volta al giorno. */
+/**
+ * Cron Trigger (wrangler.jsonc): avvisi dei limiti ogni 15 minuti, avvisi di carte e pack seguiti ogni
+ * 15 minuti sfasati di 7 (ogni giro ha i propri limiti di CPU e di richieste), pulizia dei nonce una volta al giorno.
+ */
 export const CRON_AVVISI = '*/15 * * * *';
+export const CRON_SEGUITI = '7,22,37,52 * * * *';
 export const CRON_PULIZIA = '17 3 * * *';
 
 const router = rotteIndicizzatore(rotteFunzioni(rotteDati(new Router<Ctx>())));
@@ -81,6 +86,8 @@ export function creaWorker(parziali: Partial<Dipendenze> = {}) {
       try {
         if (controller.cron === CRON_PULIZIA) {
           log.info('nonce_puliti', { numero: await pulisciNonce(env.DB, d.ora()) });
+        } else if (controller.cron === CRON_SEGUITI) {
+          await eseguiAvvisiSeguitiDaEnv(env, d, log);
         } else {
           log.info('avvisi_eseguiti', { ...(await eseguiAvvisi(env, d, log)) });
         }

@@ -10,7 +10,7 @@ Rotte, accesso e API interna dell'indicizzatore: [docs/API.md](../docs/API.md). 
 | `src/dati/` | Livello dati: ogni funzione riceve l'utente e filtra per lui (al posto della RLS); operazioni dell'indicizzatore |
 | `src/auth/` | Better Auth: codice via email (OTP), Google, cookie `holotally` |
 | `src/rotte/` | `/api/auth`, `/api/dati`, `/api/funzioni` (gestori `gestore.ts` di `supabase/functions` riusati), `/api/interno/indicizzatore` |
-| `src/servizi/` | Push web (Web Crypto), anteprima limitata, avvisi a lotti, servizi esterni |
+| `src/servizi/` | Push web (Web Crypto), anteprima limitata, avvisi a lotti (limiti; carte e pack seguiti), servizi esterni |
 | `src/http.ts` | Router, errori `{ errore: { codice } }`, intestazioni di sicurezza |
 | `test/` | Vitest con D1 su `node:sqlite` (`test/d1.ts`) e fetch finta: nessuna rete |
 
@@ -56,4 +56,6 @@ npx wrangler deploy --config worker/wrangler.jsonc --var APP_URL:https://holotal
 
 10 ms di CPU e 50 richieste esterne per invocazione, 100 parametri per istruzione D1, bundle massimo 3 MB compresso.
 Per questo: niente password (solo codici monouso), anteprima limitata alle transazioni recenti, avvisi a lotti di 20,
+avvisi di carte e pack seguiti in un Cron Trigger separato (al massimo 100 righe di eventi per tipo, 25 carte per le
+differenze di prezzo e 30 richieste esterne per giro),
 scritture dell'indicizzatore come un solo parametro JSON letto con `json_each`.

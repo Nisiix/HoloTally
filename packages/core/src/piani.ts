@@ -15,6 +15,14 @@ export interface RegolePiano {
   exportCsv: boolean;
   reportFiscale: boolean;
   carteSeguite: boolean;
+  /** Carte seguite al massimo (avvisi su passaggi, vendite e differenze di prezzo). 0 = funzione non inclusa. */
+  maxCarteSeguite: number;
+  /** Pack seguiti al massimo (avvisi sulle nuove versioni delle regole). */
+  maxPackSeguiti: number;
+  /** Carte salvate per il calcolatore del costo di ritiro. */
+  maxCarteRitiro: number;
+  /** Confronto del costo di ritiro tra piattaforme. */
+  confrontoRitiro: boolean;
 }
 
 export const REGOLE_PIANO: Readonly<Record<Piano, RegolePiano>> = {
@@ -28,6 +36,10 @@ export const REGOLE_PIANO: Readonly<Record<Piano, RegolePiano>> = {
     exportCsv: false,
     reportFiscale: false,
     carteSeguite: false,
+    maxCarteSeguite: 0,
+    maxPackSeguiti: 0,
+    maxCarteRitiro: 0,
+    confrontoRitiro: false,
   },
   pro: {
     maxWallet: 20,
@@ -39,6 +51,11 @@ export const REGOLE_PIANO: Readonly<Record<Piano, RegolePiano>> = {
     exportCsv: true,
     reportFiscale: true,
     carteSeguite: true,
+    // Stessi numeri dei trigger di worker/migrations/0004_seguiti_e_ritiro.sql.
+    maxCarteSeguite: 100,
+    maxPackSeguiti: 50,
+    maxCarteRitiro: 50,
+    confrontoRitiro: true,
   },
 };
 

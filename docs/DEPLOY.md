@@ -54,7 +54,8 @@ Copia di sicurezza: D1 Time Travel (`npx wrangler d1 time-travel info holotally`
 ## Cron Trigger
 
 Definiti in `worker/wrangler.jsonc` e pubblicati con il deploy: avvisi dei limiti ogni 15 minuti (`*/15 * * * *`),
-pulizia dei nonce alle 03:17 UTC. Si vedono in dashboard → `holotally` → Settings → Trigger events.
+avvisi di carte e pack seguiti ogni 15 minuti sfasati di 7 (`7,22,37,52 * * * *`), pulizia dei nonce alle 03:17 UTC.
+Il piano gratuito concede 5 Cron Trigger per account: ne restano 2. Si vedono in dashboard → `holotally` → Settings → Trigger events.
 
 ## Indicizzatore
 

@@ -1,5 +1,6 @@
 /** F4 · Costo finale per farsi spedire una carta in Italia (spedizione, commissioni, dazi, IVA). */
 import { arrotondaCentesimi } from './importi.ts';
+import { PIATTAFORME, type Piattaforma } from './tipi.ts';
 
 export interface TariffaRitiro {
   spedizioneEur: number;
@@ -38,4 +39,30 @@ export function costoRitiro(valoreCartaEur: number, t: TariffaRitiro): CostoRiti
   };
   const totale = Object.values(parti).reduce((s, v) => s + v, 0);
   return { ...parti, totaleEur: arrotondaCentesimi(totale) };
+}
+
+/** Tariffa di una piattaforma con la data e la fonte pubblicata. */
+export interface TariffaPiattaforma extends TariffaRitiro {
+  validoDal: string;
+  fonte: string;
+}
+
+export type VoceConfrontoRitiro =
+  | { piattaforma: Piattaforma; stato: 'disponibile'; tariffa: { validoDal: string; fonte: string }; costo: CostoRitiro }
+  | { piattaforma: Piattaforma; stato: 'tariffa_non_disponibile' };
+
+/**
+ * Confronto del costo di ritiro della stessa carta tra le piattaforme (Pro). Una voce per ogni
+ * piattaforma nell'ordine fisso di PIATTAFORME (nessuna classifica); senza tariffa pubblicata la voce è
+ * `tariffa_non_disponibile`, mai un numero inventato.
+ */
+export function confrontaRitiro(
+  valoreCartaEur: number,
+  tariffe: Partial<Record<Piattaforma, TariffaPiattaforma>>,
+): VoceConfrontoRitiro[] {
+  return PIATTAFORME.map((piattaforma): VoceConfrontoRitiro => {
+    const t = tariffe[piattaforma];
+    if (!t) return { piattaforma, stato: 'tariffa_non_disponibile' };
+    return { piattaforma, stato: 'disponibile', tariffa: { validoDal: t.validoDal, fonte: t.fonte }, costo: costoRitiro(valoreCartaEur, t) };
+  });
 }

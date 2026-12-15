@@ -14,14 +14,15 @@ export type CodiceErroreDati =
   | 'pro_non_attivo'
   | 'prova_gia_usata'
   | 'wallet_duplicato'
-  | 'non_trovato';
+  | 'non_trovato'
+  | 'numero_massimo';
 
 /** Codici sollevati dai trigger di worker/migrations. */
-export const CODICI_TRIGGER = ['limite_wallet', 'numero_limiti', 'limite_solo_pro'] as const;
+export const CODICI_TRIGGER = ['limite_wallet', 'numero_limiti', 'limite_solo_pro', 'numero_massimo'] as const;
 
 export class ErroreDati extends Error {
   readonly codice: CodiceErroreDati;
-  /** Per `limite_wallet`: numero massimo di wallet del piano (in Postgres era l'hint). */
+  /** Per `limite_wallet` e `numero_massimo`: numero massimo del piano (in Postgres era l'hint). */
   readonly massimo: number | null;
 
   constructor(codice: CodiceErroreDati, opzioni: { massimo?: number; causa?: unknown } = {}) {

@@ -10,4 +10,5 @@ export * from './limiti.ts';
 export * from './piani.ts';
 export * from './costo-atteso.ts';
 export * from './ritiro.ts';
+export * from './seguiti.ts';
 export * from './csv.ts';

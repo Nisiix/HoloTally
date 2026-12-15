@@ -2,6 +2,15 @@
 import { conBooleani, MOVIMENTI_VISIBILI_SQL } from './comune.ts';
 import type { RigaAbbonamento, RigaLimite, RigaMovimento, RigaPackSeguito, RigaPreferenze, RigaWallet } from './tipi.ts';
 
+/** Carta salvata per il calcolatore del ritiro, come esportata. */
+export interface CartaRitiroEsportata {
+  id: string;
+  carta_id: number | null;
+  etichetta: string | null;
+  valore_eur: number;
+  creato: string;
+}
+
 export interface DatiEsportati {
   esportato_il: string;
   wallet: RigaWallet[];
@@ -13,6 +22,7 @@ export interface DatiEsportati {
   iscrizioni_push: { creato: string }[];
   carte_seguite: number[];
   pack_seguiti: RigaPackSeguito[];
+  carte_ritiro: CartaRitiroEsportata[];
   /** Gli stessi movimenti che l'utente vede nell'app (nel Free gli ultimi 12 mesi). */
   movimenti: RigaMovimento[];
 }
@@ -20,7 +30,7 @@ export interface DatiEsportati {
 /** Tutti i dati dell'utente, letti in un'unica richiesta a D1 (batch). */
 export async function esportaDati(db: D1Database, utenteId: string, ora: Date = new Date()): Promise<DatiEsportati> {
   const leggi = (sql: string) => db.prepare(sql).bind(utenteId);
-  const [wallet, limiti, preferenze, abbonamento, push, carte, pack, movimenti] = await db.batch<Record<string, unknown>>([
+  const [wallet, limiti, preferenze, abbonamento, push, carte, pack, ritiro, movimenti] = await db.batch<Record<string, unknown>>([
     leggi('select id, famiglia, indirizzo, etichetta, stato, creato from wallet_utente where utente = ?1 order by creato, rowid'),
     leggi(`select id, periodo, piattaforma, importo_eur, canale, attivo, ultimo_avviso, creato
            from limiti where utente = ?1 order by creato, rowid`),
@@ -29,6 +39,7 @@ export async function esportaDati(db: D1Database, utenteId: string, ora: Date = 
     leggi('select creato from iscrizioni_push where utente = ?1 order by creato, rowid'),
     leggi('select carta_id from carte_seguite where utente = ?1 order by creato, rowid'),
     leggi('select piattaforma, pack_slug, creato from pack_seguiti where utente = ?1 order by creato, rowid'),
+    leggi('select id, carta_id, etichetta, valore_eur, creato from carte_ritiro where utente = ?1 order by creato, rowid'),
     leggi(`select m.* from movimenti m where ${MOVIMENTI_VISIBILI_SQL} order by m.data, m.id`),
   ]);
   const righe = (r: D1Result<Record<string, unknown>> | undefined) => r?.results ?? [];
@@ -43,6 +54,7 @@ export async function esportaDati(db: D1Database, utenteId: string, ora: Date = 
     iscrizioni_push: righe(push) as { creato: string }[],
     carte_seguite: righe(carte).map((r) => Number(r.carta_id)),
     pack_seguiti: righe(pack) as unknown as RigaPackSeguito[],
+    carte_ritiro: righe(ritiro) as unknown as CartaRitiroEsportata[],
     movimenti: righe(movimenti).map((r) => conBooleani<RigaMovimento>(r, ['stimato'])),
   };
 }

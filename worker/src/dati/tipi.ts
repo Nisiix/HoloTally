@@ -6,6 +6,8 @@
  */
 import type {
   CanaleAvviso,
+  DifferenzaPrezzi,
+  VoceConfrontoRitiro,
   Chain,
   FamigliaIndirizzo,
   Lingua,
@@ -139,6 +141,56 @@ export interface RigaPackSeguito {
   piattaforma: Piattaforma;
   pack_slug: string;
   creato: string;
+}
+
+/** Carta seguita (Pro) con i dati attuali della carta, l'ultima vendita e la differenza di prezzo tra piattaforme. */
+export interface RigaCartaSeguita {
+  carta_id: number;
+  creato: string;
+  /** Soglia dell'avviso sulla differenza di prezzo, in punti percentuali; null = avviso spento. */
+  soglia_differenza_pct: number | null;
+  carta: {
+    id: number;
+    piattaforma: Piattaforma;
+    chain: Chain;
+    nome: string | null;
+    grader: string | null;
+    voto: string | null;
+    certificato: string | null;
+    /** Proprietario attuale (indirizzo pubblico on-chain, come in RigaCarta). */
+    proprietario: string | null;
+    valore_dichiarato_micro: number | null;
+    aggiornato: string;
+  };
+  /** Ultima vendita on-chain nota; `tipo` null se viene da `carte.ultima_vendita_micro`. */
+  ultima_vendita: { prezzo_micro: number; data: string; piattaforma: Piattaforma | null; tipo: TipoMovimento | null } | null;
+  /** Calcolo di @holotally/core (campi camelCase); null senza almeno due piattaforme con un prezzo. */
+  differenza: DifferenzaPrezzi | null;
+}
+
+/** Pack seguito con la versione attuale delle regole (null se non ancora letta). */
+export interface RigaPackSeguitoDettaglio extends RigaPackSeguito {
+  nome: string | null;
+  /** Data della versione attuale delle regole. */
+  ultima_modifica: string | null;
+}
+
+/** Carta salvata per il calcolatore del costo di ritiro. `nome` viene dalla carta indicizzata, se collegata. */
+export interface RigaCartaRitiro {
+  id: string;
+  carta_id: number | null;
+  etichetta: string | null;
+  nome: string | null;
+  valore_eur: number;
+  creato: string;
+  aggiornato: string;
+}
+
+/** Confronto del costo di ritiro tra piattaforme (calcolo di @holotally/core, campi camelCase). */
+export interface ConfrontoRitiro {
+  valoreEur: number;
+  paese: string;
+  voci: VoceConfrontoRitiro[];
 }
 
 export interface RigaIndirizzo {

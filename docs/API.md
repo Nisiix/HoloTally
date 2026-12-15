@@ -15,7 +15,8 @@ Un solo Worker serve il sito statico (`app/dist`) e l'API sotto `/api` sullo **s
   (2 kB anteprima, 512 kB webhook), 256 kB o 1 MB per l'API interna.
 - **Errori:** `{ "errore": { "codice": "…", "messaggio"?: "…" } }`, codici di `app/src/servizi/errori.ts`.
   Oltre alla tabella della parte 2: `numero_limiti` 409, `limite_solo_pro` 403, `prova_gia_usata` 409,
-  `wallet_duplicato` 409; `limite_wallet` 409 aggiunge `massimo` (numero di wallet del piano). Percorso sconosciuto
+  `wallet_duplicato` 409, `numero_massimo` 409; `limite_wallet` e `numero_massimo` aggiungono `massimo` (numero massimo
+  del piano). Percorso sconosciuto
   `404 non_trovato`, metodo non previsto `405 input_non_valido` con `Allow`.
 - **Sessione:** cookie `__Secure-holotally.session_token` (httpOnly, Secure, SameSite=Lax, 30 giorni, rinnovato ogni
   giorno da `get-session`). Senza sessione valida le rotte dell'utente rispondono `401 non_autenticato`.
@@ -84,6 +85,90 @@ JSON già letto; `utente` e id Stripe non compaiono. Date ISO 8601; `null` quand
 | `PUT /preferenze` | sì | `{ lingua: 'it'\|'en', consensoEmail, consensoPush }` | `RigaPreferenze` salvata |
 | `PUT /iscrizioni-push` | sì | `{ endpoint (https), p256dh, auth }` | `204`; endpoint di un altro utente `401` |
 | `DELETE /iscrizioni-push` | sì | `{ endpoint }` nel corpo (mai nell'URL, che finisce nei log) | `204` |
+| `GET /carte-seguite` | sì | | `RigaCartaSeguita[]` (ogni piano) |
+| `POST /carte-seguite` | Pro | `{ cartaId, sogliaDifferenzaPct? }` | `201 RigaCartaSeguita`; `limite_solo_pro`, `numero_massimo` |
+| `PUT /carte-seguite/:cartaId` | Pro | `{ sogliaDifferenzaPct }` (intero 5-200 o `null`) | `204`; `404` se non la segue |
+| `DELETE /carte-seguite/:cartaId` | sì | | `204` (ogni piano, anche se non la segue) |
+| `GET /pack-seguiti` | sì | | `RigaPackSeguitoDettaglio[]` (ogni piano) |
+| `POST /pack-seguiti` | Pro | `{ piattaforma, packSlug }` | `201 RigaPackSeguitoDettaglio`; `404` pack sconosciuto; `numero_massimo` |
+| `DELETE /pack-seguiti/:piattaforma/:pack` | sì | | `204` (ogni piano) |
+| `GET /ritiro/confronto?valoreEur=&paese=IT` | Pro | `valoreEur` 0-1.000.000, al massimo 2 decimali | `ConfrontoRitiro` |
+| `GET /carte-ritiro` | sì | | `RigaCartaRitiro[]` (ogni piano) |
+| `POST /carte-ritiro` | Pro | `{ cartaId?, etichetta?, valoreEur }` | `201 RigaCartaRitiro`; `numero_massimo` |
+| `PUT /carte-ritiro/:id` | Pro | come sopra | `204`; `404` se non è dell'utente |
+| `DELETE /carte-ritiro/:id` | sì | | `204` (ogni piano) |
+| `GET /carte-ritiro/:id/confronto?paese=IT` | Pro | | `ConfrontoRitiro` con il valore salvato; `404` se non è dell'utente |
+
+### Funzioni Pro: carte e pack seguiti, costo di ritiro
+
+"Pro" nella tabella: con un altro piano `403 { "errore": { "codice": "limite_solo_pro" } }` (stesso codice dei limiti,
+già tradotto dall'app). Elenchi ed eliminazioni restano disponibili in ogni piano, così chi torna al Free vede e toglie
+ciò che aveva salvato; gli avvisi però partono solo per gli utenti Pro. Massimi del Pro (`REGOLE_PIANO.pro` in
+`packages/core/src/piani.ts`, applicati dai trigger di D1): **100 carte seguite, 50 pack seguiti, 50 carte salvate** →
+`409 { "errore": { "codice": "numero_massimo", "massimo": 100 } }`. `numero_massimo` è un codice nuovo: l'app lo
+aggiunge a `CODICI_ERRORE` con la traduzione `errori.numero_massimo`.
+
+Nelle risposte le righe del database sono in snake_case, gli oggetti calcolati da `@holotally/core` (`differenza`,
+`ConfrontoRitiro`) in camelCase. Importi on-chain in micro-USDC interi, importi del ritiro in euro.
+
+**Validazione:** `cartaId` intero ≥ 1 (una carta inesistente risponde `400 input_non_valido`); `sogliaDifferenzaPct`
+intero tra 5 e 200 (`SOGLIA_DIFFERENZA_PCT` di core), `null` spegne l'avviso sulla differenza di prezzo, assente nel
+`POST` vale 20; `packSlug` 1-100 caratteri `[A-Za-z0-9._-]`, il pack deve esistere in `regole_pack` o
+`sorgenti_regole` (altrimenti `404 non_trovato`); `etichetta` 1-80 caratteri (vuota = `null`); serve `cartaId` o
+`etichetta`; `valoreEur` numero JSON tra 0 e 1.000.000; `paese` 2 lettere maiuscole; `:id` delle carte salvate uuid.
+
+```ts
+interface RigaCartaSeguita {
+  carta_id: number;
+  creato: string;                        // ISO 8601
+  soglia_differenza_pct: number | null;  // null = avviso sulla differenza spento
+  carta: {
+    id: number; piattaforma: Piattaforma; chain: Chain; nome: string | null; grader: string | null; voto: string | null;
+    certificato: string | null;
+    proprietario: string | null;         // proprietario attuale (indirizzo pubblico on-chain)
+    valore_dichiarato_micro: number | null;
+    aggiornato: string;
+  };
+  // Ultima vendita on-chain sul mercato (passaggi 'vendita'/'acquisto_mercato' con prezzo, o carte.ultima_vendita_micro).
+  ultima_vendita: { prezzo_micro: number; data: string; piattaforma: Piattaforma | null; tipo: TipoMovimento | null } | null;
+  // Stessa carta graduata (stesso grader e certificato) su più piattaforme; null con meno di due piattaforme con un prezzo.
+  differenza: {
+    prezzi: { piattaforma: Piattaforma; cartaId: number; micro: number; fonte: 'vendita' | 'valore_dichiarato'; il: string }[];
+    minimoMicro: number; massimoMicro: number; differenzaMicro: number;
+    differenzaPct: number;               // (massimo − minimo) / minimo × 100, al decimo
+  } | null;
+}
+
+interface RigaPackSeguitoDettaglio {
+  piattaforma: Piattaforma; pack_slug: string; creato: string;
+  nome: string | null;                   // dalla versione attuale delle regole; null se non ancora letta
+  ultima_modifica: string | null;        // letto_il della versione attuale
+}
+
+interface RigaCartaRitiro {
+  id: string;                            // uuid
+  carta_id: number | null; etichetta: string | null;
+  nome: string | null;                   // nome della carta indicizzata, se collegata
+  valore_eur: number; creato: string; aggiornato: string;
+}
+
+interface ConfrontoRitiro {
+  valoreEur: number; paese: string;
+  // Una voce per piattaforma nell'ordine fisso collector_crypt, courtyard, phygitals, beezie (nessuna classifica).
+  voci: (
+    | { piattaforma: Piattaforma; stato: 'disponibile'; tariffa: { validoDal: string; fonte: string };
+        costo: { spedizioneEur; commissioniEur; sdoganamentoEur; dazioEur; ivaEur; totaleEur } }   // CostoRitiro di core
+    | { piattaforma: Piattaforma; stato: 'tariffa_non_disponibile' }   // nessuna riga in tariffe_ritiro: nessun numero
+  )[];
+}
+```
+
+**Prezzo per piattaforma** (`prezzoDiRiferimento` di core): l'ultima vendita on-chain se non più vecchia di 90 giorni,
+altrimenti il valore dichiarato dalla piattaforma (`fonte` lo dice sempre); per piattaforma vale il più recente.
+**Limite dei dati:** l'indicizzatore non legge gli annunci in vendita, quindi non esiste un prezzo di listino per
+piattaforma; inoltre registra vendite e passaggi solo nelle transazioni dei wallet seguiti da qualche utente. Il
+confronto e il relativo avviso usano solo vendite on-chain note e valori dichiarati, e lo stesso slab compare su più
+piattaforme solo se è stato spostato (stesso certificato).
 
 ## Funzioni (`POST /api/funzioni/<nome>`) e webhook
 
@@ -105,6 +190,40 @@ Differenze dal Worker:
 Cron Trigger ogni 15 minuti (`*/15 * * * *`) e `POST /api/interno/indicizzatore/avvisi` a fine indicizzazione. Ogni giro
 valuta al massimo 20 limiti non ancora avvisati nel periodo, a rotazione (`worker/src/servizi/avvisi.ts`); logica e
 testi del gestore `avvisi`. Ogni giorno alle 03:17 UTC un secondo Cron Trigger elimina i nonce scaduti.
+
+### Avvisi di carte e pack seguiti (Pro)
+
+Terzo Cron Trigger ogni 15 minuti sfasato di 7 (`7,22,37,52 * * * *`, `CRON_SEGUITI`), separato dai limiti perché
+ogni invocazione ha i propri 10 ms di CPU e 50 richieste esterne (`worker/src/servizi/avvisi-seguiti.ts`). Gli eventi
+si ricavano dalle righe già scritte dall'indicizzatore; nessuna lettura on-chain nel Worker.
+
+| Evento | Rilevamento | Indicatore (idempotenza) |
+| --- | --- | --- |
+| Carta seguita: cambio di proprietario, vendita, rivendita alla piattaforma, ritiro | nuove righe di `passaggi_carta` con id oltre `carte_seguite.ultimo_passaggio_visto` (alla scelta di seguire: l'ultimo passaggio esistente) | `ultimo_passaggio_visto` = id dell'ultimo passaggio |
+| Pack seguito: nuova versione delle regole | versione attuale di `regole_pack` diversa da `pack_seguiti.ultima_versione_vista`; avviso solo se `cambiRegole` trova cambi di prezzo, percentuale o finestra di buyback, distribuzione | `ultima_versione_vista` = id della versione attuale (anche senza avviso) |
+| Differenza di prezzo tra piattaforme oltre la soglia | `differenzaPrezzi` di core sulle carte con lo stesso grader e certificato, 25 carte seguite per giro a rotazione | `differenza_avvisata` = 1; torna 0 quando la differenza scende sotto la soglia o la soglia cambia |
+
+- **Un messaggio per utente e per giro** con tutti i suoi eventi (al massimo 20 righe, poi "Altri aggiornamenti: N").
+- **Canali:** email (Resend) se `consenso_email`, push a tutte le iscrizioni se `consenso_push`; entrambi se attivi.
+  Senza consenso su alcun canale, o per un utente non Pro, l'evento si consuma senza invio: un consenso dato più tardi
+  non porta avvisi vecchi.
+- **Mai due volte:** gli indicatori si spostano con un compare-and-swap (`UPDATE … FROM json_each … WHERE indicatore = vecchio
+  RETURNING`) *prima* dell'invio, e parte solo ciò che questo giro ha segnato; se nessun canale riesce la segnatura si
+  annulla e l'evento riparte al giro dopo. L'email ha in più `Idempotency-Key: seguiti-<sha256 di utente ed eventi>`.
+- **Limiti per giro:** 100 righe di eventi di carte e 100 di pack (il resto al giro dopo), 25 carte per le differenze,
+  30 richieste esterne (email + una per iscrizione push): gli utenti oltre il budget restano in coda, in un ordine che
+  ruota a ogni quarto d'ora. Circa 8 query D1 per giro.
+- **Testi** (`worker/src/servizi/testi-seguiti.ts`, italiano e inglese): descrivono il fatto, vecchio → nuovo, mai un
+  invito ad acquistare; nessun indirizzo di wallet; motivo dell'email e Telefono Verde Nazionale dell'ISS in fondo.
+  Esempi: "Charizard: venduta su Courtyard per 120,00 USDC il 13 dic 2026."; "Pack base (Courtyard): nuova versione
+  delle regole letta il 14 dic 2026. Prezzo: 25,00 USDC → 30,00 USDC; Percentuale di buyback: 85% → 80%."; "Mew:
+  differenza di prezzo tra piattaforme del 30% (la tua soglia è 25%). Collector Crypt 130,00 USDC (valore dichiarato),
+  Courtyard 100,00 USDC (valore dichiarato)."
+- **Push:** `{ "titolo": "Carte e pack seguiti", "testo": "<prima riga> Altri aggiornamenti: N.", "url": "<APP_URL>/app/seguiti", "tag": "seguiti" }`.
+  Il link di email e push porta a `/app/seguiti` (pagina dell'app con carte e pack seguiti e impostazioni degli avvisi).
+- **Log:** `avvisi_seguiti_completati` con `{ eventi, avvisati, senzaConsenso, nonPro, rinviati, errori }`; mai email o indirizzi.
+- **Limite dei dati:** un passaggio di una carta seguita si vede solo se l'indicizzatore lo ha registrato, cioè se una
+  delle due parti è un wallet seguito da qualche utente (vedi [INDICIZZATORE.md](INDICIZZATORE.md#limiti-noti)).
 
 ## API interna dell'indicizzatore (`/api/interno/indicizzatore`)
 
