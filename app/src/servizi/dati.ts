@@ -53,9 +53,22 @@ export async function leggiProAttivo(): Promise<boolean> {
   return r?.proAttivo === true;
 }
 
-export async function leggiPiano(): Promise<Piano> {
-  const r = await leggi<{ piano?: unknown } | null>('/piano');
-  return r?.piano === 'pro' ? 'pro' : 'free';
+/** Piano dell'utente e, per gli account di test del manutentore, lo stato del "Pro di prova". */
+export interface StatoPiano {
+  piano: Piano;
+  accountTest: boolean;
+  proForzato: boolean;
+}
+
+export async function leggiPiano(): Promise<StatoPiano> {
+  const r = await leggi<{ piano?: unknown; accountTest?: unknown; proForzato?: unknown } | null>('/piano');
+  return { piano: r?.piano === 'pro' ? 'pro' : 'free', accountTest: r?.accountTest === true, proForzato: r?.proForzato === true };
+}
+
+/** Accende o spegne il Pro di prova dell'account di test (404 `non_trovato` per gli altri account). */
+export async function impostaProForzato(valore: boolean): Promise<boolean> {
+  const r = await chiamaApi<{ proForzato?: unknown } | null>('PUT', '/dati/account-test', { corpo: { proForzato: valore } });
+  return r?.proForzato === true;
 }
 
 export async function leggiAbbonamento(): Promise<Abbonamento | null> {

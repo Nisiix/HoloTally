@@ -67,10 +67,12 @@ JSON già letto; `utente` e id Stripe non compaiono. Date ISO 8601; `null` quand
 | `GET /regole?limite=&offset=` | no | limite 1-1000 (predefinito 1000) | `RigaRegola[]` dalla più recente |
 | `GET /regole/:piattaforma/:pack` | no | | `RigaRegola \| null` (versione attuale) |
 | `GET /tariffe-ritiro?paese=IT` | no | 2 lettere maiuscole | `RigaTariffa[]` (una per piattaforma) |
-| `GET /piano` | sì | | `{ piano: 'free' \| 'pro' }` |
+| `GET /piano` | sì | | `{ piano: 'free' \| 'pro', accountTest, proForzato }` (vedi «Account di test») |
 | `GET /abbonamento` | sì | | `RigaAbbonamento \| null` |
 | `POST /prova` | sì | | `{ provaFino }`; `pro_non_attivo`, `prova_gia_usata` |
-| `GET /esportazione` | sì | | tutti i dati dell'utente (GDPR art. 20), come allegato |
+| `GET /account-test` | sì | | `{ proForzato }`; `404 non_trovato` se l'utente non è un account di test |
+| `PUT /account-test` | sì | `{ proForzato: boolean }` (nessun altro campo) | `{ proForzato }` salvato; `404 non_trovato` se l'utente non è un account di test (nessuna riga creata) |
+| `GET /esportazione` | sì | | tutti i dati dell'utente (GDPR art. 20), come allegato; `account_test` (`{ pro_forzato, aggiornato }` o `null`) |
 | `GET /wallet` | sì | | `RigaWallet[]` |
 | `POST /wallet` | sì | `{ indirizzo, famiglia?, etichetta? }` | `201 RigaWallet` (sola lettura); `limite_wallet`, `wallet_duplicato` |
 | `PATCH /wallet/:id` | sì | `{ etichetta }` (max 40, vuota = null) | `204`; `404` se non è dell'utente |
@@ -98,6 +100,15 @@ JSON già letto; `utente` e id Stripe non compaiono. Date ISO 8601; `null` quand
 | `PUT /carte-ritiro/:id` | Pro | come sopra | `204`; `404` se non è dell'utente |
 | `DELETE /carte-ritiro/:id` | sì | | `204` (ogni piano) |
 | `GET /carte-ritiro/:id/confronto?paese=IT` | Pro | | `ConfrontoRitiro` con il valore salvato; `404` se non è dell'utente |
+
+### Account di test (Pro di prova)
+
+Solo per gli account che il manutentore ha segnato a mano nella tabella `account_test` di D1
+([CONFIGURAZIONE.md](CONFIGURAZIONE.md#account-di-test-pro-di-prova)); nessuna rotta crea la riga. `PUT /account-test`
+cambia solo `pro_forzato` dell'utente della sessione: acceso, la vista `piano_utenti` dà `pro` a quell'account anche con
+`pro_attivo` spento, quindi trigger, funzioni Pro e avvisi lo trattano come un abbonato; gli altri utenti non cambiano.
+`GET /piano` riporta già `accountTest` (vero solo per un account di test) e `proForzato`, così l'app decide se mostrare
+la sezione nelle Impostazioni senza una richiesta in più.
 
 ### Funzioni Pro: carte e pack seguiti, costo di ritiro
 

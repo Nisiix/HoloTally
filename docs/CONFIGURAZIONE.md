@@ -76,7 +76,46 @@ carte e pack seguiti ogni 15 minuti sfasati di 7 (`7,22,37,52 * * * *`), pulizia
   `worker/migrations` a partire da `DATI-ONCHAIN.md`. Gli indirizzi scoperti (minter, operatori, claw machine) li
   aggiunge l'indicizzatore.
 - **Piano Pro:** `impostazioni.pro_attivo` (`false` fino alla fine della Fase 2).
+- **Account di test (Pro di prova):** tabella `account_test` di D1, compilata solo a mano dal manutentore (sezione
+  seguente). Nessuna API e nessun elenco nel codice o nel repository.
 - **Pagine delle regole (F3):** tabella `sorgenti_regole`, righe attive solo dopo la verifica dei termini d'uso.
 - **Tariffe di ritiro (F4):** tabella `tariffe_ritiro`, da compilare con le tariffe pubblicate dalle piattaforme.
 - **Controllo DefiLlama:** soglia e slug in `CONFIG_CONTROLLO` (`indexer/src/lavori/controllo.ts`).
 - **Testi dell'interfaccia:** `app/src/i18n/it.json` e `en.json`.
+
+## Account di test (Pro di prova)
+
+Il manutentore può provare le funzioni Pro sul proprio account mentre `pro_attivo` resta `false` per tutti. Un account
+diventa "di test" solo con un inserimento diretto in D1: non esiste un'API per farlo, e l'elenco non sta nel codice
+(il repository è pubblico). Dopo l'inserimento, in **Impostazioni** di quell'account compare la sezione "Account di
+test" con l'interruttore **Pro di prova**: acceso, la vista `piano_utenti` dà `pro` solo a quell'account; spento, il
+piano torna quello di sempre. Gli altri utenti non vedono nulla e il loro piano non cambia.
+
+Sostituire `<EMAIL_DELL_ACCOUNT>` con l'email con cui si accede all'account (mai scriverla in file del repository).
+Dalla radice del repository:
+
+```bash
+# 1. Segnare l'account come account di test (il Pro di prova parte spento; si accende dalle Impostazioni).
+#    "changes": 0 vuol dire che nessun utente ha quell'email (o che era già un account di test).
+npx wrangler d1 execute holotally --remote --config worker/wrangler.jsonc --command \
+  "insert into account_test (utente) select id from \"user\" where lower(email) = lower('<EMAIL_DELL_ACCOUNT>') on conflict (utente) do nothing"
+
+# 2. Controllo: una riga con pro_forzato 0 o 1.
+npx wrangler d1 execute holotally --remote --config worker/wrangler.jsonc --command \
+  "select t.utente, t.pro_forzato, t.aggiornato from account_test t join \"user\" u on u.id = t.utente where lower(u.email) = lower('<EMAIL_DELL_ACCOUNT>')"
+
+# 3. Per togliere l'account dagli account di test (torna subito al piano normale).
+npx wrangler d1 execute holotally --remote --config worker/wrangler.jsonc --command \
+  "delete from account_test where utente in (select id from \"user\" where lower(email) = lower('<EMAIL_DELL_ACCOUNT>'))"
+```
+
+SQL equivalente, ad esempio dalla console D1 della dashboard di Cloudflare:
+
+```sql
+insert into account_test (utente)
+select id from "user" where lower(email) = lower('<EMAIL_DELL_ACCOUNT>')
+on conflict (utente) do nothing;
+```
+
+In locale (`wrangler dev`) lo stesso comando con `--local` al posto di `--remote`. Eliminando l'account, la riga di
+`account_test` sparisce con lui (chiave esterna con cascata).

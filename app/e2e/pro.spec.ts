@@ -133,3 +133,45 @@ test('Costo di ritiro senza accesso: il calcolatore funziona e il confronto è u
   await expect(page.getByRole('button', { name: 'Confronta', exact: true })).toHaveCount(0);
   await expect(page.locator('[data-test="carte-salvate"]')).toHaveCount(0);
 });
+
+test('Account di test: "Pro di prova" accende le funzioni Pro solo per questo account, con il Pro spento', async ({ page }) => {
+  const stato = { proForzato: false };
+  const richieste = await simulaApi(page, {
+    'GET /api/auth/get-session': SESSIONE,
+    'GET /api/dati/piano': () => ({ piano: stato.proForzato ? 'pro' : 'free', accountTest: true, proForzato: stato.proForzato }),
+    'GET /api/dati/pro-attivo': { proAttivo: false },
+    'GET /api/dati/abbonamento': null,
+    'GET /api/dati/preferenze': null,
+    'GET /api/dati/carte-seguite': [],
+    'GET /api/dati/pack-seguiti': [],
+    'PUT /api/dati/account-test': (r: { postDataJSON(): { proForzato: boolean } }) => {
+      stato.proForzato = r.postDataJSON().proForzato;
+      return { proForzato: stato.proForzato };
+    },
+  });
+
+  await page.goto('/app/impostazioni');
+  await expect(page.getByRole('heading', { name: 'Account di test' })).toBeVisible();
+  await expect(page.getByText('Il Pro non è ancora disponibile')).toBeVisible();
+  const interruttore = page.getByRole('switch', { name: 'Pro di prova' });
+  await expect(interruttore).not.toBeChecked();
+  await interruttore.click();
+  await expect(page.getByText('Pro di prova attivato')).toBeVisible();
+  await expect(interruttore).toBeChecked();
+  expect(richieste.find((r) => r.method() === 'PUT')?.postDataJSON()).toEqual({ proForzato: true });
+  await expect(page.getByText('Funzioni Pro attive su questo account di test')).toBeVisible();
+
+  await page.getByRole('navigation', { name: 'Sezioni del tuo account' }).getByRole('link', { name: 'Seguiti' }).click();
+  await expect(page).toHaveURL(/\/app\/seguiti$/);
+  await expect(page.getByText('Non segui ancora carte o pack')).toBeVisible();
+  await expect(page.locator('[data-test="avviso-pro"]')).toHaveCount(0);
+  await nienteEsceDalloSchermo(page);
+});
+
+test('Impostazioni di un utente normale: nessuna sezione Account di test', async ({ page }) => {
+  await simulaApi(page, { ...piano('free'), 'GET /api/dati/preferenze': null });
+  await page.goto('/app/impostazioni');
+  await expect(page.getByRole('heading', { name: 'Piano' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Account di test' })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Pro di prova' })).toHaveCount(0);
+});

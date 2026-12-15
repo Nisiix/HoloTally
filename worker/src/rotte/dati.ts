@@ -130,9 +130,22 @@ export function rotteDati(r: Router<Ctx>): Router<Ctx> {
       .get(`${BASE}/tariffe-ritiro`, async ({ c, url }) => json(await dati.leggiTariffe(c.env.DB, paese(url))))
 
       // ── Piano e abbonamento ──
-      .get(`${BASE}/piano`, async ({ c }) => json({ piano: await dati.leggiPiano(c.env.DB, (await c.utente()).id) }))
+      // Con il piano anche lo stato dell'account di test: l'app non fa una richiesta in più per sapere se mostrarlo.
+      .get(`${BASE}/piano`, async ({ c }) => {
+        const { id } = await c.utente();
+        const [piano, test] = await Promise.all([dati.leggiPiano(c.env.DB, id), dati.leggiAccountTest(c.env.DB, id)]);
+        return json({ piano, accountTest: test !== null, proForzato: test?.proForzato ?? false });
+      })
       .get(`${BASE}/abbonamento`, async ({ c }) => json(await dati.leggiAbbonamento(c.env.DB, (await c.utente()).id)))
       .post(`${BASE}/prova`, async ({ c }) => json({ provaFino: await dati.avviaProva(c.env.DB, (await c.utente()).id, c.d.ora()) }))
+      // Account di test del manutentore: 404 per tutti gli altri; nessuna rotta rende un account di test.
+      .get(`${BASE}/account-test`, async ({ c }) => json((await dati.leggiAccountTest(c.env.DB, (await c.utente()).id)) ?? nonTrovato()))
+      .put(`${BASE}/account-test`, async ({ c, req }) => {
+        const { id } = await c.utente();
+        const corpo = await leggiCorpoJson(req, MAX_CORPO);
+        if (Object.keys(corpo).some((chiave) => chiave !== 'proForzato')) nonValido('corpo');
+        return json(await dati.impostaProForzato(c.env.DB, id, booleano(corpo, 'proForzato'), c.d.ora()));
+      })
       .get(`${BASE}/esportazione`, async ({ c }) => {
         const esportati = await dati.esportaDati(c.env.DB, (await c.utente()).id, c.d.ora());
         return json(esportati, 200, { 'Content-Disposition': 'attachment; filename="holotally-dati.json"' });

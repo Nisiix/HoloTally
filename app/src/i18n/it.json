@@ -1136,7 +1136,15 @@
     "eliminaConferma": "Per confermare scrivi {parola}",
     "eliminaParola": "ELIMINA",
     "eliminaAzione": "Elimina definitivamente",
-    "eliminato": "Account eliminato"
+    "eliminato": "Account eliminato",
+    "accountTest": {
+      "titolo": "Account di test",
+      "proForzato": "Pro di prova",
+      "aiuto": "Attiva le funzioni Pro solo su questo account, per provarle. Non cambia nulla per gli altri utenti.",
+      "acceso": "Pro di prova attivato",
+      "spento": "Pro di prova disattivato",
+      "attivoNelPiano": "Funzioni Pro attive su questo account di test, con il Pro di prova."
+    }
   },
   "nonTrovata": {
     "titolo": "Pagina non trovata",

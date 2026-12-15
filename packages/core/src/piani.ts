@@ -67,8 +67,14 @@ export interface StatoAbbonamento {
   provaFino: string | null;
 }
 
-/** Piano effettivo in un istante. `proAttivo` = false finché il Pro non è lanciato (fine Fase 2). */
-export function pianoEffettivo(a: StatoAbbonamento | null, ora: Date, proAttivo: boolean): Piano {
+/**
+ * Piano effettivo in un istante. `proAttivo` = false finché il Pro non è lanciato (fine Fase 2).
+ * `proForzato` = account di test del manutentore con l'interruttore "Pro di prova" acceso
+ * (tabella `account_test` di D1): Pro indipendentemente da `proAttivo` e dall'abbonamento.
+ * Stessa regola della vista `piano_utenti` (worker/migrations/0005_account_test.sql).
+ */
+export function pianoEffettivo(a: StatoAbbonamento | null, ora: Date, proAttivo: boolean, proForzato = false): Piano {
+  if (proForzato) return 'pro';
   if (!proAttivo || !a) return 'free';
   if (a.provaFino && new Date(a.provaFino) > ora) return 'pro';
   const valido = a.stato === 'active' || a.stato === 'trialing';

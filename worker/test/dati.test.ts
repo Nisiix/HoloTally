@@ -16,6 +16,8 @@ import {
   eliminaAccount,
   ErroreDati,
   esportaDati,
+  impostaProForzato,
+  leggiAccountTest,
   leggiAbbonamento,
   leggiCambi,
   leggiCarta,
@@ -94,6 +96,43 @@ describe('piano e prova gratuita', () => {
   });
   it('senza utente: non_autenticato', async () => {
     await erroreDati(avviaProva(db, ''), 'non_autenticato');
+  });
+});
+
+describe('account di test (Pro di prova)', () => {
+  const segnaDiTest = (utente: string) => db.prepare('insert into account_test (utente) values (?1)').bind(utente).run();
+
+  it('un utente normale non è un account di test: lettura null, modifica non_trovato e nessuna riga creata', async () => {
+    expect(await leggiAccountTest(db, A)).toBeNull();
+    await erroreDati(impostaProForzato(db, A, true), 'non_trovato');
+    await erroreDati(impostaProForzato(db, A, false), 'non_trovato');
+    expect(await conta(db, 'account_test')).toBe(0);
+    expect(await leggiPiano(db, A)).toBe('free');
+  });
+
+  it('l\'account di test accende e spegne il proprio Pro forzato, con pro_attivo spento', async () => {
+    await segnaDiTest(A);
+    expect(await leggiAccountTest(db, A)).toEqual({ proForzato: false });
+    const ora = new Date('2026-12-15T09:30:00.000Z');
+    expect(await impostaProForzato(db, A, true, ora)).toEqual({ proForzato: true });
+    expect(await leggiAccountTest(db, A)).toEqual({ proForzato: true });
+    expect(await db.prepare('select aggiornato from account_test where utente = ?1').bind(A).first('aggiornato')).toBe(ora.toISOString());
+    expect(await leggiProAttivo(db)).toBe(false);
+    expect(await leggiPiano(db, A)).toBe('pro');
+    expect(await leggiPiano(db, B)).toBe('free');
+    expect(await impostaProForzato(db, A, false)).toEqual({ proForzato: false });
+    expect(await leggiPiano(db, A)).toBe('free');
+  });
+
+  it('senza utente: non_autenticato', async () => {
+    await erroreDati(impostaProForzato(db, '', true), 'non_autenticato');
+  });
+
+  it('l\'esportazione contiene la riga dell\'account di test, se esiste', async () => {
+    expect((await esportaDati(db, A)).account_test).toBeNull();
+    await segnaDiTest(A);
+    await impostaProForzato(db, A, true, new Date('2026-12-15T09:30:00.000Z'));
+    expect((await esportaDati(db, A)).account_test).toEqual({ pro_forzato: true, aggiornato: '2026-12-15T09:30:00.000Z' });
   });
 });
 

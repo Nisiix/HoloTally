@@ -56,7 +56,7 @@ describe('dati pubblici', () => {
 
 describe('piano e abbonamento', () => {
   it('piano free, nessun abbonamento, prova non disponibile finché il Pro non è attivo', async () => {
-    expect(await corpo(await b.richiesta('GET', '/api/dati/piano', { cookie: a.cookie }))).toEqual({ piano: 'free' });
+    expect(await corpo(await b.richiesta('GET', '/api/dati/piano', { cookie: a.cookie }))).toEqual({ piano: 'free', accountTest: false, proForzato: false });
     expect(await corpo(await b.richiesta('GET', '/api/dati/abbonamento', { cookie: a.cookie }))).toBeNull();
     const r = await b.richiesta('POST', '/api/dati/prova', { cookie: a.cookie });
     expect(r.status).toBe(403);
@@ -68,7 +68,7 @@ describe('piano e abbonamento', () => {
     const r = await b.richiesta('POST', '/api/dati/prova', { cookie: a.cookie });
     expect(r.status).toBe(200);
     expect((await corpo<{ provaFino: string }>(r)).provaFino).toMatch(/^\d{4}-/);
-    expect(await corpo(await b.richiesta('GET', '/api/dati/piano', { cookie: a.cookie }))).toEqual({ piano: 'pro' });
+    expect(await corpo(await b.richiesta('GET', '/api/dati/piano', { cookie: a.cookie }))).toEqual({ piano: 'pro', accountTest: false, proForzato: false });
     const ancora = await b.richiesta('POST', '/api/dati/prova', { cookie: a.cookie });
     expect(ancora.status).toBe(409);
     expect(await corpo(ancora)).toEqual({ errore: { codice: 'prova_gia_usata' } });
@@ -80,6 +80,72 @@ describe('piano e abbonamento', () => {
     expect(r.headers.get('Content-Disposition')).toContain('attachment');
     const dati = await corpo<{ wallet: { indirizzo: string }[] }>(r);
     expect(dati.wallet.map((w) => w.indirizzo)).toEqual([SOL_1]);
+  });
+});
+
+describe('account di test (Pro di prova)', () => {
+  const segnaDiTest = (id: string) => b.db.prepare('insert into account_test (utente) values (?1)').bind(id).run();
+  const pianoDi = async (cookie: string) => corpo(await b.richiesta('GET', '/api/dati/piano', { cookie }));
+
+  it('utente normale: GET e PUT 404 non_trovato, nessuna riga creata', async () => {
+    const lettura = await b.richiesta('GET', '/api/dati/account-test', { cookie: a.cookie });
+    expect(lettura.status).toBe(404);
+    expect(await corpo(lettura)).toEqual({ errore: { codice: 'non_trovato' } });
+    const scrittura = await b.richiesta('PUT', '/api/dati/account-test', { cookie: a.cookie, corpo: { proForzato: true } });
+    expect(scrittura.status).toBe(404);
+    expect(await corpo(scrittura)).toEqual({ errore: { codice: 'non_trovato' } });
+    expect(await b.db.prepare('select count(*) as n from account_test').first('n')).toBe(0);
+    expect(await pianoDi(a.cookie)).toEqual({ piano: 'free', accountTest: false, proForzato: false });
+  });
+
+  it('account di test: legge e cambia il proprio Pro forzato; il piano diventa Pro solo per lui, con pro_attivo spento', async () => {
+    await segnaDiTest(a.id);
+    expect(await corpo(await b.richiesta('GET', '/api/dati/account-test', { cookie: a.cookie }))).toEqual({ proForzato: false });
+    expect(await pianoDi(a.cookie)).toEqual({ piano: 'free', accountTest: true, proForzato: false });
+    const acceso = await b.richiesta('PUT', '/api/dati/account-test', { cookie: a.cookie, corpo: { proForzato: true } });
+    expect(acceso.status).toBe(200);
+    expect(await corpo(acceso)).toEqual({ proForzato: true });
+    expect(await pianoDi(a.cookie)).toEqual({ piano: 'pro', accountTest: true, proForzato: true });
+    expect(await corpo(await b.richiesta('GET', '/api/dati/pro-attivo'))).toEqual({ proAttivo: false });
+    expect(await pianoDi(altro.cookie)).toEqual({ piano: 'free', accountTest: false, proForzato: false });
+    // Le funzioni Pro rispondono come per un abbonato.
+    const carta = await inserisciCarta(b.db, { tokenId: '1' });
+    expect((await b.richiesta('POST', '/api/dati/carte-seguite', { cookie: a.cookie, corpo: { cartaId: carta } })).status).toBe(201);
+    expect((await b.richiesta('POST', '/api/dati/carte-seguite', { cookie: altro.cookie, corpo: { cartaId: carta } })).status).toBe(403);
+    await b.richiesta('PUT', '/api/dati/account-test', { cookie: a.cookie, corpo: { proForzato: false } });
+    expect(await pianoDi(a.cookie)).toEqual({ piano: 'free', accountTest: true, proForzato: false });
+  });
+
+  it('A non cambia il Pro forzato di B: ogni richiesta tocca solo l\'utente della sessione', async () => {
+    await segnaDiTest(altro.id);
+    await b.richiesta('PUT', '/api/dati/account-test', { cookie: altro.cookie, corpo: { proForzato: true } });
+    expect((await b.richiesta('PUT', '/api/dati/account-test', { cookie: a.cookie, corpo: { proForzato: false } })).status).toBe(404);
+    expect(await corpo(await b.richiesta('GET', '/api/dati/account-test', { cookie: altro.cookie }))).toEqual({ proForzato: true });
+    expect(await b.db.prepare('select count(*) as n from account_test where utente = ?1').bind(a.id).first('n')).toBe(0);
+  });
+
+  it('corpo validato in modo rigoroso: solo { proForzato: boolean } (400 input_non_valido)', async () => {
+    await segnaDiTest(a.id);
+    for (const dati of [{}, { proForzato: 'true' }, { proForzato: 1 }, { proForzato: null }, { proForzato: true, utente: altro.id }, '{rotto', '[]']) {
+      const r = await b.richiesta('PUT', '/api/dati/account-test', { cookie: a.cookie, corpo: dati });
+      expect(r.status, JSON.stringify(dati)).toBe(400);
+      expect((await corpo<{ errore: { codice: string } }>(r)).errore.codice).toBe('input_non_valido');
+    }
+    expect(await corpo(await b.richiesta('GET', '/api/dati/account-test', { cookie: a.cookie }))).toEqual({ proForzato: false });
+  });
+
+  it('senza sessione: 401 non_autenticato', async () => {
+    expect((await b.richiesta('GET', '/api/dati/account-test')).status).toBe(401);
+    expect((await b.richiesta('PUT', '/api/dati/account-test', { corpo: { proForzato: true } })).status).toBe(401);
+  });
+
+  it('esportazione: contiene la riga dell\'account di test solo se esiste', async () => {
+    const senza = await corpo<{ account_test: unknown }>(await b.richiesta('GET', '/api/dati/esportazione', { cookie: a.cookie }));
+    expect(senza.account_test).toBeNull();
+    await segnaDiTest(a.id);
+    await b.richiesta('PUT', '/api/dati/account-test', { cookie: a.cookie, corpo: { proForzato: true } });
+    const con = await corpo<{ account_test: { pro_forzato: boolean } }>(await b.richiesta('GET', '/api/dati/esportazione', { cookie: a.cookie }));
+    expect(con.account_test).toMatchObject({ pro_forzato: true });
   });
 });
 

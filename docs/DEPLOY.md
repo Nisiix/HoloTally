@@ -50,6 +50,8 @@ Lo schema è in `worker/migrations/` (SQLite, numerate `0001_…`); unica fonte 
 annullano da sole: una correzione è una migrazione nuova. Consultazione:
 `npx wrangler d1 execute holotally --remote --command "select count(*) from movimenti" --config worker/wrangler.jsonc`.
 Copia di sicurezza: D1 Time Travel (`npx wrangler d1 time-travel info holotally`, ripristino fino a 30 giorni prima).
+Account di test del manutentore (interruttore "Pro di prova"): si segnano solo con un comando su D1, descritto in
+[CONFIGURAZIONE.md](CONFIGURAZIONE.md#account-di-test-pro-di-prova).
 
 ## Cron Trigger
 

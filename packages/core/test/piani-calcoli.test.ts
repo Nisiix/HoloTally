@@ -29,6 +29,11 @@ describe('piani', () => {
     expect(pianoEffettivo({ stato: 'canceled', scadenza: null, provaFino: '2026-12-01T00:00:00Z' }, ora, true)).toBe('free');
     expect(pianoEffettivo(null, ora, true)).toBe('free');
   });
+  it('account di test con il Pro forzato: Pro anche con il Pro spento e senza abbonamento', () => {
+    expect(pianoEffettivo(null, ora, false, true)).toBe('pro');
+    expect(pianoEffettivo({ stato: 'canceled', scadenza: null, provaFino: null }, ora, true, true)).toBe('pro');
+    expect(pianoEffettivo(null, ora, false, false)).toBe('free');
+  });
   it('risparmio annuale del 30%', () => {
     expect(risparmioAnnuale()).toBe(30);
   });

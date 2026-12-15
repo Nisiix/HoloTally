@@ -16,7 +16,9 @@ import {
   eliminaLimite,
   ErroreDati,
   esportaDati,
+  impostaProForzato,
   leggiAbbonamento,
+  leggiAccountTest,
   leggiMovimenti,
   leggiPiano,
   leggiPreferenze,
@@ -113,6 +115,23 @@ describe('isolamento tra utenti', () => {
     expect(await leggiPiano(db, A)).toBe('free');
     await avviaProva(db, A);
     expect(await leggiAbbonamento(db, B)).toMatchObject({ stato: 'active', prova_usata: false, prova_fino: null });
+  });
+
+  it('account di test: A non legge né cambia il Pro forzato di B, e non diventa account di test', async () => {
+    await db.prepare('insert into account_test (utente, pro_forzato) values (?1, 1)').bind(B).run();
+    expect(await leggiAccountTest(db, A)).toBeNull();
+    await expect(impostaProForzato(db, A, false)).rejects.toMatchObject({ codice: 'non_trovato' });
+    expect(await leggiAccountTest(db, B)).toEqual({ proForzato: true });
+    expect(await conta(db, 'account_test', 'utente = ?1', A)).toBe(0);
+    expect(await leggiPiano(db, A)).toBe('free');
+    expect(await leggiPiano(db, B)).toBe('pro');
+    expect((await esportaDati(db, A)).account_test).toBeNull();
+    // E viceversa: il Pro forzato di A, se A fosse di test, non tocca B.
+    await db.prepare('insert into account_test (utente) values (?1)').bind(A).run();
+    await impostaProForzato(db, A, true);
+    await impostaProForzato(db, B, false);
+    expect(await leggiAccountTest(db, A)).toEqual({ proForzato: true });
+    expect(await leggiAccountTest(db, B)).toEqual({ proForzato: false });
   });
 
   it('carte e pack seguiti: A non toglie quelli di B', async () => {

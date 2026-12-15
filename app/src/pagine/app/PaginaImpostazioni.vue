@@ -21,6 +21,7 @@ import { scaricaFile } from '../../composables/scarica.ts';
 import {
   avviaProva,
   esportaDati,
+  impostaProForzato,
   leggiPreferenze,
   rimuoviIscrizionePush,
   salvaIscrizionePush,
@@ -39,6 +40,7 @@ const tema = useTema();
 const piano = usePiano();
 const sessione = useSessione();
 const idTema = useId();
+const idAiutoProForzato = useId();
 preparaIonic();
 
 const preferenze = reactive<Preferenze>({ lingua: 'it', consensoEmail: false, consensoPush: false });
@@ -109,6 +111,27 @@ function cambiaPush(attiva: boolean): Promise<void> {
 function vaiA(url: string): void {
   if (!url.startsWith('https://')) throw new ErroreServizio('errore_interno');
   window.location.assign(url);
+}
+
+// Account di test: lo stato mostrato segue il piano caricato; in caso di errore torna a quello salvato.
+const proForzato = ref(false);
+watch(() => piano.proForzato.value, (valore) => (proForzato.value = valore), { immediate: true });
+
+function cambiaProForzato(valore: boolean): Promise<void> {
+  proForzato.value = valore;
+  return esegui('proForzato', async () => {
+    let salvato = false;
+    try {
+      await impostaProForzato(valore);
+      salvato = true;
+      // Il piano ricaricato rende visibili (o nasconde) subito le funzioni Pro in tutta l'app.
+      await piano.carica(true);
+      await avvisi.successo(t(valore ? 'impostazioni.accountTest.acceso' : 'impostazioni.accountTest.spento'));
+    } catch (e) {
+      if (!salvato) proForzato.value = !valore;
+      throw e;
+    }
+  });
 }
 
 const prova = () =>
@@ -207,8 +230,9 @@ const elimina = () =>
         </span>
       </div>
       <div class="ht-pila">
-        <p v-if="!piano.proAttivo.value" class="ht-testo">{{ t('impostazioni.proNonAttivo') }}</p>
-        <template v-else>
+        <p v-if="piano.proForzato.value" class="ht-testo">{{ t('impostazioni.accountTest.attivoNelPiano') }}</p>
+        <p v-if="!piano.proAttivo.value && !piano.proForzato.value" class="ht-testo">{{ t('impostazioni.proNonAttivo') }}</p>
+        <template v-else-if="piano.proAttivo.value">
           <p v-if="provaAttiva" class="ht-testo">{{ t('impostazioni.provaFino', { data: formato.data(provaAttiva) }) }}</p>
           <p v-else-if="piano.pro.value && abbonamento?.scadenza" class="ht-testo">
             {{ t('impostazioni.rinnovo', { data: formato.data(abbonamento.scadenza) }) }}
@@ -242,6 +266,29 @@ const elimina = () =>
             </button>
           </div>
         </template>
+      </div>
+    </Card>
+
+    <!-- Solo per gli account di test del manutentore (segnati nel database): gli altri utenti non la vedono. -->
+    <Card
+      v-if="piano.accountTest.value"
+      aria-labelledby="titolo-account-test"
+      data-test="account-test"
+      :aria-busy="occupato === 'proForzato' ? 'true' : undefined"
+    >
+      <h2 id="titolo-account-test" class="ht-titolo-card ht-card-testa">{{ t('impostazioni.accountTest.titolo') }}</h2>
+      <div class="ht-pila">
+        <div>
+          <ion-toggle
+            :checked="proForzato"
+            :disabled="occupato !== null"
+            :aria-describedby="idAiutoProForzato"
+            justify="space-between"
+            class="ht-toggle"
+            @ionChange="cambiaProForzato(statoInterruttore($event))"
+          >{{ t('impostazioni.accountTest.proForzato') }}</ion-toggle>
+          <p :id="idAiutoProForzato" class="ht-campo__aiuto">{{ t('impostazioni.accountTest.aiuto') }}</p>
+        </div>
       </div>
     </Card>
   </StatoRisorsa>

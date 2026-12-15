@@ -1136,7 +1136,15 @@
     "eliminaConferma": "To confirm, type {parola}",
     "eliminaParola": "DELETE",
     "eliminaAzione": "Delete permanently",
-    "eliminato": "Account deleted"
+    "eliminato": "Account deleted",
+    "accountTest": {
+      "titolo": "Test account",
+      "proForzato": "Test Pro",
+      "aiuto": "Turns on Pro features only on this account, to try them out. Nothing changes for other users.",
+      "acceso": "Test Pro turned on",
+      "spento": "Test Pro turned off",
+      "attivoNelPiano": "Pro features are on for this test account, through Test Pro."
+    }
   },
   "nonTrovata": {
     "titolo": "Page not found",

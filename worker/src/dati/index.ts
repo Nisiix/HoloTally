@@ -6,6 +6,7 @@ export * from './errori.ts';
 export * from './tipi.ts';
 export { istante } from './comune.ts';
 export * from './piano.ts';
+export * from './account-test.ts';
 export * from './wallet.ts';
 export * from './movimenti.ts';
 export * from './pubblici.ts';

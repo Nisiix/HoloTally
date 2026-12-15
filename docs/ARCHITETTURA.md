@@ -55,6 +55,7 @@ flowchart TD
 | `carte_seguite`, `pack_seguiti` | Utente, carta o pack seguito, soglia della differenza di prezzo, indicatori dell'ultimo evento notificato | Avvisi Pro (Cron Trigger dedicato); mai lo stesso evento due volte |
 | `carte_ritiro` | Utente, carta indicizzata o etichetta, valore in euro | Carte salvate per il calcolatore di F4 (Pro) |
 | `abbonamenti` | Utente, piano, stato, scadenza, cliente Stripe | Aggiornata dai webhook Stripe |
+| `account_test` | Utente, `pro_forzato` (interruttore "Pro di prova") | Solo account del manutentore, inseriti a mano in D1; con `pro_forzato` la vista `piano_utenti` dà `pro` a quell'account |
 | `stato_indicizzatore` | Wallet, chain, ultimo blocco o firma letta | Per le letture incrementali |
 
 D1 non ha la sicurezza a livello di riga: la applica `worker/src/dati`, dove ogni funzione riceve l'utente autenticato e filtra per lui. Ogni utente legge solo i propri wallet, limiti, abbonamenti e i movimenti dei wallet collegati (test di isolamento in `worker/test/isolamento.test.ts`). `movimenti` e `carte` sono dati pubblici condivisi tra utenti che seguono lo stesso indirizzo.

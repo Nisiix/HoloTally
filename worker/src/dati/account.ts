@@ -23,6 +23,8 @@ export interface DatiEsportati {
   carte_seguite: number[];
   pack_seguiti: RigaPackSeguito[];
   carte_ritiro: CartaRitiroEsportata[];
+  /** Solo per gli account di test del manutentore (tabella account_test); null per tutti gli altri. */
+  account_test: { pro_forzato: boolean; aggiornato: string } | null;
   /** Gli stessi movimenti che l'utente vede nell'app (nel Free gli ultimi 12 mesi). */
   movimenti: RigaMovimento[];
 }
@@ -30,7 +32,7 @@ export interface DatiEsportati {
 /** Tutti i dati dell'utente, letti in un'unica richiesta a D1 (batch). */
 export async function esportaDati(db: D1Database, utenteId: string, ora: Date = new Date()): Promise<DatiEsportati> {
   const leggi = (sql: string) => db.prepare(sql).bind(utenteId);
-  const [wallet, limiti, preferenze, abbonamento, push, carte, pack, ritiro, movimenti] = await db.batch<Record<string, unknown>>([
+  const [wallet, limiti, preferenze, abbonamento, push, carte, pack, ritiro, test, movimenti] = await db.batch<Record<string, unknown>>([
     leggi('select id, famiglia, indirizzo, etichetta, stato, creato from wallet_utente where utente = ?1 order by creato, rowid'),
     leggi(`select id, periodo, piattaforma, importo_eur, canale, attivo, ultimo_avviso, creato
            from limiti where utente = ?1 order by creato, rowid`),
@@ -40,11 +42,13 @@ export async function esportaDati(db: D1Database, utenteId: string, ora: Date = 
     leggi('select carta_id from carte_seguite where utente = ?1 order by creato, rowid'),
     leggi('select piattaforma, pack_slug, creato from pack_seguiti where utente = ?1 order by creato, rowid'),
     leggi('select id, carta_id, etichetta, valore_eur, creato from carte_ritiro where utente = ?1 order by creato, rowid'),
+    leggi('select pro_forzato, aggiornato from account_test where utente = ?1'),
     leggi(`select m.* from movimenti m where ${MOVIMENTI_VISIBILI_SQL} order by m.data, m.id`),
   ]);
   const righe = (r: D1Result<Record<string, unknown>> | undefined) => r?.results ?? [];
   const prima = righe(preferenze)[0];
   const abb = righe(abbonamento)[0];
+  const rigaTest = righe(test)[0];
   return {
     esportato_il: ora.toISOString(),
     wallet: righe(wallet) as unknown as RigaWallet[],
@@ -55,6 +59,7 @@ export async function esportaDati(db: D1Database, utenteId: string, ora: Date = 
     carte_seguite: righe(carte).map((r) => Number(r.carta_id)),
     pack_seguiti: righe(pack) as unknown as RigaPackSeguito[],
     carte_ritiro: righe(ritiro) as unknown as CartaRitiroEsportata[],
+    account_test: rigaTest ? conBooleani<{ pro_forzato: boolean; aggiornato: string }>(rigaTest, ['pro_forzato']) : null,
     movimenti: righe(movimenti).map((r) => conBooleani<RigaMovimento>(r, ['stimato'])),
   };
 }

@@ -14,6 +14,7 @@ import {
   elencaLimiti,
   elencaWallet,
   esportaDati,
+  impostaProForzato,
   leggiAbbonamento,
   leggiCambi,
   leggiCarta,
@@ -111,7 +112,7 @@ describe('repository dei dati sull\'API del Worker', () => {
       if (url.endsWith('/prova')) return { provaFino: '2026-12-28T00:00:00.000Z' };
       return { utente: { email: 'a@b.c' } };
     });
-    expect(await leggiPiano()).toBe('pro');
+    expect(await leggiPiano()).toEqual({ piano: 'pro', accountTest: false, proForzato: false });
     expect(await leggiAbbonamento()).toMatchObject({ stato: 'active', intervallo: 'anno', provaUsata: true });
     expect(await avviaProva()).toBe('2026-12-28T00:00:00.000Z');
     expect(await esportaDati()).toEqual({ utente: { email: 'a@b.c' } });
@@ -121,6 +122,25 @@ describe('repository dei dati sull\'API del Worker', () => {
       'POST /api/dati/prova',
       'GET /api/dati/esportazione',
     ]);
+  });
+
+  it('piano di un account di test: stato del Pro forzato e interruttore', async () => {
+    const chiamate = simula((url, metodo) => {
+      if (url.endsWith('/piano')) return { piano: 'pro', accountTest: true, proForzato: true };
+      if (metodo === 'PUT') return { proForzato: false };
+      return undefined;
+    });
+    expect(await leggiPiano()).toEqual({ piano: 'pro', accountTest: true, proForzato: true });
+    expect(await impostaProForzato(false)).toBe(false);
+    expect(chiamate).toEqual([
+      { metodo: 'GET', url: '/api/dati/piano', corpo: undefined },
+      { metodo: 'PUT', url: '/api/dati/account-test', corpo: { proForzato: false } },
+    ]);
+  });
+
+  it('piano con valori inattesi: Free e nessun account di test', async () => {
+    simula(() => ({ piano: 'oro', accountTest: 'sì', proForzato: 1 }));
+    expect(await leggiPiano()).toEqual({ piano: 'free', accountTest: false, proForzato: false });
   });
 
   it('wallet: elenco, aggiunta in sola lettura, nuova etichetta, rimozione', async () => {

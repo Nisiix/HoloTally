@@ -196,24 +196,83 @@ describe('piano degli utenti (vista piano_utenti)', () => {
     { nome: 'attivo scaduto', riga: { stato: 'active', scadenza: '2000-01-01T00:00:00.000Z', prova_fino: null } },
     { nome: 'annullato', riga: { stato: 'canceled', scadenza: '2999-01-01T00:00:00.000Z', prova_fino: null } },
   ];
+  // Account di test: nessuna riga in account_test, riga con il Pro forzato spento, riga con il Pro forzato acceso.
+  const test = [null, 0, 1] as const;
   for (const proAttivo of [false, true]) {
-    for (const caso of casi) {
-      it(`coincide con pianoEffettivo di @holotally/core: ${caso.nome}, Pro ${proAttivo ? 'attivo' : 'spento'}`, async () => {
-        await attivaPro(db, proAttivo);
-        if (caso.riga) {
-          await db.prepare('insert into abbonamenti (utente, stato, scadenza, prova_fino) values (?1, ?2, ?3, ?4)')
-            .bind(A, caso.riga.stato, caso.riga.scadenza, caso.riga.prova_fino).run();
-        }
-        const piano = await db.prepare('select piano from piano_utenti where user_id = ?1').bind(A).first('piano');
-        const atteso = pianoEffettivo(
-          caso.riga ? { stato: caso.riga.stato, scadenza: caso.riga.scadenza, provaFino: caso.riga.prova_fino } : null,
-          new Date(),
-          proAttivo,
-        );
-        expect(piano).toBe(atteso);
-      });
+    for (const forzato of test) {
+      for (const caso of casi) {
+        const nomeTest = forzato === null ? 'utente normale' : `account di test, Pro forzato ${forzato ? 'acceso' : 'spento'}`;
+        it(`coincide con pianoEffettivo di @holotally/core: ${caso.nome}, Pro ${proAttivo ? 'attivo' : 'spento'}, ${nomeTest}`, async () => {
+          await attivaPro(db, proAttivo);
+          if (caso.riga) {
+            await db.prepare('insert into abbonamenti (utente, stato, scadenza, prova_fino) values (?1, ?2, ?3, ?4)')
+              .bind(A, caso.riga.stato, caso.riga.scadenza, caso.riga.prova_fino).run();
+          }
+          if (forzato !== null) await db.prepare('insert into account_test (utente, pro_forzato) values (?1, ?2)').bind(A, forzato).run();
+          const piano = await db.prepare('select piano from piano_utenti where user_id = ?1').bind(A).first('piano');
+          const atteso = pianoEffettivo(
+            caso.riga ? { stato: caso.riga.stato, scadenza: caso.riga.scadenza, provaFino: caso.riga.prova_fino } : null,
+            new Date(),
+            proAttivo,
+            forzato === 1,
+          );
+          expect(piano).toBe(atteso);
+          // Il Pro forzato di A non cambia mai il piano di B.
+          expect(await db.prepare('select piano from piano_utenti where user_id = ?1').bind(B).first('piano')).toBe('free');
+        });
+      }
     }
   }
+});
+
+describe('account di test (0005)', () => {
+  const segna = (utente: string, forzato: unknown = 0) =>
+    db.prepare('insert into account_test (utente, pro_forzato) values (?1, ?2)').bind(utente, forzato).run();
+
+  it('vincoli: pro_forzato 0 o 1, istante canonico, utente esistente, una riga per utente', async () => {
+    await expect(segna(A, 2)).rejects.toThrow(/CHECK/);
+    await expect(segna(A, 'sì')).rejects.toThrow(/cannot store/);
+    await expect(segna('utente-inesistente')).rejects.toThrow(/FOREIGN KEY/);
+    await expect(
+      db.prepare(`insert into account_test (utente, aggiornato) values (?1, '2026-12-15T10:00:00Z')`).bind(A).run(),
+    ).rejects.toThrow(/CHECK/);
+    await segna(A);
+    await expect(segna(A)).rejects.toThrow(/UNIQUE|PRIMARY KEY/);
+    const riga = await db.prepare('select pro_forzato, aggiornato from account_test where utente = ?1').bind(A).first<Record<string, unknown>>();
+    expect(riga).toMatchObject({ pro_forzato: 0 });
+    expect(String(riga!.aggiornato)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+  });
+
+  it('la vista ricreata resta letta dai trigger: con il Pro forzato valgono i massimi Pro anche con pro_attivo spento', async () => {
+    await attivaPro(db, false);
+    await segna(A, 1);
+    await inserisciWallet(A, 'solana', SOL_1);
+    await inserisciWallet(A, 'solana', SOL_2);
+    await expect(inserisciWallet(A, 'evm', EVM_1.toLowerCase())).resolves.toBeTruthy();
+    await expect(inserisciLimite(A, 'settimana', 'courtyard')).resolves.toBeTruthy();
+    // B resta nel Free.
+    await inserisciWallet(B, 'solana', SOL_1);
+    await inserisciWallet(B, 'solana', SOL_2);
+    await expect(inserisciWallet(B, 'evm', EVM_1.toLowerCase())).rejects.toThrow(/limite_wallet/);
+    await expect(inserisciLimite(B, 'settimana')).rejects.toThrow(/limite_solo_pro/);
+  });
+
+  it('con il Pro forzato spento l\'account di test torna Free', async () => {
+    await segna(A, 1);
+    await db.prepare('update account_test set pro_forzato = 0 where utente = ?1').bind(A).run();
+    await inserisciLimite(A);
+    await expect(inserisciLimite(A)).rejects.toThrow(/numero_limiti/);
+  });
+
+  it('tutti i trigger che leggono piano_utenti esistono ancora e la vista nomina account_test', async () => {
+    const { results } = await db
+      .prepare(`select name from sqlite_master where type = 'trigger' and sql like '%piano_utenti%' order by name`)
+      .all<{ name: string }>();
+    expect(results.map((r) => r.name)).toEqual(['limiti_controlla_inserimento', 'limiti_controlla_modifica', 'wallet_utente_limite']);
+    const vista = await db.prepare(`select sql from sqlite_master where type = 'view' and name = 'piano_utenti'`).first<string>('sql');
+    expect(vista).toContain('account_test');
+    expect(await conta(db, 'sqlite_master', `type = 'view' and sql like '%piano_utenti%' and name <> 'piano_utenti'`)).toBe(0);
+  });
 });
 
 describe('cancellazione dell\'utente', () => {
@@ -236,10 +295,12 @@ describe('cancellazione dell\'utente', () => {
       db.prepare('insert into carte_seguite (utente, carta_id) values (?1, ?2)').bind(C, carta),
       db.prepare(`insert into pack_seguiti (utente, piattaforma, pack_slug) values (?1, 'courtyard', 'p')`).bind(C),
       db.prepare('insert into carte_ritiro (utente, carta_id, valore_eur) values (?1, ?2, 10)').bind(C, carta),
+      db.prepare('insert into account_test (utente, pro_forzato) values (?1, 1)').bind(C),
     ]);
     await db.prepare('delete from "user" where id = ?1').bind(C).run();
     for (const tabella of [
       'wallet_utente', 'limiti', 'abbonamenti', 'preferenze', 'iscrizioni_push', 'nonce_firma', 'carte_seguite', 'pack_seguiti', 'carte_ritiro',
+      'account_test',
     ]) {
       expect(await conta(db, tabella, 'utente = ?1', C)).toBe(0);
     }

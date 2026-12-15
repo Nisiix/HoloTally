@@ -70,6 +70,10 @@ vendita non sono indicizzati. Dettagli in [API.md](API.md#avvisi-di-carte-e-pack
   ("Hai raggiunto il massimo del tuo piano (100)…"). Elenchi ed eliminazioni funzionano in ogni piano.
 - Il piano viene da `GET /piano` (già `free` se `pro_attivo` è falso): finché il Pro non è attivo tutti vedono l'avviso Pro,
   che lo dice esplicitamente.
+- **Account di test** (solo per il manutentore, segnato a mano in D1, vedi `CONFIGURAZIONE.md`): nelle Impostazioni
+  compare la sezione "Account di test" con l'interruttore "Pro di prova". Acceso, quell'account è Pro anche con
+  `pro_attivo` falso (funzioni, limiti e avvisi del Pro, niente avviso Pro); l'app ricarica subito il piano. Gli altri
+  utenti non vedono la sezione e il loro piano non cambia.
 
 **Prezzo Pro:** 2,99 € al mese o 24,99 € all'anno (risparmio del 30%). Prova gratuita di 14 giorni senza carta.
 
