@@ -19,6 +19,22 @@ describe('Guida', () => {
     expect(wrapper.find('input[type="search"]').exists()).toBe(true);
   });
 
+  it('ha una sezione per ogni funzione Pro, con i limiti dei dati sui prezzi, in italiano e in inglese', async () => {
+    for (const [lingua, annunci, fisso] of [
+      ['it', 'non leggiamo gli annunci in vendita', 'non è una classifica'],
+      ['en', 'we do not read listings for sale', 'this is not a ranking'],
+    ] as const) {
+      const { wrapper } = await monta(App, { percorso: '/guida', lingua });
+      for (const id of ['carte-seguite', 'differenze-prezzo', 'pack-seguiti', 'ritiro-confronto']) {
+        expect(wrapper.find(`#${id}`).exists(), `${lingua} ${id}`).toBe(true);
+      }
+      expect(wrapper.find('#differenze-prezzo').text()).toContain(annunci);
+      expect(wrapper.find('#differenze-prezzo').text()).toContain('90');
+      expect(wrapper.find('#ritiro-confronto').text()).toContain(fisso);
+      expect(wrapper.find('#faq').text()).toContain(lingua === 'it' ? 'Tariffa non disponibile' : 'Rate not available');
+    }
+  });
+
   it('la ricerca filtra le sezioni e dice quando non trova nulla', async () => {
     const { wrapper } = await monta(App, { percorso: '/guida' });
     await wrapper.find('input[type="search"]').setValue('koinly');

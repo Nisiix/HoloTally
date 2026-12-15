@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CODICI_ERRORE, ErroreServizio, codiceDa, codiceDaRisposta } from './errori.ts';
+import { CODICI_ERRORE, ErroreServizio, codiceDa, codiceDaRisposta, messaggioErrore } from './errori.ts';
+import { chiamaApi } from './http.ts';
 import { invoca } from './funzioni.ts';
 import it_ from '../i18n/it.json';
 import en from '../i18n/en.json';
@@ -16,7 +17,7 @@ function simulaFetch(risposta: () => Promise<Response>) {
 
 describe('mappa degli errori', () => {
   it('riconosce i codici dell\'API ({ errore: { codice } })', () => {
-    for (const codice of ['non_autenticato', 'input_non_valido', 'limite_wallet', 'firma_non_valida', 'nonce_scaduto', 'troppe_richieste', 'servizio_non_configurato', 'pro_non_attivo', 'non_trovato', 'errore_interno', 'numero_limiti', 'limite_solo_pro', 'prova_gia_usata', 'wallet_duplicato'] as const) {
+    for (const codice of ['non_autenticato', 'input_non_valido', 'limite_wallet', 'firma_non_valida', 'nonce_scaduto', 'troppe_richieste', 'servizio_non_configurato', 'pro_non_attivo', 'non_trovato', 'errore_interno', 'numero_limiti', 'limite_solo_pro', 'prova_gia_usata', 'wallet_duplicato', 'numero_massimo'] as const) {
       expect(codiceDa({ errore: { codice } })).toBe(codice);
       expect(codiceDaRisposta(400, { errore: { codice } })).toBe(codice);
     }
@@ -52,6 +53,25 @@ describe('mappa degli errori', () => {
     expect(codiceDa(new Error('stack interno con /percorso/segreto'))).toBe('errore_interno');
     expect(codiceDa(null)).toBe('errore_interno');
     expect(codiceDa(new ErroreServizio('cambi_mancanti'))).toBe('cambi_mancanti');
+  });
+
+  it('numero_massimo (409) porta il massimo del piano, letto dal corpo dell\'API', async () => {
+    expect(codiceDaRisposta(409, { errore: { codice: 'numero_massimo', massimo: 50 } })).toBe('numero_massimo');
+    simulaFetch(async () => rispostaJson(409, { errore: { codice: 'numero_massimo', massimo: 50 } }));
+    await expect(chiamaApi('POST', '/dati/carte-ritiro', { corpo: {} })).rejects.toMatchObject({ codice: 'numero_massimo', massimo: 50 });
+    simulaFetch(async () => rispostaJson(403, { errore: { codice: 'limite_solo_pro' } }));
+    await expect(chiamaApi('POST', '/dati/carte-seguite', { corpo: {} })).rejects.toMatchObject({ codice: 'limite_solo_pro', massimo: null });
+  });
+
+  it('messaggioErrore: chiave di traduzione e parametri (massimo solo se noto)', () => {
+    expect(messaggioErrore(new ErroreServizio('numero_massimo', undefined, { massimo: 100 }))).toEqual({ chiave: 'errori.numero_massimo', parametri: { massimo: 100 } });
+    expect(messaggioErrore({ errore: { codice: 'numero_massimo', massimo: 50 } })).toEqual({ chiave: 'errori.numero_massimo', parametri: { massimo: 50 } });
+    expect(messaggioErrore(new ErroreServizio('numero_massimo'))).toEqual({ chiave: 'errori.numero_massimoSenzaNumero', parametri: {} });
+    expect(messaggioErrore(new ErroreServizio('rete'))).toEqual({ chiave: 'errori.rete', parametri: {} });
+    expect(it_.errori.numero_massimo).toContain('{massimo}');
+    expect(en.errori.numero_massimo).toContain('{massimo}');
+    expect(it_.errori.numero_massimoSenzaNumero).toBeTruthy();
+    expect(en.errori.numero_massimoSenzaNumero).toBeTruthy();
   });
 
   it('ogni codice ha un messaggio tradotto in italiano e in inglese', () => {

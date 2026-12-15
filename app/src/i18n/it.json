@@ -18,6 +18,7 @@
     "wallet": "Wallet",
     "limiti": "Limiti",
     "carte": "Carte",
+    "seguiti": "Seguiti",
     "report": "Report",
     "impostazioni": "Impostazioni"
   },
@@ -89,7 +90,8 @@
     "comeFunziona": "Come funziona?",
     "scopriPro": "Scopri il Pro",
     "soloPro": "Disponibile con il Pro",
-    "circa": "circa {importo}"
+    "circa": "circa {importo}",
+    "proNonAttivo": "Il Pro non è ancora attivo: si attiverà più avanti."
   },
   "stati": {
     "caricamento": "Caricamento in corso",
@@ -108,9 +110,11 @@
     "non_trovato": "Non abbiamo trovato quello che cerchi.",
     "errore_interno": "Errore del servizio. Riprova tra poco.",
     "numero_limiti": "Hai già il numero massimo di limiti del tuo piano. Modifica quello esistente.",
-    "limite_solo_pro": "I limiti giornalieri, settimanali e per piattaforma sono inclusi nel Pro.",
+    "limite_solo_pro": "Questa funzione è inclusa nel Pro. I dettagli sono nella pagina Piani.",
     "prova_gia_usata": "Hai già usato la prova gratuita.",
     "wallet_duplicato": "Questo wallet è già collegato al tuo account.",
+    "numero_massimo": "Hai raggiunto il massimo del tuo piano ({massimo}). Rimuovine uno per aggiungerne un altro.",
+    "numero_massimoSenzaNumero": "Hai raggiunto il massimo del tuo piano. Rimuovine uno per aggiungerne un altro.",
     "codice_non_valido": "Codice errato o scaduto. Controlla le cifre o chiedine uno nuovo.",
     "wallet_assente": "Non troviamo il wallet nel browser. Installa l'estensione o apri la pagina dall'app del wallet.",
     "firma_rifiutata": "Hai annullato la firma. Nessun wallet è stato collegato.",
@@ -525,10 +529,68 @@
         ]
       },
       {
+        "id": "ritiro-confronto",
+        "titolo": "Confronto del ritiro e carte salvate (Pro)",
+        "testo": [
+          "Il confronto calcola il costo di ritiro della stessa carta su tutte le piattaforme, con la data e la fonte di ogni tariffa.",
+          "Le piattaforme sono sempre nello stesso ordine: non è una classifica. Se una piattaforma non ha pubblicato la tariffa leggi «Tariffa non disponibile», senza numeri stimati.",
+          "Puoi salvare fino a 50 carte con un nome e un valore, per ritrovarle e confrontarle quando ti serve."
+        ],
+        "passi": [
+          "Apri Costo di ritiro e scrivi il valore della carta nel calcolatore.",
+          "Premi Confronta: vedi il costo totale per ogni piattaforma.",
+          "Per salvare una carta scrivi nome e valore in Carte salvate e premi Salva.",
+          "Accanto a una carta salvata premi Confronta il costo di ritiro, l'icona della matita per modificarla o il cestino per eliminarla."
+        ]
+      },
+      {
         "id": "prezzi",
         "titolo": "Prezzi tra piattaforme",
         "testo": [
           "Cerca un numero di certificato per vedere la stessa carta graduata su più piattaforme, con valore dichiarato, ultima vendita e differenza tra i prezzi."
+        ]
+      },
+      {
+        "id": "carte-seguite",
+        "titolo": "Carte seguite (Pro)",
+        "testo": [
+          "Segui fino a 100 carte: ti avvisiamo quando cambiano proprietario, vengono vendute, rivendute alla piattaforma o ritirate.",
+          "Gli avvisi arrivano per email o con una notifica push, secondo i consensi in Impostazioni, in un solo messaggio ogni 15 minuti al massimo.",
+          "Vediamo un passaggio di mano solo se lo ha registrato il nostro lettore della blockchain, cioè se uno dei due wallet è collegato a HoloTally da qualche utente."
+        ],
+        "passi": [
+          "Apri la pagina di una carta, ad esempio da Carte o da Cerca un certificato.",
+          "Premi Segui.",
+          "In Seguiti trovi proprietario attuale, ultima vendita e prezzo per piattaforma di ogni carta.",
+          "Per smettere premi Non seguire più, sulla pagina della carta o in Seguiti."
+        ]
+      },
+      {
+        "id": "differenze-prezzo",
+        "titolo": "Differenze di prezzo tra piattaforme (Pro)",
+        "testo": [
+          "Per ogni carta seguita confrontiamo la stessa carta graduata (stesso ente di grading e stesso certificato) sulle piattaforme dove compare.",
+          "Il prezzo di una piattaforma è l'ultima vendita sulla blockchain degli ultimi 90 giorni; se manca, è il valore dichiarato dalla piattaforma. Accanto a ogni prezzo trovi sempre la fonte e la data.",
+          "Limiti: non leggiamo gli annunci in vendita, quindi questo non è un prezzo di listino. La stessa carta compare su più piattaforme solo se lo slab è stato spostato da una all'altra.",
+          "L'avviso parte quando la differenza tra il prezzo più alto e il più basso raggiunge la tua soglia: 20% se non la cambi, da 5 a 200%. Puoi anche spegnerlo e continuare a seguire la carta."
+        ],
+        "passi": [
+          "Apri Seguiti.",
+          "Nella carta scelta lascia attivo «Avviso sulla differenza di prezzo» e scrivi la soglia.",
+          "Premi Salva. Per spegnere l'avviso togli la spunta e premi Salva."
+        ]
+      },
+      {
+        "id": "pack-seguiti",
+        "titolo": "Pack seguiti (Pro)",
+        "testo": [
+          "Segui fino a 50 pack: ti avvisiamo quando una nuova versione delle regole cambia prezzo, percentuale o finestra del buyback, o distribuzione dei valori.",
+          "Le modifiche che non toccano questi campi non mandano avvisi."
+        ],
+        "passi": [
+          "Apri Regole dei pack.",
+          "Premi Segui sul pack che ti interessa.",
+          "In Seguiti trovi i pack con la data dell'ultima modifica; Vedi le regole apre la scheda del pack."
         ]
       },
       {
@@ -605,6 +667,22 @@
           {
             "titolo": "La firma con il wallet non parte.",
             "testo": "Apri la pagina dal browser in cui è installato il wallet, o dal browser interno dell'app del wallet. In alternativa aggiungi l'indirizzo in sola lettura."
+          },
+          {
+            "titolo": "Perché una carta seguita non ha il confronto dei prezzi?",
+            "testo": "Il confronto serve almeno due piattaforme con un prezzo per la stessa carta graduata. Succede solo se lo slab è stato spostato tra piattaforme; gli annunci in vendita non li leggiamo."
+          },
+          {
+            "titolo": "Non ricevo gli avvisi su carte e pack seguiti.",
+            "testo": "Controlla in Impostazioni di aver dato il consenso all'email o alle notifiche push. Gli avvisi partono solo con il Pro attivo."
+          },
+          {
+            "titolo": "Sono tornato al piano Free: cosa succede a ciò che seguo?",
+            "testo": "Continui a vedere carte, pack e carte salvate e puoi toglierli, ma non ne aggiungi di nuovi e non ricevi avvisi."
+          },
+          {
+            "titolo": "Perché vedo «Tariffa non disponibile»?",
+            "testo": "La piattaforma non ha ancora una tariffa di spedizione per l'Italia nel nostro archivio. Non stimiamo numeri al suo posto: puoi inserire le tariffe a mano nel calcolatore."
           }
         ]
       },
@@ -829,8 +907,41 @@
       "testo": "Non abbiamo ancora le tariffe pubblicate dalle piattaforme. Inserisci quelle che conosci qui sotto."
     },
     "confronto": "Confronto tra piattaforme",
-    "confrontoPro": "Il confronto tra tutte le piattaforme è incluso nel Pro.",
-    "tariffaDel": "Tariffa del {data}"
+    "confrontoPro": "Il confronto tra le piattaforme e le carte salvate sono inclusi nel Pro.",
+    "tariffaDel": "Tariffa del {data}",
+    "confronta": "Confronta",
+    "confrontoIstruzioni": "Scrivi il valore della carta nel calcolatore e premi Confronta.",
+    "confrontoPer": "Costo di ritiro per una carta da {valore}",
+    "ordineFisso": "Le piattaforme sono sempre nello stesso ordine: non è una classifica.",
+    "tariffaNonDisponibile": "Tariffa non disponibile",
+    "tariffaFonte": "Tariffa del {data} · Fonte: {fonte}",
+    "colonne": {
+      "piattaforma": "Piattaforma",
+      "totale": "Costo totale",
+      "tariffa": "Tariffa"
+    },
+    "salvate": {
+      "titolo": "Carte salvate",
+      "nuova": "Salva una carta",
+      "modifica": "Modifica la carta salvata",
+      "etichetta": "Nome della carta",
+      "etichettaAiuto": "Ad esempio nome e voto, fino a 80 caratteri.",
+      "etichettaMancante": "Scrivi un nome per la carta.",
+      "valoreFuoriLimite": "Scrivi un valore fino a 1.000.000 €.",
+      "collegata": "Collegata alla carta {nome}",
+      "confronta": "Confronta il costo di ritiro",
+      "nascondi": "Nascondi il confronto",
+      "salvata": "Carta salvata",
+      "eliminata": "Carta eliminata",
+      "eliminaTitolo": "Eliminare questa carta salvata?",
+      "eliminaTesto": "Il nome e il valore salvati non saranno più disponibili.",
+      "freeNota": "Puoi eliminare le carte salvate. Per aggiungerne, modificarle o confrontarle serve il Pro.",
+      "vuoto": {
+        "titolo": "Nessuna carta salvata",
+        "testo": "Salva il valore di una carta per ritrovarlo e confrontare il costo di ritiro quando ti serve."
+      },
+      "valore": "Valore: {valore}"
+    }
   },
   "prezzi": {
     "titolo": "Prezzi tra piattaforme",
@@ -912,6 +1023,66 @@
     "vuoto": {
       "titolo": "Nessuna carta sui tuoi wallet",
       "testo": "Qui compaiono le carte possedute dai wallet collegati, su Solana, Polygon e Base."
+    }
+  },
+  "seguiti": {
+    "titolo": "Carte e pack seguiti",
+    "intro": "Ti avvisiamo quando una carta che segui cambia proprietario o viene venduta, quando la differenza di prezzo tra piattaforme raggiunge la tua soglia e quando cambiano le regole di un pack.",
+    "canali": "Gli avvisi arrivano per email o con una notifica push, secondo i consensi che hai dato.",
+    "proTesto": "Seguire carte e pack e ricevere gli avvisi è incluso nel Pro. Puoi sempre vedere e togliere quello che segui già.",
+    "conteggio": "{numero} di {massimo}",
+    "segui": "Segui",
+    "nonSeguire": "Non seguire più",
+    "vai": "Vai a carte e pack seguiti",
+    "erroreLettura": "Non riusciamo a leggere quello che segui.",
+    "vuoto": {
+      "titolo": "Non segui ancora carte o pack",
+      "testo": "Apri la pagina di una carta o le Regole dei pack e premi Segui."
+    },
+    "carte": {
+      "titolo": "Carte seguite",
+      "nessuna": "Non segui nessuna carta.",
+      "nessunProprietario": "Non noto",
+      "vendita": "{prezzo} il {data}",
+      "venditaSu": "{prezzo} su {piattaforma} il {data}",
+      "nessunaVendita": "Nessuna vendita registrata",
+      "seguita": "Ora segui questa carta",
+      "rimossa": "Non segui più questa carta",
+      "rimuoviTitolo": "Non seguire più questa carta?",
+      "rimuoviTesto": "Non riceverai più avvisi su questa carta.",
+      "pro": "Seguire una carta, con avvisi su passaggi di mano, vendite e differenze di prezzo, è incluso nel Pro."
+    },
+    "prezzi": {
+      "titolo": "Prezzo per piattaforma",
+      "piattaforma": "Piattaforma",
+      "prezzo": "Prezzo",
+      "fonte": "Fonte del prezzo",
+      "fonteVendita": "Ultima vendita del {data}",
+      "fonteDichiarato": "Valore dichiarato al {data}",
+      "differenza": "Differenza tra il prezzo più alto e il più basso: {percentuale}% ({importo}).",
+      "raggiungeSoglia": "La differenza raggiunge la tua soglia.",
+      "nessunConfronto": "Nessun confronto: per ora la carta ha un prezzo su una sola piattaforma.",
+      "limiti": "Per ogni piattaforma usiamo l'ultima vendita sulla blockchain degli ultimi 90 giorni o, se manca, il valore dichiarato. Gli annunci in vendita non vengono letti."
+    },
+    "soglia": {
+      "attiva": "Avviso sulla differenza di prezzo",
+      "valore": "Soglia (%)",
+      "aiuto": "Un numero intero da 5 a 200.",
+      "nonValida": "Scrivi un numero intero da 5 a 200.",
+      "impostata": "Avviso sulla differenza di prezzo: dal {percentuale}%",
+      "spenta": "Avviso sulla differenza di prezzo spento",
+      "salvata": "Avviso aggiornato"
+    },
+    "pack": {
+      "titolo": "Pack seguiti",
+      "nessuno": "Non segui nessun pack.",
+      "nonLette": "Regole non ancora lette",
+      "vediRegole": "Vedi le regole",
+      "seguito": "Ora segui questo pack",
+      "rimosso": "Non segui più questo pack",
+      "rimuoviTitolo": "Non seguire più questo pack?",
+      "rimuoviTesto": "Non riceverai più avvisi sulle regole di questo pack.",
+      "pro": "Seguire un pack, con un avviso quando cambiano prezzo, buyback o distribuzione, è incluso nel Pro."
     }
   },
   "report": {

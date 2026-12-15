@@ -18,6 +18,7 @@
     "wallet": "Wallets",
     "limiti": "Limits",
     "carte": "Cards",
+    "seguiti": "Following",
     "report": "Report",
     "impostazioni": "Settings"
   },
@@ -89,7 +90,8 @@
     "comeFunziona": "How does it work?",
     "scopriPro": "Explore Pro",
     "soloPro": "Available with Pro",
-    "circa": "about {importo}"
+    "circa": "about {importo}",
+    "proNonAttivo": "Pro is not active yet: it will be switched on later."
   },
   "stati": {
     "caricamento": "Loading",
@@ -108,9 +110,11 @@
     "non_trovato": "We could not find what you are looking for.",
     "errore_interno": "Service error. Try again shortly.",
     "numero_limiti": "You already have the maximum number of limits for your plan. Edit the existing one.",
-    "limite_solo_pro": "Daily, weekly and per-platform limits are included in Pro.",
+    "limite_solo_pro": "This feature is included in Pro. See the Plans page for details.",
     "prova_gia_usata": "You have already used the free trial.",
     "wallet_duplicato": "This wallet is already connected to your account.",
+    "numero_massimo": "You have reached your plan's maximum ({massimo}). Remove one to add another.",
+    "numero_massimoSenzaNumero": "You have reached your plan's maximum. Remove one to add another.",
     "codice_non_valido": "Wrong or expired code. Check the digits or request a new one.",
     "wallet_assente": "We cannot find a wallet in this browser. Install the extension or open the page from the wallet app.",
     "firma_rifiutata": "You cancelled the signature. No wallet was connected.",
@@ -525,10 +529,68 @@
         ]
       },
       {
+        "id": "ritiro-confronto",
+        "titolo": "Redemption comparison and saved cards (Pro)",
+        "testo": [
+          "The comparison calculates the redemption cost of the same card on every platform, with the date and source of each rate.",
+          "Platforms are always in the same order: this is not a ranking. If a platform has not published its rate you read \"Rate not available\", with no estimated numbers.",
+          "You can save up to 50 cards with a name and a value, to find and compare them when you need to."
+        ],
+        "passi": [
+          "Open Redemption cost and enter the card value in the calculator.",
+          "Press Compare: you see the total cost on each platform.",
+          "To save a card enter name and value under Saved cards and press Save.",
+          "Next to a saved card press Compare the redemption cost, the pencil icon to edit it or the bin to delete it."
+        ]
+      },
+      {
         "id": "prezzi",
         "titolo": "Prices across platforms",
         "testo": [
           "Look up a certificate number to see the same graded card on several platforms, with declared value, last sale and the difference between prices."
+        ]
+      },
+      {
+        "id": "carte-seguite",
+        "titolo": "Followed cards (Pro)",
+        "testo": [
+          "Follow up to 100 cards: we notify you when they change owner, are sold, sold back to the platform or redeemed.",
+          "Notifications arrive by email or push notification, according to the consents in Settings, in a single message every 15 minutes at most.",
+          "We see a change of hands only if our blockchain reader recorded it, that is if one of the two wallets is connected to HoloTally by some user."
+        ],
+        "passi": [
+          "Open a card's page, for example from Cards or from Look up a certificate.",
+          "Press Follow.",
+          "Under Following you find each card's current owner, last sale and price per platform.",
+          "To stop, press Unfollow on the card's page or under Following."
+        ]
+      },
+      {
+        "id": "differenze-prezzo",
+        "titolo": "Price differences across platforms (Pro)",
+        "testo": [
+          "For each followed card we compare the same graded card (same grading company and certificate) on the platforms where it appears.",
+          "A platform's price is the last blockchain sale of the past 90 days; if there is none, it is the value declared by the platform. Next to each price you always find its source and date.",
+          "Limits: we do not read listings for sale, so this is not a list price. The same card appears on several platforms only if the slab was moved from one to another.",
+          "The notification goes out when the difference between the highest and the lowest price reaches your threshold: 20% unless you change it, from 5 to 200%. You can also turn it off and keep following the card."
+        ],
+        "passi": [
+          "Open Following.",
+          "On the chosen card keep \"Price difference notification\" ticked and enter the threshold.",
+          "Press Save. To turn the notification off, untick it and press Save."
+        ]
+      },
+      {
+        "id": "pack-seguiti",
+        "titolo": "Followed packs (Pro)",
+        "testo": [
+          "Follow up to 50 packs: we notify you when a new version of the rules changes the price, buyback percentage or window, or value distribution.",
+          "Changes that do not touch these fields send no notification."
+        ],
+        "passi": [
+          "Open Pack rules.",
+          "Press Follow on the pack you are interested in.",
+          "Under Following you find the packs with the date of the last change; See the rules opens the pack's card."
         ]
       },
       {
@@ -605,6 +667,22 @@
           {
             "titolo": "Wallet signing does not start.",
             "testo": "Open the page in the browser where the wallet is installed, or in the wallet app's built-in browser. Alternatively add the address as read-only."
+          },
+          {
+            "titolo": "Why does a followed card have no price comparison?",
+            "testo": "The comparison needs at least two platforms with a price for the same graded card. That only happens if the slab was moved between platforms; we do not read listings for sale."
+          },
+          {
+            "titolo": "I don't receive notifications about followed cards and packs.",
+            "testo": "Check in Settings that you gave consent to email or push notifications. Notifications only go out with Pro active."
+          },
+          {
+            "titolo": "I went back to the Free plan: what happens to what I follow?",
+            "testo": "You still see cards, packs and saved cards and can remove them, but you cannot add new ones and you receive no notifications."
+          },
+          {
+            "titolo": "Why do I see \"Rate not available\"?",
+            "testo": "Our archive does not have the platform's shipping rate for Italy yet. We do not estimate numbers in its place: you can enter the rates by hand in the calculator."
           }
         ]
       },
@@ -829,8 +907,41 @@
       "testo": "We do not have the platforms' published rates yet. Enter the ones you know below."
     },
     "confronto": "Comparison across platforms",
-    "confrontoPro": "The comparison across all platforms is included in Pro.",
-    "tariffaDel": "Rate of {data}"
+    "confrontoPro": "The comparison across platforms and saved cards are included in Pro.",
+    "tariffaDel": "Rate of {data}",
+    "confronta": "Compare",
+    "confrontoIstruzioni": "Enter the card value in the calculator and press Compare.",
+    "confrontoPer": "Redemption cost for a card worth {valore}",
+    "ordineFisso": "Platforms are always in the same order: this is not a ranking.",
+    "tariffaNonDisponibile": "Rate not available",
+    "tariffaFonte": "Rate of {data} · Source: {fonte}",
+    "colonne": {
+      "piattaforma": "Platform",
+      "totale": "Total cost",
+      "tariffa": "Rate"
+    },
+    "salvate": {
+      "titolo": "Saved cards",
+      "nuova": "Save a card",
+      "modifica": "Edit the saved card",
+      "etichetta": "Card name",
+      "etichettaAiuto": "For example name and grade, up to 80 characters.",
+      "etichettaMancante": "Enter a name for the card.",
+      "valoreFuoriLimite": "Enter a value up to €1,000,000.",
+      "collegata": "Linked to the card {nome}",
+      "confronta": "Compare the redemption cost",
+      "nascondi": "Hide the comparison",
+      "salvata": "Card saved",
+      "eliminata": "Card deleted",
+      "eliminaTitolo": "Delete this saved card?",
+      "eliminaTesto": "The saved name and value will no longer be available.",
+      "freeNota": "You can delete saved cards. Adding, editing or comparing them requires Pro.",
+      "vuoto": {
+        "titolo": "No saved cards",
+        "testo": "Save a card's value to find it again and compare the redemption cost when you need it."
+      },
+      "valore": "Value: {valore}"
+    }
   },
   "prezzi": {
     "titolo": "Prices across platforms",
@@ -912,6 +1023,66 @@
     "vuoto": {
       "titolo": "No cards on your wallets",
       "testo": "Cards owned by your connected wallets on Solana, Polygon and Base appear here."
+    }
+  },
+  "seguiti": {
+    "titolo": "Followed cards and packs",
+    "intro": "We notify you when a card you follow changes owner or is sold, when the price difference across platforms reaches your threshold and when a pack's rules change.",
+    "canali": "Notifications arrive by email or push notification, according to the consents you gave.",
+    "proTesto": "Following cards and packs and receiving notifications is included in Pro. You can always see and remove what you already follow.",
+    "conteggio": "{numero} of {massimo}",
+    "segui": "Follow",
+    "nonSeguire": "Unfollow",
+    "vai": "Go to followed cards and packs",
+    "erroreLettura": "We cannot read what you follow.",
+    "vuoto": {
+      "titolo": "You are not following any cards or packs yet",
+      "testo": "Open a card's page or the Pack rules and press Follow."
+    },
+    "carte": {
+      "titolo": "Followed cards",
+      "nessuna": "You are not following any card.",
+      "nessunProprietario": "Unknown",
+      "vendita": "{prezzo} on {data}",
+      "venditaSu": "{prezzo} on {piattaforma} on {data}",
+      "nessunaVendita": "No recorded sale",
+      "seguita": "You now follow this card",
+      "rimossa": "You no longer follow this card",
+      "rimuoviTitolo": "Unfollow this card?",
+      "rimuoviTesto": "You will no longer receive notifications about this card.",
+      "pro": "Following a card, with notifications on changes of hands, sales and price differences, is included in Pro."
+    },
+    "prezzi": {
+      "titolo": "Price per platform",
+      "piattaforma": "Platform",
+      "prezzo": "Price",
+      "fonte": "Price source",
+      "fonteVendita": "Last sale on {data}",
+      "fonteDichiarato": "Declared value as of {data}",
+      "differenza": "Difference between the highest and the lowest price: {percentuale}% ({importo}).",
+      "raggiungeSoglia": "The difference reaches your threshold.",
+      "nessunConfronto": "No comparison: for now the card has a price on one platform only.",
+      "limiti": "For each platform we use the last blockchain sale of the past 90 days or, if there is none, the declared value. Listings for sale are not read."
+    },
+    "soglia": {
+      "attiva": "Price difference notification",
+      "valore": "Threshold (%)",
+      "aiuto": "A whole number from 5 to 200.",
+      "nonValida": "Enter a whole number from 5 to 200.",
+      "impostata": "Price difference notification: from {percentuale}%",
+      "spenta": "Price difference notification off",
+      "salvata": "Notification updated"
+    },
+    "pack": {
+      "titolo": "Followed packs",
+      "nessuno": "You are not following any pack.",
+      "nonLette": "Rules not read yet",
+      "vediRegole": "See the rules",
+      "seguito": "You now follow this pack",
+      "rimosso": "You no longer follow this pack",
+      "rimuoviTitolo": "Unfollow this pack?",
+      "rimuoviTesto": "You will no longer receive notifications about this pack's rules.",
+      "pro": "Following a pack, with a notification when price, buyback or distribution change, is included in Pro."
     }
   },
   "report": {

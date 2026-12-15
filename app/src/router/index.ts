@@ -42,6 +42,7 @@ export const rotte: RouteRecordRaw[] = [
       { path: 'wallet', name: 'wallet', component: () => import('../pagine/app/PaginaWallet.vue'), meta: { titolo: 'wallet.titolo' } },
       { path: 'limiti', name: 'limiti', component: () => import('../pagine/app/PaginaLimiti.vue'), meta: { titolo: 'limiti.titolo' } },
       { path: 'carte', name: 'carte', component: () => import('../pagine/app/PaginaCarte.vue'), meta: { titolo: 'carte.titolo' } },
+      { path: 'seguiti', name: 'seguiti', component: () => import('../pagine/app/PaginaSeguiti.vue'), meta: { titolo: 'seguiti.titolo' } },
       { path: 'report', name: 'report', component: () => import('../pagine/app/PaginaReport.vue'), meta: { titolo: 'report.titolo' } },
       { path: 'impostazioni', name: 'impostazioni', component: () => import('../pagine/app/PaginaImpostazioni.vue'), meta: { titolo: 'impostazioni.titolo' } },
     ],

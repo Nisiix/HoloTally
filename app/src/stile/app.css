@@ -321,3 +321,16 @@ details > summary.ht-btn-testo { list-style: none; }
 details > summary.ht-btn-testo::-webkit-details-marker { display: none; }
 /* Gli elementi delle griglie possono restringersi: le tabelle scorrono dentro la card invece di allargare la pagina. */
 .ht-griglia > *, .ht-pila > *, .ht-documento > * { min-width: 0; }
+
+/* ── Funzioni Pro: avviso Pro, carte e pack seguiti, confronto del ritiro ── */
+.ht-avviso-pro { flex-wrap: wrap; align-items: center; }
+.ht-avviso-pro__testo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); flex: 1 1 240px; }
+.ht-avviso-pro__testo p { margin: 0; flex: 1 1 220px; }
+.ht-seguita { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.ht-seguita__fatti { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); margin: 0; }
+.ht-seguita__fatti dt { color: var(--text-3); font-size: var(--caption-size); }
+.ht-seguita__fatti dd { margin: var(--space-1) 0 0; }
+.ht-soglia { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.ht-soglia .ht-campo { width: 200px; max-width: 100%; }
+.ht-segui-pack { margin-bottom: var(--space-4); }
+.ht-confronto-salvata { flex-basis: 100%; min-width: 0; }

@@ -6,6 +6,7 @@ export type CampoRegola = 'prezzo' | 'quotaBuyback' | 'finestraBuyback' | 'distr
 export interface PackConVersioni {
   chiave: string;
   piattaforma: Piattaforma;
+  packSlug: string;
   nome: string;
   /** Dalla più recente alla più vecchia. */
   versioni: RegolaPack[];
@@ -17,7 +18,7 @@ export function raggruppaRegole(regole: readonly RegolaPack[]): PackConVersioni[
   for (const r of regole) {
     const chiave = `${r.piattaforma}:${r.packSlug}`;
     let g = gruppi.get(chiave);
-    if (!g) gruppi.set(chiave, (g = { chiave, piattaforma: r.piattaforma, nome: r.nome, versioni: [] }));
+    if (!g) gruppi.set(chiave, (g = { chiave, piattaforma: r.piattaforma, packSlug: r.packSlug, nome: r.nome, versioni: [] }));
     g.versioni.push(r);
   }
   for (const g of gruppi.values()) {

@@ -4,6 +4,8 @@ import {
   TIPI_MOVIMENTO,
   CHAIN,
   type Chain,
+  type CostoRitiro,
+  type DifferenzaPrezzi,
   type FamigliaIndirizzo,
   type FasciaValore,
   type Limite,
@@ -11,6 +13,7 @@ import {
   type Piattaforma,
   type TariffaRitiro,
   type TipoMovimento,
+  type VoceConfrontoRitiro,
 } from '@holotally/core';
 
 export type Riga = Record<string, unknown>;
@@ -86,6 +89,57 @@ export interface Preferenze {
   lingua: 'it' | 'en';
   consensoEmail: boolean;
   consensoPush: boolean;
+}
+
+/** Carta seguita (Pro) con i dati attuali, l'ultima vendita on-chain e la differenza di prezzo tra piattaforme. */
+export interface CartaSeguita {
+  cartaId: number;
+  creato: string;
+  /** Soglia dell'avviso sulla differenza di prezzo in punti percentuali; null = avviso spento. */
+  sogliaDifferenzaPct: number | null;
+  carta: {
+    id: number;
+    piattaforma: Piattaforma;
+    chain: Chain | null;
+    nome: string | null;
+    grader: string | null;
+    voto: string | null;
+    certificato: string | null;
+    proprietario: string | null;
+    valoreDichiaratoMicro: number | null;
+    aggiornato: string;
+  };
+  ultimaVendita: { prezzoMicro: number; data: string; piattaforma: Piattaforma | null; tipo: TipoMovimento | null } | null;
+  /** Calcolo di @holotally/core; null con meno di due piattaforme con un prezzo. */
+  differenza: DifferenzaPrezzi | null;
+}
+
+export interface PackSeguito {
+  piattaforma: Piattaforma;
+  packSlug: string;
+  creato: string;
+  nome: string | null;
+  /** Data della versione attuale delle regole; null se non ancora lette. */
+  ultimaModifica: string | null;
+}
+
+/** Carta salvata per il calcolatore del costo di ritiro. */
+export interface CartaRitiro {
+  id: string;
+  cartaId: number | null;
+  etichetta: string | null;
+  /** Nome della carta indicizzata, se collegata. */
+  nome: string | null;
+  valoreEur: number;
+  creato: string;
+  aggiornato: string;
+}
+
+/** Confronto del costo di ritiro: una voce per piattaforma, nell'ordine fisso dell'API (nessuna classifica). */
+export interface ConfrontoRitiro {
+  valoreEur: number;
+  paese: string;
+  voci: VoceConfrontoRitiro[];
 }
 
 function testo(v: unknown): string | null {
@@ -289,4 +343,123 @@ export function aTabellaCambi(righe: readonly Riga[]): Map<string, number> {
     if (typeof r.giorno === 'string' && valore !== null && valore > 0) tabella.set(r.giorno.slice(0, 10), valore);
   }
   return tabella;
+}
+
+function eOggetto(v: unknown): v is Riga {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+/** Differenza di prezzo calcolata da core (camelCase). Null se incompleta: mai un confronto con dati inventati. */
+export function aDifferenza(v: unknown): DifferenzaPrezzi | null {
+  if (!eOggetto(v) || !Array.isArray(v.prezzi)) return null;
+  const prezzi = v.prezzi.flatMap((g): DifferenzaPrezzi['prezzi'] => {
+    if (!eOggetto(g) || !ePiattaforma(g.piattaforma)) return [];
+    const micro = numero(g.micro);
+    const il = testo(g.il);
+    if (micro === null || !il || (g.fonte !== 'vendita' && g.fonte !== 'valore_dichiarato')) return [];
+    return [{ piattaforma: g.piattaforma, cartaId: numero(g.cartaId) ?? 0, micro, fonte: g.fonte, il }];
+  });
+  const minimo = numero(v.minimoMicro);
+  const massimo = numero(v.massimoMicro);
+  const differenza = numero(v.differenzaMicro);
+  const pct = numero(v.differenzaPct);
+  if (prezzi.length < 2 || minimo === null || massimo === null || differenza === null || pct === null) return null;
+  return { prezzi, minimoMicro: minimo, massimoMicro: massimo, differenzaMicro: differenza, differenzaPct: pct };
+}
+
+export function aCartaSeguita(r: Riga): CartaSeguita {
+  const c = eOggetto(r.carta) ? r.carta : {};
+  const v = eOggetto(r.ultima_vendita) ? r.ultima_vendita : null;
+  const prezzoVendita = v ? numero(v.prezzo_micro) : null;
+  const dataVendita = v ? testo(v.data) : null;
+  return {
+    cartaId: Number(r.carta_id),
+    creato: String(r.creato ?? ''),
+    sogliaDifferenzaPct: numero(r.soglia_differenza_pct),
+    carta: {
+      id: Number(c.id ?? r.carta_id),
+      piattaforma: ePiattaforma(c.piattaforma) ? c.piattaforma : 'collector_crypt',
+      chain: eChain(c.chain) ? c.chain : null,
+      nome: testo(c.nome),
+      grader: testo(c.grader),
+      voto: testo(c.voto),
+      certificato: testo(c.certificato),
+      proprietario: testo(c.proprietario),
+      valoreDichiaratoMicro: numero(c.valore_dichiarato_micro),
+      aggiornato: String(c.aggiornato ?? ''),
+    },
+    ultimaVendita:
+      v && prezzoVendita !== null && dataVendita
+        ? {
+            prezzoMicro: prezzoVendita,
+            data: dataVendita,
+            piattaforma: ePiattaforma(v.piattaforma) ? v.piattaforma : null,
+            tipo: eTipo(v.tipo) ? v.tipo : null,
+          }
+        : null,
+    differenza: aDifferenza(r.differenza),
+  };
+}
+
+export function aPackSeguito(r: Riga): PackSeguito {
+  return {
+    piattaforma: ePiattaforma(r.piattaforma) ? r.piattaforma : 'collector_crypt',
+    packSlug: String(r.pack_slug ?? ''),
+    creato: String(r.creato ?? ''),
+    nome: testo(r.nome),
+    ultimaModifica: testo(r.ultima_modifica),
+  };
+}
+
+export function aCartaRitiro(r: Riga): CartaRitiro {
+  const carta = numero(r.carta_id);
+  return {
+    id: String(r.id),
+    cartaId: carta,
+    etichetta: testo(r.etichetta),
+    nome: testo(r.nome),
+    valoreEur: numero(r.valore_eur) ?? 0,
+    creato: String(r.creato ?? ''),
+    aggiornato: String(r.aggiornato ?? ''),
+  };
+}
+
+const CAMPI_COSTO = ['spedizioneEur', 'commissioniEur', 'sdoganamentoEur', 'dazioEur', 'ivaEur', 'totaleEur'] as const;
+
+function aCosto(v: unknown): CostoRitiro | null {
+  if (!eOggetto(v)) return null;
+  const costo = {} as Record<(typeof CAMPI_COSTO)[number], number>;
+  for (const campoCosto of CAMPI_COSTO) {
+    const n = v[campoCosto];
+    if (typeof n !== 'number' || !Number.isFinite(n)) return null;
+    costo[campoCosto] = n;
+  }
+  return costo;
+}
+
+/**
+ * Voce del confronto: `disponibile` solo con tariffa e costo completi; altrimenti
+ * `tariffa_non_disponibile`, così l'interfaccia non mostra mai numeri incompleti o inventati.
+ */
+function aVoceConfronto(v: unknown): VoceConfrontoRitiro | null {
+  if (!eOggetto(v) || !ePiattaforma(v.piattaforma)) return null;
+  const tariffa = eOggetto(v.tariffa) ? v.tariffa : null;
+  const costo = aCosto(v.costo);
+  const validoDal = tariffa ? testo(tariffa.validoDal) : null;
+  if (v.stato !== 'disponibile' || !tariffa || !costo || !validoDal) return { piattaforma: v.piattaforma, stato: 'tariffa_non_disponibile' };
+  return {
+    piattaforma: v.piattaforma,
+    stato: 'disponibile',
+    tariffa: { validoDal, fonte: dominio(tariffa.fonte) || String(tariffa.fonte ?? '') },
+    costo,
+  };
+}
+
+export function aConfrontoRitiro(r: Riga | null): ConfrontoRitiro {
+  const voci = Array.isArray(r?.voci) ? r.voci : [];
+  return {
+    valoreEur: numero(r?.valoreEur) ?? 0,
+    paese: String(r?.paese ?? 'IT'),
+    voci: voci.map(aVoceConfronto).filter((v): v is VoceConfrontoRitiro => v !== null),
+  };
 }

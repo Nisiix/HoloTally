@@ -5,6 +5,7 @@ import Card from '../../componenti/Card.vue';
 import StatoRisorsa from '../../componenti/StatoRisorsa.vue';
 import StatoVuoto from '../../componenti/StatoVuoto.vue';
 import CostoAccantoPrezzo from '../../componenti/CostoAccantoPrezzo.vue';
+import SeguiCarta from '../../componenti/SeguiCarta.vue';
 import { useFormato } from '../../composables/useFormato.ts';
 import { useRisorsa } from '../../composables/useRisorsa.ts';
 import { leggiCarta, passaggiCarta } from '../../servizi/dati.ts';
@@ -50,6 +51,7 @@ watch(
               {{ t('carta.certificato', { grader: risorsa.dati.value.carta.grader ?? '', numero: risorsa.dati.value.carta.certificato }) }}
             </span>
           </p>
+          <SeguiCarta :carta-id="risorsa.dati.value.carta.id" />
         </div>
 
         <Card aria-labelledby="titolo-costo">

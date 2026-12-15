@@ -51,6 +51,26 @@ non ne aggiunge e non riceve avvisi. La differenza di prezzo confronta la stessa
 piattaforme con l'ultima vendita on-chain degli ultimi 90 giorni o, in mancanza, il valore dichiarato: gli annunci in
 vendita non sono indicizzati. Dettagli in [API.md](API.md#avvisi-di-carte-e-pack-seguiti-pro).
 
+**Funzioni Pro nell'app** (`app/`, dati dalle rotte di [API.md](API.md#funzioni-pro-carte-e-pack-seguiti-costo-di-ritiro)):
+
+- **Carte e pack seguiti** (`/app/seguiti`, voce "Seguiti" della navigazione; il link di email e push porta qui): per ogni
+  carta proprietario attuale, ultima vendita on-chain, prezzo per piattaforma con la fonte sempre scritta ("Ultima vendita
+  del …" o "Valore dichiarato al …"), differenza tra il prezzo più alto e il più basso e soglia dell'avviso (casella
+  on/off e intero 5-200); per ogni pack la data dell'ultima modifica delle regole e il link alla sua scheda
+  (`/regole#pack-<piattaforma>-<slug>`). Una nota sotto le carte spiega i limiti dei dati (niente annunci in vendita,
+  confronto solo se lo slab è passato tra piattaforme) e rimanda alla Guida.
+- **Segui / Non seguire più** sulla pagina di una carta e su ogni pack delle Regole, solo con l'accesso. Nel Free (o con
+  il Pro non ancora attivo) al posto del pulsante compare un avviso Pro neutro con il link a `/piani`; chi seguiva già
+  qualcosa vede comunque "Non seguire più" (con conferma, perché nel Free non può riaggiungerlo).
+- **Costo di ritiro:** il calcolatore pubblico resta per tutti. Con il Pro, "Confronta" chiede all'API il costo sulle
+  quattro piattaforme in ordine fisso (mai una classifica), con data e fonte della tariffa o "Tariffa non disponibile"
+  senza numeri. Con l'accesso compare "Carte salvate" (fino a 50, nome e valore): nel Pro si aggiungono, modificano e
+  confrontano; nel Free la sezione compare solo se ne restano, per eliminarle.
+- **Errori:** `limite_solo_pro` mostra "Questa funzione è inclusa nel Pro"; `numero_massimo` dice il massimo del piano
+  ("Hai raggiunto il massimo del tuo piano (100)…"). Elenchi ed eliminazioni funzionano in ogni piano.
+- Il piano viene da `GET /piano` (già `free` se `pro_attivo` è falso): finché il Pro non è attivo tutti vedono l'avviso Pro,
+  che lo dice esplicitamente.
+
 **Prezzo Pro:** 2,99 € al mese o 24,99 € all'anno (risparmio del 30%). Prova gratuita di 14 giorni senza carta.
 
 **Regole del modello:**
@@ -88,4 +108,4 @@ Vincoli: nomi delle piattaforme solo come testo, senza loghi; nessuna immagine d
 
 ## Sezione Guida
 
-Raggiungibile da ogni pagina. Contiene: panoramica, primi passi (accesso, collegamento di un wallet), una sezione per funzionalità, dove trovare l'indirizzo del wallet su ciascuna piattaforma, domande frequenti, contatti.
+Raggiungibile da ogni pagina. Contiene: panoramica, primi passi (accesso, collegamento di un wallet), una sezione per funzionalità (comprese carte seguite, differenze di prezzo con i limiti dei dati, pack seguiti, confronto del ritiro e carte salvate), dove trovare l'indirizzo del wallet su ciascuna piattaforma, domande frequenti, contatti.

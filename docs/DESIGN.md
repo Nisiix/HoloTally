@@ -91,6 +91,10 @@ I componenti sono classi CSS in `design/registro-chiaro.css`, con prefisso `rc-`
 | FeatureCard | `rc-feature` | Card delle funzionalità |
 | PriceCard | `rc-price`, `rc-price--featured` | Piani Free e Pro |
 
+Nell'app (Vue) un'azione inclusa nel Pro non compare mai rotta: al suo posto `AvvisoPro.vue` mostra un riquadro
+`ht-avviso--neutro` con il chip `rc-chip--solid` "Pro", una frase su cosa include e il link "Scopri il Pro" a `/piani`
+(se il Pro non è ancora attivo lo dice). Un solo avviso per pagina, vicino alla funzione.
+
 Per usarli: carica i font, `design/tokens.css` (le variabili dei token, con `data-theme="light"` o `"dark"` su `<html>`) e `design/registro-chiaro.css`, poi metti `class="rc-root"` sul contenitore della pagina.
 
 

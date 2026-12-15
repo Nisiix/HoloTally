@@ -3,7 +3,7 @@
  * httpOnly: nessun token nel browser, le richieste partono con `credentials: 'same-origin'`.
  * Ogni errore diventa un `ErroreServizio` con un codice noto, senza dettagli interni.
  */
-import { codiceDaRisposta, ErroreServizio } from './errori.ts';
+import { codiceDaRisposta, ErroreServizio, massimoDalCorpo } from './errori.ts';
 
 /** L'API è servita dallo stesso Worker dell'app, alla radice del dominio. */
 export const PERCORSO_API = '/api';
@@ -52,7 +52,7 @@ export async function chiamaApi<T>(metodo: MetodoHttp, percorso: string, opzioni
       signal: controllo.signal,
     });
     const corpo = await leggiCorpo(risposta);
-    if (!risposta.ok) throw new ErroreServizio(codiceDaRisposta(risposta.status, corpo));
+    if (!risposta.ok) throw new ErroreServizio(codiceDaRisposta(risposta.status, corpo), undefined, { massimo: massimoDalCorpo(corpo) });
     return corpo as T;
   } catch (e) {
     if (e instanceof ErroreServizio) throw e;

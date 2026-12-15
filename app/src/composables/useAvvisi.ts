@@ -1,5 +1,5 @@
 import { useI18n } from 'vue-i18n';
-import { codiceDa } from '../servizi/errori.ts';
+import { messaggioErrore } from '../servizi/errori.ts';
 
 async function ionic() {
   const modulo = await import('../servizi/ionic.ts');
@@ -25,8 +25,9 @@ export function useAvvisi() {
 
   async function errore(e: unknown): Promise<void> {
     const { toastController } = await ionic();
+    const { chiave, parametri } = messaggioErrore(e);
     const toast = await toastController.create({
-      message: t(`errori.${codiceDa(e)}`),
+      message: t(chiave, parametri),
       duration: 6000,
       position: 'bottom',
       cssClass: 'ht-toast ht-toast--errore',

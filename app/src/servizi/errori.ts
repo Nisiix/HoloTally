@@ -18,6 +18,7 @@ export const CODICI_ERRORE = [
   'limite_solo_pro',
   'prova_gia_usata',
   'wallet_duplicato',
+  'numero_massimo',
   'codice_non_valido',
   'wallet_assente',
   'firma_rifiutata',
@@ -31,11 +32,14 @@ export type CodiceErrore = (typeof CODICI_ERRORE)[number];
 
 export class ErroreServizio extends Error {
   readonly codice: CodiceErrore;
+  /** Per `numero_massimo` (e `limite_wallet`): numero massimo del piano, se l'API lo indica. */
+  readonly massimo: number | null;
 
-  constructor(codice: CodiceErrore, messaggio?: string) {
+  constructor(codice: CodiceErrore, messaggio?: string, dettagli: { massimo?: number | null } = {}) {
     super(messaggio ?? codice);
     this.name = 'ErroreServizio';
     this.codice = codice;
+    this.massimo = dettagli.massimo ?? null;
   }
 }
 
@@ -58,6 +62,14 @@ function codiceDalCorpo(corpo: unknown): CodiceErrore | null {
     if (CODICI_INPUT.has(c.code)) return 'input_non_valido';
   }
   return null;
+}
+
+/** Numero massimo del piano nel corpo `{ errore: { codice, massimo } }`; null se assente o non valido. */
+export function massimoDalCorpo(corpo: unknown): number | null {
+  if (!corpo || typeof corpo !== 'object') return null;
+  const errore = (corpo as { errore?: unknown }).errore;
+  const massimo = errore && typeof errore === 'object' ? (errore as { massimo?: unknown }).massimo : undefined;
+  return typeof massimo === 'number' && Number.isSafeInteger(massimo) && massimo >= 0 ? massimo : null;
 }
 
 /** Codice di una risposta HTTP non riuscita: dal corpo se c'è, altrimenti dallo stato. */
@@ -84,4 +96,17 @@ export function codiceDa(errore: unknown): CodiceErrore {
     if (daCorpo) return daCorpo;
   }
   return 'errore_interno';
+}
+
+/**
+ * Chiave di traduzione e parametri del messaggio per l'utente. `numero_massimo` dice il massimo del
+ * piano quando l'API lo indica; senza numero usa un testo che non lo nomina.
+ */
+export function messaggioErrore(errore: unknown): { chiave: string; parametri: Record<string, number> } {
+  const codice = codiceDa(errore);
+  if (codice !== 'numero_massimo') return { chiave: `errori.${codice}`, parametri: {} };
+  const massimo = errore instanceof ErroreServizio ? errore.massimo : massimoDalCorpo(errore);
+  return massimo === null
+    ? { chiave: 'errori.numero_massimoSenzaNumero', parametri: {} }
+    : { chiave: 'errori.numero_massimo', parametri: { massimo } };
 }

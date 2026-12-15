@@ -10,6 +10,10 @@ import { chiamaApi } from './http.ts';
 import {
   aAbbonamento,
   aCarta,
+  aCartaRitiro,
+  aCartaSeguita,
+  aConfrontoRitiro,
+  aPackSeguito,
   aLimite,
   aMovimenti,
   aPassaggio,
@@ -20,6 +24,10 @@ import {
   aWallet,
   type Abbonamento,
   type Carta,
+  type CartaRitiro,
+  type CartaSeguita,
+  type ConfrontoRitiro,
+  type PackSeguito,
   type PassaggioCarta,
   type Preferenze,
   type RegolaPack,
@@ -202,4 +210,83 @@ export async function salvaIscrizionePush(d: DatiIscrizionePush): Promise<void> 
 /** L'endpoint va nel corpo, mai nell'URL (che finisce nei log). */
 export async function rimuoviIscrizionePush(endpoint: string): Promise<void> {
   await chiamaApi('DELETE', '/dati/iscrizioni-push', { corpo: { endpoint } });
+}
+
+// ── Carte seguite (Pro: aggiungere e cambiare la soglia; ogni piano: vedere e togliere) ──
+
+export async function elencaCarteSeguite(): Promise<CartaSeguita[]> {
+  return righe(await leggi<unknown>('/carte-seguite')).map(aCartaSeguita);
+}
+
+/** Senza soglia vale quella predefinita dell'API (20%). */
+export async function seguiCarta(cartaId: number, sogliaDifferenzaPct?: number | null): Promise<CartaSeguita | null> {
+  const corpo = sogliaDifferenzaPct === undefined ? { cartaId } : { cartaId, sogliaDifferenzaPct };
+  const r = await chiamaApi<Riga | null>('POST', '/dati/carte-seguite', { corpo });
+  return r ? aCartaSeguita(r) : null;
+}
+
+/** Soglia in punti percentuali (5-200); null spegne l'avviso sulla differenza di prezzo. */
+export async function impostaSogliaCarta(cartaId: number, sogliaDifferenzaPct: number | null): Promise<void> {
+  await chiamaApi('PUT', `/dati/carte-seguite/${encodeURIComponent(String(cartaId))}`, { corpo: { sogliaDifferenzaPct } });
+}
+
+export async function smettiDiSeguireCarta(cartaId: number): Promise<void> {
+  await chiamaApi('DELETE', `/dati/carte-seguite/${encodeURIComponent(String(cartaId))}`);
+}
+
+// ── Pack seguiti ──
+
+export async function elencaPackSeguiti(): Promise<PackSeguito[]> {
+  return righe(await leggi<unknown>('/pack-seguiti')).map(aPackSeguito);
+}
+
+/** Un pack che l'archivio non conosce risponde `non_trovato`. */
+export async function seguiPack(piattaforma: Piattaforma, packSlug: string): Promise<PackSeguito | null> {
+  const r = await chiamaApi<Riga | null>('POST', '/dati/pack-seguiti', { corpo: { piattaforma, packSlug } });
+  return r ? aPackSeguito(r) : null;
+}
+
+export async function smettiDiSeguirePack(piattaforma: Piattaforma, packSlug: string): Promise<void> {
+  await chiamaApi('DELETE', `/dati/pack-seguiti/${encodeURIComponent(piattaforma)}/${encodeURIComponent(packSlug)}`);
+}
+
+// ── Costo di ritiro: confronto tra piattaforme e carte salvate ──
+
+/** L'API accetta il valore con al massimo due decimali (es. `150.5`). */
+function valoreQuery(valoreEur: number): string {
+  return String(Math.round(valoreEur * 100) / 100);
+}
+
+export async function confrontaRitiro(valoreEur: number, paese = 'IT'): Promise<ConfrontoRitiro> {
+  return aConfrontoRitiro(await leggi<Riga | null>('/ritiro/confronto', { valoreEur: valoreQuery(valoreEur), paese }));
+}
+
+export async function elencaCarteRitiro(): Promise<CartaRitiro[]> {
+  return righe(await leggi<unknown>('/carte-ritiro')).map(aCartaRitiro);
+}
+
+export interface DatiCartaRitiro {
+  cartaId: number | null;
+  etichetta: string | null;
+  valoreEur: number;
+}
+
+function corpoCartaRitiro(d: DatiCartaRitiro): DatiCartaRitiro {
+  return { cartaId: d.cartaId, etichetta: d.etichetta, valoreEur: d.valoreEur };
+}
+
+export async function salvaCartaRitiro(d: DatiCartaRitiro): Promise<CartaRitiro> {
+  return aCartaRitiro(await chiamaApi<Riga>('POST', '/dati/carte-ritiro', { corpo: corpoCartaRitiro(d) }));
+}
+
+export async function aggiornaCartaRitiro(id: string, d: DatiCartaRitiro): Promise<void> {
+  await chiamaApi('PUT', `/dati/carte-ritiro/${encodeURIComponent(id)}`, { corpo: corpoCartaRitiro(d) });
+}
+
+export async function eliminaCartaRitiro(id: string): Promise<void> {
+  await chiamaApi('DELETE', `/dati/carte-ritiro/${encodeURIComponent(id)}`);
+}
+
+export async function confrontoCartaRitiro(id: string, paese = 'IT'): Promise<ConfrontoRitiro> {
+  return aConfrontoRitiro(await leggi<Riga | null>(`/carte-ritiro/${encodeURIComponent(id)}/confronto`, { paese }));
 }

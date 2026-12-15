@@ -12,6 +12,7 @@ const voci: { to: string; chiave: string; icona: NomeIcona }[] = [
   { to: '/app/wallet', chiave: 'nav.wallet', icona: 'wallet' },
   { to: '/app/limiti', chiave: 'nav.limiti', icona: 'limite' },
   { to: '/app/carte', chiave: 'nav.carte', icona: 'carte' },
+  { to: '/app/seguiti', chiave: 'nav.seguiti', icona: 'seguiti' },
   { to: '/app/report', chiave: 'nav.report', icona: 'report' },
   { to: '/app/impostazioni', chiave: 'nav.impostazioni', icona: 'impostazioni' },
 ];

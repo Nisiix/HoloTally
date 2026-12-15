@@ -55,7 +55,7 @@ src/
   composables/       sessione, piano, tema, lingua, formati, stati delle risorse, firma dei wallet, push
   componenti/        componenti rc- (StatTile, LimitBar, Card, FeatureCard, PriceCard, stati, Importo…) e layout
   pagine/pubbliche/  landing, prova, accedi, guida, piani, privacy, termini, certificato, carta, regole, ritiro, prezzi
-  pagine/app/        riepilogo, wallet, limiti, carte, report, impostazioni
+  pagine/app/        riepilogo, wallet, limiti, carte, seguiti, report, impostazioni
 e2e/                 test Playwright
 scripts/prerender.ts pre-genera le pagine indicizzabili
 ```

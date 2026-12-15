@@ -59,6 +59,7 @@ describe('archivio delle regole', () => {
     ]);
     expect(gruppi.map((g) => g.nome)).toEqual(['Alfa', 'Zeta', 'Pack base']);
     expect(gruppi[2]!.versioni.map((v) => v.id)).toEqual([2, 1]);
+    expect(gruppi.map((g) => g.packSlug)).toEqual(['a', 'z', gruppi[2]!.versioni[0]!.packSlug]);
   });
 
   it('trova i campi cambiati tra due versioni', () => {

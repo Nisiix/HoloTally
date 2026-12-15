@@ -32,6 +32,7 @@ export const ICONE = {
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   certificato: '<rect x="4" y="3" width="16" height="18" rx="3"/><rect x="7" y="6" width="10" height="4" rx="1"/><path d="M8 14h8M8 17h5"/>',
   regole: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>',
+  seguiti: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2Z"/><path d="M10 21h4"/>',
   spedizione: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/>',
 } as const;
 
