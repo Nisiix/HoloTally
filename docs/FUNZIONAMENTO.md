@@ -106,7 +106,7 @@ Struttura (stile Registro chiaro, tema chiaro e scuro):
 4. Sicurezza: si firma solo un messaggio o si incolla l'indirizzo; nessuna transazione, nessun accesso ai fondi.
 5. Prezzi: Free e Pro, annuale in evidenza.
 6. Domande frequenti, compresa "Uso Courtyard con l'email: come collego il mio wallet?".
-7. Piè di pagina: privacy, termini, indipendenza dalle piattaforme, Telefono Verde Nazionale dell'ISS.
+7. Piè di pagina: privacy, termini, indipendenza dalle piattaforme. Il Telefono Verde Nazionale dell'ISS resta nella Guida (domande frequenti) e in fondo alle email di avviso.
 
 Vincoli: nomi delle piattaforme solo come testo, senza loghi; nessuna immagine di pack o di carte estratte; nessun link per acquistare. Pagine pre-generate per i motori di ricerca, nello stesso progetto Vue. Riferimento visivo: [tela della landing](https://claude.ai/artifact/BBSveBRMaVjncxHYF9TpPj).
 

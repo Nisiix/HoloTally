@@ -74,9 +74,9 @@ describe('Guida', () => {
     impostaSessionePerTest(null);
   });
 
-  it('il piè di pagina riporta il Telefono Verde dell\'ISS', async () => {
+  it('il piè di pagina non riporta più il Telefono Verde dell\'ISS (scelta del 16/12/2026)', async () => {
     const { wrapper } = await monta(PiePagina);
-    expect(wrapper.text()).toContain('800 558 822');
-    expect(wrapper.find('[data-test="telefono-iss"]').attributes('href')).toBe('tel:800558822');
+    expect(wrapper.text()).not.toContain('800 558 822');
+    expect(wrapper.find('[data-test="telefono-iss"]').exists()).toBe(false);
   });
 });

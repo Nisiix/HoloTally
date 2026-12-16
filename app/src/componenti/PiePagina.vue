@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { TELEFONO_VERDE_ISS } from '../config.ts';
 import SceltaLingua from './SceltaLingua.vue';
 import Marchio from './Marchio.vue';
-import Icona from './Icona.vue';
 
 const { t } = useI18n();
-const telefono = `tel:${TELEFONO_VERDE_ISS.replace(/\s/g, '')}`;
 </script>
 
 <template>
@@ -36,14 +33,6 @@ const telefono = `tel:${TELEFONO_VERDE_ISS.replace(/\s/g, '')}`;
           <li><RouterLink to="/termini">{{ t('piede.termini') }}</RouterLink></li>
         </ul>
       </nav>
-    </div>
-    <div class="ht-contenitore ht-piede__gioco">
-      <p>
-        {{ t('piede.gioco', { numero: TELEFONO_VERDE_ISS }) }}
-        <a :href="telefono" class="ht-piede__telefono" data-test="telefono-iss">
-          <Icona nome="telefono" :dimensione="18" />{{ t('piede.chiamaIss') }}
-        </a>
-      </p>
     </div>
   </footer>
 </template>

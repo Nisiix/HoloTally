@@ -46,7 +46,7 @@ Per Playwright serve un browser: `npx playwright install chromium`, oppure un Ch
 src/
   main.ts            avvio nel browser (i18n, router, service worker)
   entry-server.ts    rendering delle pagine pubbliche per il prerender
-  config.ts          variabili VITE_*, contatti, Telefono Verde ISS
+  config.ts          variabili VITE_*, contatti
   sw.ts              service worker: file offline e notifiche push
   i18n/              it.json, en.json (tutti i testi), lingua iniziale dal browser
   stile/app.css      importa ../design/tokens.css e registro-chiaro.css, mappa le variabili Ionic sui token

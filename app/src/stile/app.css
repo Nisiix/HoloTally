@@ -126,9 +126,6 @@ button, input, select { font: inherit; color: inherit; }
 .ht-piede__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ht-piede__lista a { display: inline-flex; align-items: center; min-height: var(--touch-min); color: var(--text-2); text-decoration: none; }
 .ht-piede__lista a:hover { color: var(--accent-text); text-decoration: underline; }
-.ht-piede__gioco { margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--border); }
-.ht-piede__gioco p { color: var(--text-2); font-size: var(--label-size); line-height: 1.5; max-width: 80ch; }
-.ht-piede__telefono { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); font-weight: 600; margin-left: var(--space-2); }
 .ht-lingua { display: flex; flex-direction: column; gap: var(--space-1); max-width: 220px; }
 .ht-lingua__etichetta { font-size: var(--caption-size); color: var(--text-3); }
 

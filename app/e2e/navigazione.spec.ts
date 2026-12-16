@@ -5,7 +5,7 @@ test('dalla landing si apre la Guida', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tutti i tuoi pack digitali, in un solo posto');
   await expect(page.getByText('Esempio', { exact: true })).toBeVisible();
-  await expect(page.locator('footer')).toContainText('800 558 822');
+  await expect(page.locator('footer')).not.toContainText('800 558 822');
 
   await page.locator('header [data-test="link-guida"]').click();
   await expect(page).toHaveURL(/\/guida$/);

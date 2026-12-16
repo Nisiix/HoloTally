@@ -60,6 +60,7 @@ Le scelte del 14/12/2026 da "Monorepo npm" in poi sono state prese in autonomia 
 | 2026-12-14 | Seguiti e carte salvate: elenco ed eliminazione in ogni piano, aggiunta, soglia e confronto solo Pro (`limite_solo_pro`) | Tutto solo Pro | Chi torna al Free vede e toglie i propri dati; stessa regola dei seguiti già presenti |
 | 2026-12-14 | Confronto del ritiro: una voce per piattaforma in ordine fisso, `tariffa_non_disponibile` senza tariffa; carte salvate con valore in euro scritto dall'utente | Ordinare per costo; stimare le tariffe mancanti; valore dal valore dichiarato | Nessuna classifica e nessun numero inventato; il valore per dazi e IVA lo sceglie l'utente |
 | 2026-12-15 | Account di test del manutentore con l'interruttore "Pro di prova" nelle Impostazioni: un account diventa di test solo con un inserimento diretto in D1 (`account_test`), fatto dal manutentore; l'interruttore rende Pro solo quell'account (vista `piano_utenti`), mentre `pro_attivo` resta spento per tutti | Elenco pubblico di email o id nel codice o in una variabile; API o pagina per diventare account di test; accendere `pro_attivo` per tutti | Il repository è pubblico: nessun elenco di account nel codice; nessuna via dall'esterno per ottenere il Pro gratis; le prove del manutentore non toccano gli altri utenti |
+| 2026-12-16 | Tolto dal piè di pagina il testo sul Telefono Verde Nazionale dell'ISS (con il pulsante per chiamarlo); resta nella Guida e nelle email di avviso | Lasciarlo nel piè di pagina di ogni pagina | Richiesta del titolare |
 
 ## Aperte
 

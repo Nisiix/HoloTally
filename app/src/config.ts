@@ -27,5 +27,3 @@ export const configurazione = leggiConfigurazione();
 /** Indirizzo per l'assistenza mostrato nella Guida. Da confermare quando il dominio è registrato. */
 export const EMAIL_CONTATTO = 'supporto@holotally.app';
 
-/** Telefono Verde Nazionale per le problematiche legate al gioco d'azzardo (ISS). */
-export const TELEFONO_VERDE_ISS = '800 558 822';

@@ -15,7 +15,7 @@ Le stesse linee guida non considerano pubblicità i servizi informativi di compa
 - Nomi delle piattaforme solo come testo, senza loghi.
 - Nessuna immagine di pack o di carte estratte nella comunicazione.
 - Nessuna sponsorizzazione tramite influencer che mostrino aperture di pack.
-- Piè di pagina con il riferimento al Telefono Verde Nazionale dell'ISS per i problemi legati al gioco.
+- Riferimento al Telefono Verde Nazionale dell'ISS per i problemi legati al gioco nella Guida e nelle email di avviso. Dal 16/12/2026 non è più nel piè di pagina, per scelta del titolare (vedi `DECISIONI.md`).
 
 ## GDPR
 
